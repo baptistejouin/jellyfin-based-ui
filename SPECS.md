@@ -1,0 +1,130 @@
+# Jellyfin Reworked — Project Specs
+
+## Goal
+
+A simple, clean web client for Jellyfin, with requests for new movies and series built in.
+
+- Jellyfin server unchanged
+- Seerr used as a headless request engine (its UI is never shown)
+- Classic Jellyfin web UI kept for admin
+
+## Scope
+
+**In:** web only (responsive, PWA), Movies + Shows libraries, playback, library search, requests, library refresh for admins.
+
+**Out:** native apps, music / live TV / other library types, admin dashboard, request approval UI, 4K / quality profile selection, notifications, i18n (English only), reimplementing Seerr's logic.
+
+## Stack
+
+SolidJS 2.0 · `@solidjs/vite-plugin` start mode (Vite) · `@solidjs/router` 2.x · Tailwind CSS · `@jellyfin/sdk` · `hls.js` · JASSUB · Docker Compose
+
+- Start mode with `ssr: false`: client-rendered app + server for `"use server"` functions
+- Data loading: Solid 2.0 built-in async; TanStack Query v6 only if caching needs grow
+
+## Architecture
+
+```
+                    Reverse proxy (single public domain)
+Browser ──────────►   /            → app        (Solid start mode)
+                      /jellyfin/*  → jellyfin   (API, images, streams)
+                                         │
+              ┌──── internal Docker network ┴───────────────┐
+              │  app ──► seerr:5055      (never exposed)    │
+              │  app ──► jellyfin:8096   (token validation) │
+              │  seerr ──► jellyfin, radarr, sonarr         │
+              └─────────────────────────────────────────────┘
+```
+
+- The browser calls Jellyfin directly, through the proxy and on the same origin. Streams never go through the Node server.
+- Seerr is reachable only through `"use server"` functions.
+- **Security:** each Seerr server function validates the caller's Jellyfin token (`GET /Users/Me`, internal URL) and uses the user ID from that response, never one from the client. Then it calls Seerr with the API key + `X-Api-User` for the linked Seerr user. The API key stays server-side.
+- **Seerr users:** if the Jellyfin user has no linked Seerr user, the server function imports them (`POST /api/v1/user/import-from-jellyfin`) on first use.
+- **Approvals:** none in the app. Seerr's default permissions include Auto-Approve, so imported users inherit it.
+- **Matching:** Jellyfin and Seerr items are matched on the TMDB ID (`ProviderIds.Tmdb` ↔ `tmdbId`).
+
+## Configuration
+
+```
+JELLYFIN_PUBLIC_URL=/jellyfin
+JELLYFIN_INTERNAL_URL=http://jellyfin:8096
+SEERR_INTERNAL_URL=http://seerr:5055
+SEERR_API_KEY=
+```
+
+## Deployment
+
+One `docker-compose.yml` with `app`, `jellyfin` and `seerr`.
+
+- Networks: `internal` (all three), `proxy` (external, shared with the existing reverse proxy; `app` + `jellyfin` only)
+- Seerr: not on the `proxy` network (not reachable from the internet). Port `5055` published on the host for LAN access to its UI (setup / settings). Needs outbound internet (TMDB) → don't use `internal: true` on the network
+- Jellyfin Base URL set to `/jellyfin`
+
+## Features
+
+### 1. Auth
+Login, Quick Connect, logout, session persistence.
+
+### 2. Home
+Continue Watching, Next Up, Latest for each library, my recent requests.
+
+### 3. Libraries
+Movies and Shows. Poster grid, sort, filters, infinite scroll.
+
+### 4. Detail pages
+Movie, series (seasons + episodes), episode, person.
+
+### 5. Player
+**MVP**
+- `PlaybackInfo` with a browser device profile → direct play, or HLS when transcoding
+- Resume, playback reporting (start / progress / stop)
+- Basic controls
+
+**Next**
+- Audio / subtitle tracks (ASS/SSA via JASSUB), quality
+- **Skip intro / recap / credits:** Media Segments API (`/MediaSegments/{itemId}`). Segments come from the Intro Skipper plugin on the server.
+- **Next episode:** countdown + autoplay when the `Outro` segment starts (fallback: last ~30 s); previous/next buttons in the controls
+- Trickplay, keyboard shortcuts
+
+### 6. Search and requests
+Two separate entries in the nav bar:
+
+- **Search:** library only (Jellyfin)
+- **Request:** Seerr only. Search plus trending / popular / upcoming for discovery.
+  - States: Request · Processing · Partially available · Available (links to the library item) · Failed
+  - Movie: one click. Series: season picker.
+  - Uses Seerr's default Radarr/Sonarr server and profile (no picker)
+  - Partially available series: "Request missing seasons" on the library detail page too
+  - "My requests" page
+
+**Shared components:** library and requestable content share the same components (`PosterCard`, `PosterGrid`, `MediaRow`, `DetailHero`, `CastList`, `SeasonPicker`, `EpisodeList`). Only `PrimaryAction` differs: Play/Resume vs Request/state. Both sources are mapped to one `MediaItem` view model.
+
+### 7. Admin
+Shown only to admins (`Policy.IsAdministrator`), in the user menu:
+- Refresh library (`POST /Library/Refresh`)
+- Link to the classic Jellyfin dashboard
+
+### 8. Polish
+PWA, BlurHash placeholders, mobile-first layout, empty/loading/error states.
+
+## Milestones
+
+| # | Milestone | Difficulty |
+|---|---|---|
+| 0 | Setup + Docker Compose | Easy |
+| 1 | Auth + layout | Easy |
+| 2 | Home, libraries, detail pages | Easy |
+| 3 | Player MVP | **Hard** |
+| 4 | Seerr server functions + Request section | Medium |
+| 5 | Player extras (skip / next episode easy, tracks / subtitles / trickplay hard) | Medium–Hard |
+| 6 | Polish | Easy |
+
+## Risks
+
+- **Playback:** device profile, transcode edge cases, ASS/PGS subtitles
+- **Solid 2.0 ecosystem:** recent major version; check third-party Solid libraries support 2.0 before adopting them
+- **Seerr ↔ Jellyfin sync delay:** Jellyfin wins when the two disagree
+- **Series requests:** partial availability, season selection
+
+## UI principles
+
+Simple, few screens, large artwork, one primary action per screen, dark by default.
