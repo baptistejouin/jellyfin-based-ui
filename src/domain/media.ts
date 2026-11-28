@@ -13,3 +13,88 @@ export const MediaItem = z.object({
   logoUrl: z.string().optional(),
 });
 export type MediaItem = z.infer<typeof MediaItem>;
+
+export const UserState = z.object({
+  played: z.boolean(),
+  favorite: z.boolean(),
+  progress: z.number().min(0).max(1),
+});
+export type UserState = z.infer<typeof UserState>;
+
+export const Person = z.object({
+  id: z.string(),
+  name: z.string(),
+  role: z.string().optional(),
+  imageUrl: z.string().optional(),
+});
+export type Person = z.infer<typeof Person>;
+
+export const CrewGroup = z.object({ role: z.string(), people: z.array(Person) });
+export type CrewGroup = z.infer<typeof CrewGroup>;
+
+export const ExternalLink = z.object({ name: z.string(), url: z.string() });
+export type ExternalLink = z.infer<typeof ExternalLink>;
+
+export const Trailer = z.object({
+  title: z.string(),
+  url: z.string(),
+  embedUrl: z.string().optional(),
+});
+export type Trailer = z.infer<typeof Trailer>;
+
+export const MediaTrack = z.object({ title: z.string(), isDefault: z.boolean() });
+export type MediaTrack = z.infer<typeof MediaTrack>;
+
+export const TechnicalInfo = z.object({
+  container: z.string().optional(),
+  sizeBytes: z.number().optional(),
+  bitrate: z.number().optional(),
+  video: z.string().optional(),
+  audio: z.array(MediaTrack),
+  subtitles: z.array(MediaTrack),
+});
+export type TechnicalInfo = z.infer<typeof TechnicalInfo>;
+
+export const MediaDetails = MediaItem.extend({
+  overview: z.string().optional(),
+  tagline: z.string().optional(),
+  heroUrl: z.string().optional(),
+  posterLargeUrl: z.string().optional(),
+  genres: z.array(z.string()),
+  tags: z.array(z.string()),
+  studios: z.array(z.string()),
+  releaseDate: z.string().optional(),
+  endDate: z.string().optional(),
+  status: z.string().optional(),
+  originalTitle: z.string().optional(),
+  originalLanguage: z.string().optional(),
+  officialRating: z.string().optional(),
+  runtimeMinutes: z.number().optional(),
+  links: z.array(ExternalLink),
+  fullCreditsUrl: z.string().optional(),
+  trailer: Trailer.optional(),
+  technical: TechnicalInfo.optional(),
+  cast: z.array(Person),
+  crew: z.array(CrewGroup),
+  userState: UserState,
+});
+export type MediaDetails = z.infer<typeof MediaDetails>;
+
+export const Season = z.object({
+  id: z.string(),
+  number: z.number(),
+  name: z.string(),
+  unplayedCount: z.number(),
+});
+export type Season = z.infer<typeof Season>;
+
+export const Episode = z.object({
+  id: z.string(),
+  number: z.number().optional(),
+  title: z.string(),
+  overview: z.string().optional(),
+  runtimeMinutes: z.number().optional(),
+  thumbUrl: z.string().optional(),
+  userState: UserState,
+});
+export type Episode = z.infer<typeof Episode>;

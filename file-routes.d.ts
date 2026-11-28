@@ -47,9 +47,15 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/(app)/movies";
+      path: "/(app)/movies/:id";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies"), Extract<"default", keyof typeof import("./src/routes/(app)/movies")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/movies/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(app)/movies/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies/index"), Extract<"default", keyof typeof import("./src/routes/(app)/movies/index")>>>;
       $$route?: undefined;
     },
     {
@@ -65,9 +71,15 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/(app)/shows";
+      path: "/(app)/shows/:id";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows"), Extract<"default", keyof typeof import("./src/routes/(app)/shows")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/shows/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(app)/shows/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows/index"), Extract<"default", keyof typeof import("./src/routes/(app)/shows/index")>>>;
       $$route?: undefined;
     },
     {
@@ -111,22 +123,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/shows";
-          id: "/shows";
-          page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows"), Extract<"default", keyof typeof import("./src/routes/(app)/shows")>>>;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/movies";
-          id: "/movies";
-          page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies"), Extract<"default", keyof typeof import("./src/routes/(app)/movies")>>>;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/search";
           id: "/search";
           page: true;
@@ -135,10 +131,42 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/shows/";
+          id: "/shows/";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows/index"), Extract<"default", keyof typeof import("./src/routes/(app)/shows/index")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/movies/";
+          id: "/movies/";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies/index"), Extract<"default", keyof typeof import("./src/routes/(app)/movies/index")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/request";
           id: "/request";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/request"), Extract<"default", keyof typeof import("./src/routes/(app)/request")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/shows/:id";
+          id: "/shows/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/shows/[id]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/movies/:id";
+          id: "/movies/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/movies/[id]")>>>;
           $$route?: undefined;
           children?: undefined;
         }

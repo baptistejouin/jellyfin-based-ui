@@ -2,7 +2,7 @@ import axios from 'axios';
 
 import { ServiceError } from '../../domain/errors';
 
-export function toServiceError(error: unknown): ServiceError {
+function toServiceError(error: unknown): ServiceError {
   if (error instanceof ServiceError) return error;
   if (axios.isAxiosError(error)) {
     if (!error.response) return new ServiceError('unreachable', { cause: error });

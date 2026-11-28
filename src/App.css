@@ -7,21 +7,71 @@
   }
 }
 
-@utility page-x {
-  margin-inline: auto;
-  max-width: 96rem;
-  padding-inline: 1rem;
+:root {
+  --page-max: 88rem;
+  --page-pad: 1rem;
   @variant sm {
-    padding-inline: 1.5rem;
+    --page-pad: 1.5rem;
   }
 }
 
+@utility page-narrow {
+  @variant lg {
+    --page-max: 84rem;
+    --page-pad: 4rem;
+  }
+}
+
+@utility page-x {
+  margin-inline: auto;
+  max-width: var(--page-max);
+  padding-inline: var(--page-pad);
+}
+
 @utility bleed-x {
-  --bleed: max(1rem, calc((100vw - 96rem) / 2 + 1rem));
+  --bleed: max(var(--page-pad), calc((100vw - var(--page-max)) / 2 + var(--page-pad)));
   margin-inline: calc(var(--bleed) * -1);
   padding-inline: var(--bleed);
   scroll-padding-inline: var(--bleed);
-  @variant sm {
-    --bleed: max(1.5rem, calc((100vw - 96rem) / 2 + 1.5rem));
+}
+
+@utility hero-scrim {
+  background:
+    radial-gradient(
+      ellipse 80% 95% at 20% 100%,
+      color-mix(in oklab, var(--color-neutral-950) 95%, transparent) 0%,
+      color-mix(in oklab, var(--color-neutral-950) 85%, transparent) 55%,
+      transparent 85%
+    ),
+    linear-gradient(
+      to top,
+      var(--color-neutral-950) 0%,
+      color-mix(in oklab, var(--color-neutral-950) 80%, transparent) 25%,
+      transparent 60%
+    ),
+    linear-gradient(
+      to right,
+      var(--color-neutral-950) 0%,
+      color-mix(in oklab, var(--color-neutral-950) 60%, transparent) 8%,
+      transparent 20%,
+      transparent 80%,
+      color-mix(in oklab, var(--color-neutral-950) 60%, transparent) 92%,
+      var(--color-neutral-950) 100%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-neutral-950) 60%, transparent) 0%,
+      transparent 50%
+    );
+}
+
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 }

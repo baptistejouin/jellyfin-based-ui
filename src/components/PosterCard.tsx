@@ -1,10 +1,11 @@
 import { Show } from 'solid-js';
 
 import type { MediaItem } from '../domain/media';
+import { mediaHref } from '../lib/routes';
 
 export default function PosterCard(props: { item: MediaItem }) {
   return (
-    <div class="group">
+    <a href={mediaHref(props.item)} class="group block">
       <div class="relative aspect-[2/3] overflow-hidden rounded-lg bg-neutral-900">
         <Show
           when={props.item.posterUrl}
@@ -30,6 +31,6 @@ export default function PosterCard(props: { item: MediaItem }) {
       <Show when={props.item.year}>
         {(year) => <p class="text-xs text-neutral-500">{year()}</p>}
       </Show>
-    </div>
+    </a>
   );
 }
