@@ -5,7 +5,7 @@ name: jellyfin-reworked-dev
 
 services:
   jellyfin:
-    image: jellyfin/jellyfin:10.11.11
+    image: jellyfin/jellyfin:12.4
     ports:
       - '8096:8096'
     volumes:

@@ -18,6 +18,7 @@ A simple, clean web client for Jellyfin, with requests for new movies and series
 
 SolidJS 2.0 · `@solidjs/vite-plugin` start mode (Vite) · `@solidjs/router` 2.x · Tailwind CSS · `@jellyfin/sdk` · `hls.js` · JASSUB · Docker Compose
 
+- Target: Jellyfin 12.x (`@jellyfin/sdk` 1.x; 0.x is for 10.x servers)
 - Start mode with `ssr: false`: client-rendered app + server for `"use server"` functions
 - Data loading: Solid 2.0 built-in async; TanStack Query v6 only if caching needs grow
 
@@ -58,6 +59,8 @@ One `docker-compose.yml` with `app`, `jellyfin` and `seerr`.
 - Networks: `internal` (all three), `proxy` (external, shared with the existing reverse proxy; `app` + `jellyfin` only)
 - Seerr: not on the `proxy` network (not reachable from the internet). Port `5055` published on the host for LAN access to its UI (setup / settings). Needs outbound internet (TMDB) → don't use `internal: true` on the network
 - Jellyfin Base URL set to `/jellyfin`
+
+**Local dev:** `docker-compose.dev.yml` runs Jellyfin + Seerr on `localhost:8096` / `5055`; the app runs on the host (`pnpm dev`), and Vite proxies `/jellyfin` to Jellyfin.
 
 ## Features
 
