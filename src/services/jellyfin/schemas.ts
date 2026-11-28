@@ -11,6 +11,7 @@ import type {
   Season,
   Trailer,
   UserState,
+  WatchItem,
 } from '../../domain/media';
 import type { Session } from '../../domain/session';
 import type { User } from '../../domain/user';
@@ -24,12 +25,14 @@ export const ITEM_KIND: Record<MediaKind, 'Movie' | 'Series'> = {
 const TICKS_PER_MINUTE = 600_000_000;
 
 function itemImage(
-  id: string,
+  id: string | null | undefined,
   type: string,
   tag: string | null | undefined,
   size: Record<string, number>,
 ) {
-  return tag ? imageUrl(`/Items/${id}/Images/${type}/0`, { tag, quality: 90, ...size }) : undefined;
+  return id && tag
+    ? imageUrl(`/Items/${id}/Images/${type}/0`, { tag, quality: 90, ...size })
+    : undefined;
 }
 
 function minutes(ticks: number | null | undefined) {
@@ -41,6 +44,7 @@ const JellyfinUserData = z
     Played: z.boolean().nullish(),
     IsFavorite: z.boolean().nullish(),
     PlaybackPositionTicks: z.number().nullish(),
+    LastPlayedDate: z.string().nullish(),
   })
   .nullish();
 
@@ -63,6 +67,7 @@ const JellyfinItem = z.object({
   ProductionYear: z.number().nullish(),
   ImageTags: z.record(z.string(), z.string()).nullish(),
   BackdropImageTags: z.array(z.string()).nullish(),
+  UserData: JellyfinUserData,
 });
 
 function mediaItem(item: z.infer<typeof JellyfinItem>): MediaItem {
@@ -74,6 +79,7 @@ function mediaItem(item: z.infer<typeof JellyfinItem>): MediaItem {
     posterUrl: itemImage(item.Id, 'Primary', item.ImageTags?.Primary, { fillWidth: 600 }),
     backdropUrl: itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], { fillWidth: 720 }),
     logoUrl: itemImage(item.Id, 'Logo', item.ImageTags?.Logo, { maxWidth: 480 }),
+    played: item.UserData?.Played === true,
   };
 }
 
@@ -233,7 +239,6 @@ export const JellyfinDetails = JellyfinItem.extend({
   ProviderIds: z.record(z.string(), z.string().nullish()).nullish(),
   RunTimeTicks: z.number().nullish(),
   People: z.array(JellyfinPerson).nullish(),
-  UserData: JellyfinUserData,
 }).transform((item): MediaDetails => ({
   ...mediaItem(item),
   overview: item.Overview ?? undefined,
@@ -257,6 +262,74 @@ export const JellyfinDetails = JellyfinItem.extend({
   ...credits(item.People ?? []),
   userState: userState(item.UserData, item.RunTimeTicks),
 }));
+
+export const JellyfinWatchItem = z
+  .object({
+    Id: z.string(),
+    Type: z.enum(['Movie', 'Episode']),
+    Name: z.string().nullish(),
+    SeriesId: z.string().nullish(),
+    SeriesName: z.string().nullish(),
+    ParentIndexNumber: z.number().nullish(),
+    IndexNumber: z.number().nullish(),
+    RunTimeTicks: z.number().nullish(),
+    ImageTags: z.record(z.string(), z.string()).nullish(),
+    BackdropImageTags: z.array(z.string()).nullish(),
+    ParentBackdropItemId: z.string().nullish(),
+    ParentBackdropImageTags: z.array(z.string()).nullish(),
+    ParentThumbItemId: z.string().nullish(),
+    ParentThumbImageTag: z.string().nullish(),
+    ParentLogoItemId: z.string().nullish(),
+    ParentLogoImageTag: z.string().nullish(),
+    UserData: JellyfinUserData,
+  })
+  .transform((item): WatchItem => {
+    const size = { fillWidth: 720 };
+    const logoSize = { maxWidth: 480 };
+    const state = userState(item.UserData, item.RunTimeTicks);
+    const position = item.UserData?.PlaybackPositionTicks ?? 0;
+    const base = {
+      id: item.Id,
+      lastPlayedAt: item.UserData?.LastPlayedDate ?? undefined,
+      progress: state.progress,
+      remainingMinutes:
+        state.progress > 0 && item.RunTimeTicks ? minutes(item.RunTimeTicks - position) : undefined,
+    };
+
+    if (item.Type === 'Movie') {
+      return {
+        ...base,
+        kind: 'movie',
+        title: item.Name ?? 'Untitled',
+        imageUrl:
+          itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], size) ??
+          itemImage(item.Id, 'Thumb', item.ImageTags?.Thumb, size),
+        logoUrl: itemImage(item.Id, 'Logo', item.ImageTags?.Logo, logoSize),
+      };
+    }
+
+    return {
+      ...base,
+      kind: 'episode',
+      title: item.SeriesName ?? item.Name ?? 'Untitled',
+      seriesId: item.SeriesId ?? undefined,
+      episodeTitle: item.Name ?? undefined,
+      seasonNumber: item.ParentIndexNumber ?? undefined,
+      episodeNumber: item.IndexNumber ?? undefined,
+      imageUrl:
+        itemImage(item.Id, 'Primary', item.ImageTags?.Primary, size) ??
+        itemImage(item.ParentThumbItemId, 'Thumb', item.ParentThumbImageTag, size) ??
+        itemImage(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags?.[0], size),
+      logoUrl: itemImage(item.ParentLogoItemId, 'Logo', item.ParentLogoImageTag, logoSize),
+    };
+  });
+
+export const JellyfinPlayedEpisode = z
+  .object({ SeriesId: z.string().nullish(), UserData: JellyfinUserData })
+  .transform((episode) => ({
+    seriesId: episode.SeriesId ?? undefined,
+    lastPlayedAt: episode.UserData?.LastPlayedDate ?? undefined,
+  }));
 
 export const JellyfinSeason = z
   .object({

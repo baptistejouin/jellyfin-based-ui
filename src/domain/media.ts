@@ -3,6 +3,12 @@ import { z } from 'zod';
 export const MediaKind = z.enum(['movie', 'series']);
 export type MediaKind = z.infer<typeof MediaKind>;
 
+export const LibrarySort = z.enum(['name', 'released', 'added', 'runtime', 'random']);
+export type LibrarySort = z.infer<typeof LibrarySort>;
+
+export const SortOrder = z.enum(['asc', 'desc']);
+export type SortOrder = z.infer<typeof SortOrder>;
+
 export const MediaItem = z.object({
   id: z.string(),
   kind: MediaKind,
@@ -11,6 +17,7 @@ export const MediaItem = z.object({
   posterUrl: z.string().optional(),
   backdropUrl: z.string().optional(),
   logoUrl: z.string().optional(),
+  played: z.boolean(),
 });
 export type MediaItem = z.infer<typeof MediaItem>;
 
@@ -20,6 +27,22 @@ export const UserState = z.object({
   progress: z.number().min(0).max(1),
 });
 export type UserState = z.infer<typeof UserState>;
+
+export const WatchItem = z.object({
+  id: z.string(),
+  kind: z.enum(['movie', 'episode']),
+  title: z.string(),
+  seriesId: z.string().optional(),
+  episodeTitle: z.string().optional(),
+  seasonNumber: z.number().optional(),
+  episodeNumber: z.number().optional(),
+  imageUrl: z.string().optional(),
+  logoUrl: z.string().optional(),
+  progress: z.number().min(0).max(1),
+  remainingMinutes: z.number().optional(),
+  lastPlayedAt: z.string().optional(),
+});
+export type WatchItem = z.infer<typeof WatchItem>;
 
 export const Person = z.object({
   id: z.string(),

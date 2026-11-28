@@ -1,3 +1,5 @@
+import type { UserState, WatchItem } from '../domain/media';
+
 export function formatDate(iso: string | undefined): string | undefined {
   if (!iso) return undefined;
   return new Date(iso).toLocaleDateString('en-US', {
@@ -37,4 +39,29 @@ export function formatDuration(minutes: number | undefined): string | undefined 
   const rest = Math.round(minutes % 60);
   if (!hours) return `${rest} min`;
   return rest ? `${hours}h${String(rest).padStart(2, '0')}` : `${hours}h`;
+}
+
+export function formatEpisodeNumber(season?: number, episode?: number): string {
+  return [season !== undefined && `S${season}`, episode !== undefined && `E${episode}`]
+    .filter(Boolean)
+    .join(':');
+}
+
+export function watchSubtitle(item: WatchItem): string | undefined {
+  const remaining = item.remainingMinutes && `${formatDuration(item.remainingMinutes)} left`;
+  if (item.kind === 'movie') return remaining || undefined;
+  const episode = [formatEpisodeNumber(item.seasonNumber, item.episodeNumber), item.episodeTitle]
+    .filter(Boolean)
+    .join(' · ');
+  return episode || remaining || undefined;
+}
+
+export function playLabel(runtimeMinutes: number | undefined, state: UserState) {
+  const resuming = state.progress > 0 && !state.played;
+  const action = resuming ? 'Resume' : 'Play';
+  if (!runtimeMinutes) return { text: action, label: action };
+  const text = resuming
+    ? `${formatDuration(Math.max(1, runtimeMinutes * (1 - state.progress)))} left`
+    : formatDuration(runtimeMinutes)!;
+  return { text, label: `${action}, ${text}` };
 }

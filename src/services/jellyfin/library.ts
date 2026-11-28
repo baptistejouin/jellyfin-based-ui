@@ -1,7 +1,16 @@
 import { getLibraryApi, getShowApi, getUserDataApi } from '@jellyfin/sdk/lib/utils/api';
 import { z } from 'zod';
 
-import type { Episode, MediaDetails, MediaItem, MediaKind, Season } from '../../domain/media';
+import type {
+  Episode,
+  LibrarySort,
+  MediaDetails,
+  MediaItem,
+  MediaKind,
+  Season,
+  SortOrder,
+  WatchItem,
+} from '../../domain/media';
 import { baseUrl, getApi } from './client';
 import { call } from './errors';
 import {
@@ -9,20 +18,165 @@ import {
   JellyfinDetails,
   JellyfinEpisode,
   JellyfinMedia,
+  JellyfinPlayedEpisode,
   JellyfinSeason,
+  JellyfinWatchItem,
 } from './schemas';
 
-export function getLibraryItems(kind: MediaKind): Promise<MediaItem[]> {
+type ItemsQuery = NonNullable<Parameters<ReturnType<typeof getLibraryApi>['getItems']>[0]>;
+
+const ROW_LIMIT = 20;
+
+const CARD_QUERY = {
+  recursive: true,
+  enableImageTypes: ['Primary', 'Backdrop', 'Logo'],
+  imageTypeLimit: 1,
+  enableUserData: true,
+  enableTotalRecordCount: false,
+} satisfies ItemsQuery;
+
+const WATCH_QUERY = {
+  limit: ROW_LIMIT,
+  enableImageTypes: ['Primary', 'Backdrop', 'Thumb', 'Logo'],
+  imageTypeLimit: 1,
+  enableUserData: true,
+  enableTotalRecordCount: false,
+} satisfies ItemsQuery;
+
+const SORT_FIELD = {
+  name: 'SortName',
+  released: 'PremiereDate',
+  added: 'DateCreated',
+  runtime: 'Runtime',
+} as const;
+
+function sortField(kind: MediaKind, sort: Exclude<LibrarySort, 'random'>) {
+  return sort === 'added' && kind === 'series' ? 'DateLastContentAdded' : SORT_FIELD[sort];
+}
+
+function fetchMedia(query: ItemsQuery): Promise<MediaItem[]> {
+  return call(async () => {
+    const { data } = await getLibraryApi(getApi()).getItems({ ...CARD_QUERY, ...query });
+    return z.array(JellyfinMedia).parse(data.Items ?? []);
+  });
+}
+
+export function getLibraryItems(
+  kind: MediaKind,
+  sort: Exclude<LibrarySort, 'random'> = 'name',
+  order: SortOrder = 'asc',
+): Promise<MediaItem[]> {
+  return fetchMedia({
+    includeItemTypes: [ITEM_KIND[kind]],
+    sortBy: [sortField(kind, sort), 'SortName'],
+    sortOrder: [order === 'asc' ? 'Ascending' : 'Descending', 'Ascending'],
+  });
+}
+
+export function getLatestItems(kind: MediaKind): Promise<MediaItem[]> {
+  return fetchMedia({
+    includeItemTypes: [ITEM_KIND[kind]],
+    sortBy: [sortField(kind, 'added')],
+    sortOrder: ['Descending'],
+    limit: ROW_LIMIT,
+  });
+}
+
+export function getFavorites(): Promise<MediaItem[]> {
+  return fetchMedia({
+    isFavorite: true,
+    includeItemTypes: [ITEM_KIND.movie, ITEM_KIND.series],
+    sortBy: ['SortName'],
+  });
+}
+
+export function searchLibrary(term: string): Promise<MediaItem[]> {
+  return fetchMedia({
+    searchTerm: term,
+    includeItemTypes: [ITEM_KIND.movie, ITEM_KIND.series],
+    limit: 100,
+  });
+}
+
+export function getFeaturedCandidates(): Promise<string[]> {
   return call(async () => {
     const { data } = await getLibraryApi(getApi()).getItems({
-      includeItemTypes: [ITEM_KIND[kind]],
+      includeItemTypes: [ITEM_KIND.movie],
       recursive: true,
-      sortBy: ['SortName'],
-      enableImageTypes: ['Primary', 'Backdrop', 'Logo'],
-      imageTypeLimit: 1,
+      isPlayed: false,
+      hasOverview: true,
+      imageTypes: ['Backdrop'],
+      sortBy: ['CommunityRating'],
+      sortOrder: ['Descending'],
+      limit: 40,
+      enableImages: false,
       enableUserData: false,
+      enableTotalRecordCount: false,
     });
-    return z.array(JellyfinMedia).parse(data.Items ?? []);
+    return z
+      .array(z.object({ Id: z.string() }))
+      .parse(data.Items ?? [])
+      .map((item) => item.Id);
+  });
+}
+
+export function getFeaturedItems(ids: string[]): Promise<MediaDetails[]> {
+  if (ids.length === 0) return Promise.resolve([]);
+  return call(async () => {
+    const { data } = await getLibraryApi(getApi()).getItems({
+      ...CARD_QUERY,
+      ids,
+      fields: ['Overview', 'Genres', 'People'],
+    });
+    const items = z.array(JellyfinDetails).parse(data.Items ?? []);
+    return ids.flatMap((id) => items.find((item) => item.id === id) ?? []);
+  });
+}
+
+export function getContinueWatching(): Promise<WatchItem[]> {
+  return call(async () => {
+    const library = getLibraryApi(getApi());
+    const [resume, nextUp, played] = await Promise.all([
+      library.getResumeItems({
+        ...WATCH_QUERY,
+        mediaTypes: ['Video'],
+        includeItemTypes: ['Movie', 'Episode'],
+      }),
+      getShowApi(getApi()).getNextUp({ ...WATCH_QUERY, enableResumable: false }),
+      library.getItems({
+        includeItemTypes: ['Episode'],
+        recursive: true,
+        isPlayed: true,
+        sortBy: ['DatePlayed'],
+        sortOrder: ['Descending'],
+        limit: 100,
+        enableImages: false,
+        enableUserData: true,
+        enableTotalRecordCount: false,
+      }),
+    ]);
+
+    const seriesLastPlayed = new Map<string, string>();
+    for (const episode of z.array(JellyfinPlayedEpisode).parse(played.data.Items ?? [])) {
+      if (episode.seriesId && episode.lastPlayedAt && !seriesLastPlayed.has(episode.seriesId)) {
+        seriesLastPlayed.set(episode.seriesId, episode.lastPlayedAt);
+      }
+    }
+
+    const inProgress = z.array(JellyfinWatchItem).parse(resume.data.Items ?? []);
+    const startedSeries = new Set(inProgress.flatMap((item) => item.seriesId ?? []));
+    const upNext = z
+      .array(JellyfinWatchItem)
+      .parse(nextUp.data.Items ?? [])
+      .filter((item) => !item.seriesId || !startedSeries.has(item.seriesId))
+      .map((item) => ({
+        ...item,
+        lastPlayedAt: item.seriesId ? seriesLastPlayed.get(item.seriesId) : undefined,
+      }));
+
+    return [...inProgress, ...upNext]
+      .sort((a, b) => (b.lastPlayedAt ?? '').localeCompare(a.lastPlayedAt ?? ''))
+      .slice(0, ROW_LIMIT);
   });
 }
 
