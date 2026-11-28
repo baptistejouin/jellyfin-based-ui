@@ -1,0 +1,28 @@
+# Local Jellyfin + Seerr for development. The app runs on the host (`pnpm dev`).
+# Usage: docker compose -f docker-compose.dev.yml up -d
+# Put test media in ./dev/media/movies and ./dev/media/shows.
+name: jellyfin-reworked-dev
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10.11.11
+    ports:
+      - '8096:8096'
+    volumes:
+      - ./dev/jellyfin/config:/config
+      - ./dev/jellyfin/cache:/cache
+      - ./dev/media:/media:ro
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    init: true
+    ports:
+      - '5055:5055'
+    environment:
+      - TZ=Europe/Paris
+    volumes:
+      - ./dev/seerr/config:/app/config
+    depends_on:
+      - jellyfin
+    restart: unless-stopped
