@@ -1,6 +1,3 @@
-# Local Jellyfin + Seerr for development. The app runs on the host (`pnpm dev`).
-# Usage: docker compose -f docker-compose.dev.yml up -d
-# Put test media in ./dev/media/movies and ./dev/media/shows.
 name: jellyfin-reworked-dev
 
 services:
