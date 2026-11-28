@@ -1,6 +1,3 @@
-import type { Api } from '@jellyfin/sdk';
-import type { AuthenticationResult, UserDto } from '@jellyfin/sdk/lib/generated-client/models';
-import { getSessionApi, getUserApi } from '@jellyfin/sdk/lib/utils/api';
 import {
   createContext,
   createEffect,
@@ -9,64 +6,67 @@ import {
   onSettled,
   type ParentProps,
 } from 'solid-js';
+import { revalidate } from '@solidjs/router';
+import { z } from 'zod';
 
-import { createApi, onUnauthorized } from './jellyfin';
+import { Session } from '../domain/session';
+import type { User } from '../domain/user';
+import * as jellyfin from '../services/jellyfin';
 
 const STORAGE_KEY = 'jr.session';
 
-type StoredSession = {
-  accessToken: string;
-  userId: string;
-};
+const SessionJson = z.codec(z.string(), Session, {
+  decode: (json, payload) => {
+    try {
+      return JSON.parse(json);
+    } catch {
+      payload.issues.push({ code: 'invalid_format', format: 'json', input: json });
+      return z.NEVER;
+    }
+  },
+  encode: (session) => JSON.stringify(session),
+});
 
-type SessionContextValue = {
-  /** True when a token is stored (the user may still need to be loaded). */
-  isAuthenticated: () => boolean;
-  /** SDK instance, authenticated when signed in. */
-  api: () => Api;
-  /** The signed-in user. Async: read under <Loading>. */
-  user: () => UserDto | null;
-  isAdmin: () => boolean;
-  signIn: (result: AuthenticationResult) => void;
-  signOut: () => void;
-};
-
-export const SessionContext = createContext<SessionContextValue>();
-
-function readStored(): StoredSession | null {
+function readStored(): Session | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredSession>;
-    return parsed.accessToken && parsed.userId
-      ? { accessToken: parsed.accessToken, userId: parsed.userId }
-      : null;
+    return raw ? (SessionJson.safeDecode(raw).data ?? null) : null;
   } catch {
     return null;
   }
 }
 
-function writeStored(session: StoredSession | null) {
+function writeStored(session: Session | null) {
   try {
-    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    if (session) localStorage.setItem(STORAGE_KEY, SessionJson.encode(session));
     else localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Storage unavailable (private mode): the session lasts for this tab only.
-  }
+  } catch {}
 }
 
-export function SessionProvider(props: ParentProps) {
-  const [session, setSession] = createSignal<StoredSession | null>(readStored());
+type SessionContextValue = {
+  isAuthenticated: () => boolean;
+  user: () => User | null;
+  signIn: (session: Session) => void;
+  signOut: () => void;
+};
 
-  const api = createMemo(() => createApi(session()?.accessToken));
+export const SessionContext = createContext<SessionContextValue>();
+
+export function SessionProvider(props: ParentProps) {
+  const initial = readStored();
+  jellyfin.setAccessToken(initial?.accessToken);
+  const [session, setSession] = createSignal<Session | null>(initial);
+
+  const update = (next: Session | null) => {
+    jellyfin.setAccessToken(next?.accessToken);
+    setSession(next);
+  };
 
   const user = createMemo(async () => {
     if (!session()) return null;
     try {
-      const { data } = await getUserApi(api()).getCurrentUser();
-      return data;
+      return await jellyfin.getCurrentUser();
     } catch {
-      // 401s are handled by onUnauthorized; other failures show as signed out.
       return null;
     }
   });
@@ -76,26 +76,19 @@ export function SessionProvider(props: ParentProps) {
     (value) => writeStored(value),
   );
 
-  const signOut = () => {
-    const current = api();
-    if (session()) void getSessionApi(current).reportSessionEnded().catch(() => {});
-    setSession(null);
-  };
-
-  onSettled(() => onUnauthorized(() => setSession(null)));
+  onSettled(() => jellyfin.onUnauthorized(() => update(null)));
 
   const value: SessionContextValue = {
     isAuthenticated: () => session() !== null,
-    api,
     user,
-    isAdmin: () => user()?.Policy?.IsAdministrator === true,
-    signIn: (result) => {
-      if (!result.AccessToken || !result.User?.Id) {
-        throw new Error('Jellyfin returned an incomplete authentication result');
-      }
-      setSession({ accessToken: result.AccessToken, userId: result.User.Id });
+    signIn: (next) => {
+      revalidate();
+      update(next);
     },
-    signOut,
+    signOut: () => {
+      if (session()) void jellyfin.reportSignOut();
+      update(null);
+    },
   };
 
   return <SessionContext value={value}>{props.children}</SessionContext>;

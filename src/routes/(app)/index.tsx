@@ -1,15 +1,33 @@
-import { Title } from '@solidjs/meta';
-import { useContext } from 'solid-js';
+import { createMemo, For, Loading, Show } from 'solid-js';
 
-import { SessionContext } from '../../lib/session';
+import MediaRow from '../../components/MediaRow';
+import Page from '../../components/Page';
+import type { MediaKind } from '../../domain/media';
+import { getLibraryItems } from '../../lib/queries';
 
-export default function Home() {
-  const session = useContext(SessionContext);
+const ROWS: { title: string; kind: MediaKind; href: string }[] = [
+  { title: 'Movies', kind: 'movie', href: '/movies' },
+  { title: 'Shows', kind: 'series', href: '/shows' },
+];
+
+function LibraryRow(props: { title: string; kind: MediaKind; href: string }) {
+  const items = createMemo(() => getLibraryItems(props.kind));
 
   return (
-    <main class="mx-auto max-w-screen-2xl px-4 py-10 sm:px-6">
-      <Title>Home · Jellyfin</Title>
-      <h1 class="text-3xl font-semibold tracking-tight">Welcome, {session.user()?.Name}</h1>
-    </main>
+    <Loading fallback={<div class="aspect-[5/1] animate-pulse rounded-lg bg-neutral-900/60" />}>
+      <Show when={items().length > 0}>
+        <MediaRow title={props.title} items={items()} href={props.href} />
+      </Show>
+    </Loading>
+  );
+}
+
+export default function Home() {
+  return (
+    <Page title="Home">
+      <For each={ROWS}>
+        {(row) => <LibraryRow title={row.title} kind={row.kind} href={row.href} />}
+      </For>
+    </Page>
   );
 }

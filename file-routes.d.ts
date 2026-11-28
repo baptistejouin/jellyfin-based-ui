@@ -47,6 +47,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/(app)/movies";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies"), Extract<"default", keyof typeof import("./src/routes/(app)/movies")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/(app)/request";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/request"), Extract<"default", keyof typeof import("./src/routes/(app)/request")>>>;
@@ -56,6 +62,12 @@ declare module "virtual:file-routes" {
       path: "/(app)/search";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/search"), Extract<"default", keyof typeof import("./src/routes/(app)/search")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(app)/shows";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows"), Extract<"default", keyof typeof import("./src/routes/(app)/shows")>>>;
       $$route?: undefined;
     },
     {
@@ -95,6 +107,22 @@ declare module "virtual:file-routes" {
           id: "/";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/index"), Extract<"default", keyof typeof import("./src/routes/(app)/index")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/shows";
+          id: "/shows";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/shows"), Extract<"default", keyof typeof import("./src/routes/(app)/shows")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/movies";
+          id: "/movies";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/movies"), Extract<"default", keyof typeof import("./src/routes/(app)/movies")>>>;
           $$route?: undefined;
           children?: undefined;
         },

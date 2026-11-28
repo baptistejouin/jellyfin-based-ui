@@ -1,19 +1,25 @@
 import { Title } from '@solidjs/meta';
 import { useNavigate } from '@solidjs/router';
-import { getAuthenticationApi } from '@jellyfin/sdk/lib/utils/api';
-import axios from 'axios';
 import { createEffect, createMemo, createSignal, onSettled, Show, useContext } from 'solid-js';
 
+import { ServiceError, type ServiceErrorCode } from '../domain/errors';
 import { SessionContext } from '../lib/session';
+import * as jellyfin from '../services/jellyfin';
 
 const QUICK_CONNECT_POLL_MS = 3000;
 
+const inputClass =
+  'w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 outline-none focus:border-neutral-500';
+
+const ERROR_MESSAGES: Record<ServiceErrorCode, string> = {
+  'invalid-credentials': 'Wrong username or password.',
+  unauthorized: 'Your session has expired. Please sign in again.',
+  unreachable: "Can't reach the server.",
+  unknown: 'Something went wrong. Please try again.',
+};
+
 function errorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    if (error.response?.status === 401) return 'Wrong username or password.';
-    if (!error.response) return "Can't reach the Jellyfin server.";
-  }
-  return 'Something went wrong. Please try again.';
+  return ERROR_MESSAGES[error instanceof ServiceError ? error.code : 'unknown'];
 }
 
 export default function Login() {
@@ -33,14 +39,7 @@ export default function Login() {
   const [error, setError] = createSignal<string | null>(null);
   const [quickConnectCode, setQuickConnectCode] = createSignal<string | null>(null);
 
-  const quickConnectEnabled = createMemo(async () => {
-    try {
-      const { data } = await getAuthenticationApi(session.api()).getQuickConnectEnabled();
-      return data;
-    } catch {
-      return false;
-    }
-  });
+  const quickConnectEnabled = createMemo(() => jellyfin.isQuickConnectEnabled());
 
   let pollTimer: ReturnType<typeof setInterval> | undefined;
   const stopQuickConnect = () => {
@@ -55,34 +54,24 @@ export default function Login() {
     setPending(true);
     setError(null);
     try {
-      const { data } = await getAuthenticationApi(session.api()).authenticateUserByName({
-        authenticateUserByName: { Username: username(), Pw: password() },
-      });
-      session.signIn(data);
+      session.signIn(await jellyfin.signInWithPassword(username(), password()));
     } catch (err) {
       setError(errorMessage(err));
-    } finally {
       setPending(false);
     }
   };
 
   const startQuickConnect = async () => {
     setError(null);
-    const auth = getAuthenticationApi(session.api());
     try {
-      const { data } = await auth.initiateQuickConnect();
-      const secret = data.Secret;
-      if (!secret || !data.Code) throw new Error('Missing Quick Connect code');
-      setQuickConnectCode(data.Code);
+      const { code, secret } = await jellyfin.startQuickConnect();
+      setQuickConnectCode(code);
 
       pollTimer = setInterval(async () => {
         try {
-          const { data: state } = await auth.getQuickConnectState({ secret });
-          if (!state.Authenticated) return;
+          const result = await jellyfin.completeQuickConnect(secret);
+          if (!result) return;
           stopQuickConnect();
-          const { data: result } = await auth.authenticateWithQuickConnect({
-            quickConnectDto: { Secret: secret },
-          });
           session.signIn(result);
         } catch (err) {
           stopQuickConnect();
@@ -107,7 +96,7 @@ export default function Login() {
               <label class="block space-y-1.5">
                 <span class="text-sm text-neutral-400">Username</span>
                 <input
-                  class="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 outline-none focus:border-neutral-500"
+                  class={inputClass}
                   name="username"
                   autocomplete="username"
                   required
@@ -118,7 +107,7 @@ export default function Login() {
               <label class="block space-y-1.5">
                 <span class="text-sm text-neutral-400">Password</span>
                 <input
-                  class="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 outline-none focus:border-neutral-500"
+                  class={inputClass}
                   name="password"
                   type="password"
                   autocomplete="current-password"

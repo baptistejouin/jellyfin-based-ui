@@ -1,0 +1,6 @@
+dist
+dev
+pnpm-lock.yaml
+file-routes.d.ts
+solid-env.d.ts
+*.md

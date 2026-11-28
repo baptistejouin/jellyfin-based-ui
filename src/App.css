@@ -1,1 +1,27 @@
 @import 'tailwindcss';
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility page-x {
+  margin-inline: auto;
+  max-width: 96rem;
+  padding-inline: 1rem;
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
+}
+
+@utility bleed-x {
+  --bleed: max(1rem, calc((100vw - 96rem) / 2 + 1rem));
+  margin-inline: calc(var(--bleed) * -1);
+  padding-inline: var(--bleed);
+  scroll-padding-inline: var(--bleed);
+  @variant sm {
+    --bleed: max(1.5rem, calc((100vw - 96rem) / 2 + 1.5rem));
+  }
+}

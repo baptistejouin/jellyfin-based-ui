@@ -8,12 +8,15 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env dist/server/node.js",
     "serve": "vite preview",
-    "test": "vitest",
+    "test": "vitest run --passWithNoTests",
     "lint": "oxlint src",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@jellyfin/sdk": "^1.0.2",
+    "@lucide/solid": "^1.82.0",
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.0",
     "@solidjs/web": "^2.0.0",
@@ -34,6 +37,8 @@
     "filesystem-routing": "0.5.0",
     "jsdom": "^31.0.0",
     "oxlint": "~1.92.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
