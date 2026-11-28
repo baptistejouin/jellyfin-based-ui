@@ -43,6 +43,20 @@ Browser ──────────►   /            → app        (Solid s
 - **Approvals:** none in the app. Seerr's default permissions include Auto-Approve, so imported users inherit it.
 - **Matching:** Jellyfin and Seerr items are matched on the TMDB ID (`ProviderIds.Tmdb` ↔ `tmdbId`).
 
+## Code structure
+
+```
+src/
+  domain/      app types (zod schemas), provider-agnostic
+  services/    one folder per provider (jellyfin/, seerr/): SDK/HTTP, zod mapping to domain, errors → ServiceError
+  lib/         app layer: session, router queries, hooks
+  components/  UI, depends on domain + lib only
+  routes/      pages
+```
+
+- Only `services/` imports provider SDKs/HTTP clients; each provider exposes its public API from `index.ts` (`import * as jellyfin from '…/services/jellyfin'`)
+- Provider responses are parsed with zod schemas that transform into domain types; components never see provider shapes
+
 ## Configuration
 
 ```
