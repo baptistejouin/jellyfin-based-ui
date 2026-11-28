@@ -1,4 +1,9 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+@theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+}
 
 @utility no-scrollbar {
   scrollbar-width: none;
@@ -33,6 +38,32 @@
   margin-inline: calc(var(--bleed) * -1);
   padding-inline: var(--bleed);
   scroll-padding-inline: var(--bleed);
+}
+
+@utility skeleton {
+  @apply animate-pulse rounded-lg bg-neutral-900/60;
+}
+
+@utility dot-list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: --spacing(2);
+
+  & > * + *::before {
+    content: '·';
+    margin-right: --spacing(2);
+    color: var(--color-neutral-500);
+  }
+}
+
+@utility top-scrim {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-neutral-950) 50%, transparent) 0%,
+    color-mix(in oklab, var(--color-neutral-950) 30%, transparent) 35%,
+    color-mix(in oklab, var(--color-neutral-950) 10%, transparent) 70%,
+    transparent 100%
+  );
 }
 
 @utility hero-scrim {
