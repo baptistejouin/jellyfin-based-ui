@@ -3,7 +3,7 @@ import Film from '@lucide/solid/icons/film';
 import House from '@lucide/solid/icons/house';
 import Tv from '@lucide/solid/icons/tv';
 import { useNavigate, useSearchParams } from '@solidjs/router';
-import { createSignal, For, Loading } from 'solid-js';
+import { createSignal, For, Loading, onSettled } from 'solid-js';
 
 import NavIcon from './NavIcon';
 import UserMenu from './UserMenu';
@@ -19,6 +19,25 @@ export default function NavBar() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams<{ q?: string }>();
   const [query, setQuery] = createSignal(() => searchParams.q ?? '');
+  const [scrolled, setScrolled] = createSignal(false);
+  let header: HTMLElement | undefined;
+
+  onSettled(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    const observer = new ResizeObserver(([entry]) => {
+      document.documentElement.style.setProperty(
+        '--header-height',
+        `${entry.borderBoxSize[0].blockSize}px`,
+      );
+    });
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (header) observer.observe(header);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+    };
+  });
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
@@ -27,8 +46,12 @@ export default function NavBar() {
   };
 
   return (
-    <header class="sticky top-0 z-40 border-b border-neutral-900 bg-neutral-950/80 backdrop-blur">
-      <nav class="page-x flex flex-wrap items-center gap-x-4 gap-y-3 py-3 sm:h-16 sm:flex-nowrap sm:gap-6 sm:py-0">
+    <header
+      ref={header}
+      data-scrolled={scrolled() ? '' : undefined}
+      class="sticky top-0 z-40 border-b border-transparent transition-colors duration-300 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-b before:from-neutral-950/85 before:to-transparent before:transition-opacity data-scrolled:border-white/5 data-scrolled:bg-neutral-950/85 data-scrolled:backdrop-blur-md data-scrolled:before:opacity-0"
+    >
+      <nav class="page-x flex flex-wrap items-center gap-x-4 gap-y-3 py-3 sm:h-14 sm:flex-nowrap sm:gap-6 sm:py-0">
         <a href="/" class="text-lg font-semibold tracking-tight">
           Jellyfin
         </a>
@@ -56,7 +79,7 @@ export default function NavBar() {
             type="search"
             placeholder="Search library"
             aria-label="Search library"
-            class="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-600"
+            class="w-full rounded-lg border border-white/10 bg-neutral-950/40 px-3 py-1.5 text-sm backdrop-blur outline-none placeholder:text-neutral-400 focus:border-white/30 focus:bg-neutral-950/60"
             value={query()}
             onInput={(e) => setQuery(e.currentTarget.value)}
           />
