@@ -19,7 +19,7 @@ export default function AppLayout(props: ParentProps) {
 
   return (
     <Show when={session.isAuthenticated()}>
-      <div class="min-h-screen overflow-x-clip pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+      <div class="min-h-screen overflow-x-clip pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <NavBar />
         <Loading fallback={<main />}>{props.children}</Loading>
         <TabBar />
