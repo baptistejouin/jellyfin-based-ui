@@ -4,41 +4,35 @@ import { Show } from 'solid-js';
 import type { Episode } from '../domain/media';
 import { formatDuration } from '../lib/format';
 import { useOptimisticToggle } from '../lib/optimistic-toggle';
-import * as jellyfin from '../services/jellyfin';
-import ToggleButton from './ToggleButton';
+import * as mutations from '../lib/mutations';
+import { badgeClass } from './ui/Badge';
+import ImageFrame from './ui/ImageFrame';
+import ProgressBar from './ui/ProgressBar';
 
 export default function EpisodeCard(props: { episode: Episode }) {
   const played = useOptimisticToggle(
     () => props.episode.userState.played,
-    (next) => jellyfin.setPlayed(props.episode.id, next),
+    (next) => mutations.setPlayed(props.episode.id, next),
   );
 
   return (
     <article class="group">
-      <div class="relative aspect-video overflow-hidden rounded-lg bg-neutral-900">
-        <Show when={props.episode.thumbUrl}>
-          {(url) => <img src={url()} alt="" loading="lazy" class="size-full object-cover" />}
-        </Show>
+      <ImageFrame src={props.episode.thumbUrl} class="aspect-video">
         <Show when={props.episode.userState.progress > 0 && !played.value()}>
-          <div class="absolute inset-x-0 bottom-0 h-1 bg-white/20">
-            <div
-              class="h-full bg-white"
-              style={{ width: `${props.episode.userState.progress * 100}%` }}
-            />
-          </div>
+          <ProgressBar value={props.episode.userState.progress} />
         </Show>
-        <div class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-white/5 ring-inset" />
-        <ToggleButton
-          class="absolute top-2 right-2 size-8 bg-neutral-950/60 text-neutral-200 hover:text-white"
-          pressed={played.value()}
+        <button
+          type="button"
+          aria-pressed={played.value() ? 'true' : 'false'}
+          aria-label={played.value() ? 'Mark as unwatched' : 'Mark as watched'}
           disabled={played.pending()}
-          label="Mark as watched"
-          pressedLabel="Mark as unwatched"
-          onToggle={() => played.toggle()}
+          class={[badgeClass, 'absolute top-2 right-2 transition hover:bg-neutral-700/70']}
+          onClick={() => played.toggle()}
         >
-          <Check class="size-4" aria-hidden="true" />
-        </ToggleButton>
-      </div>
+          <Check class="size-3.5" stroke-width={3} aria-hidden="true" />
+          <Show when={played.value()}>Watched</Show>
+        </button>
+      </ImageFrame>
       <h3 class="mt-2 truncate text-sm font-medium text-neutral-100">
         <Show when={props.episode.number}>
           {(number) => <span class="text-neutral-500">{number()}. </span>}
