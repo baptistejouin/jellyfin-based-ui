@@ -26,11 +26,18 @@ export default function EpisodeCard(props: { episode: Episode }) {
           aria-pressed={played.value() ? 'true' : 'false'}
           aria-label={played.value() ? 'Mark as unwatched' : 'Mark as watched'}
           disabled={played.pending()}
-          class={[badgeClass, 'absolute top-2 right-2 transition hover:bg-neutral-700/70']}
+          class={[
+            badgeClass,
+            'absolute top-2 right-2 transition hover:bg-neutral-700/70',
+            {
+              'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100':
+                !played.value(),
+            },
+          ]}
           onClick={() => played.toggle()}
         >
           <Check class="size-3.5" stroke-width={3} aria-hidden="true" />
-          <Show when={played.value()}>Watched</Show>
+          {played.value() ? 'Watched' : 'Mark watched'}
         </button>
       </ImageFrame>
       <h3 class="mt-2 truncate text-sm font-medium text-neutral-100">
