@@ -1,0 +1,32 @@
+import { dynamic } from '@solidjs/web';
+import { Show } from 'solid-js';
+
+import type { MediaItem } from '../domain/media';
+
+export default function TitleLogo(props: {
+  item: MediaItem;
+  as?: 'h1' | 'h2';
+  textClass: string;
+  logoClass: string;
+  lazy?: boolean;
+}) {
+  const Heading = dynamic(() => props.as ?? 'h1');
+  return (
+    <Show
+      when={props.item.logoUrl}
+      fallback={<Heading class={props.textClass}>{props.item.title}</Heading>}
+    >
+      {(url) => (
+        <Heading>
+          <img
+            src={url()}
+            alt={props.item.title}
+            loading={props.lazy ? 'lazy' : 'eager'}
+            decoding="async"
+            class={['object-contain object-left', props.logoClass]}
+          />
+        </Heading>
+      )}
+    </Show>
+  );
+}

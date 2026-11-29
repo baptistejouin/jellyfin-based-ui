@@ -1,27 +1,20 @@
 import { Show, type ParentProps } from 'solid-js';
 
 import type { MediaDetails } from '../domain/media';
+import { primaryCredit } from '../lib/credits';
+import HeroBackdrop from './HeroBackdrop';
 import PosterViewer from './PosterViewer';
+import TitleLogo from './TitleLogo';
 
 export default function DetailHero(props: ParentProps<{ details: MediaDetails }>) {
-  const credit = () => {
-    const crewNames = (role: string) =>
-      props.details.crew.find((group) => group.role === role)?.people.map((person) => person.name);
-    const directors = crewNames('Director');
-    if (directors) return { label: 'Directed by', names: directors };
-    const creators = crewNames('Creator');
-    if (creators) return { label: 'Created by', names: creators };
-    return undefined;
-  };
+  const credit = () => primaryCredit(props.details.crew);
 
   return (
     <section class="relative">
       <div class="relative h-[40vh] min-h-56 sm:absolute sm:inset-x-0 sm:top-0 sm:h-[88vh]">
-        <Show when={props.details.heroUrl}>
-          {(url) => <img src={url()} alt="" class="size-full object-cover" />}
-        </Show>
-        <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/30 to-neutral-950/40 sm:hidden" />
-        <div class="absolute inset-0 hidden hero-scrim sm:block" />
+        <HeroBackdrop details={props.details}>
+          <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/30 to-neutral-950/40 sm:hidden" />
+        </HeroBackdrop>
       </div>
 
       <div class="relative page-x grid gap-x-10 gap-y-6 sm:min-h-[88vh] sm:grid-cols-[15rem_1fr] sm:items-end sm:pt-[30vh] sm:pb-10 lg:grid-cols-[18rem_1fr] xl:grid-cols-[20rem_1fr]">
@@ -36,22 +29,11 @@ export default function DetailHero(props: ParentProps<{ details: MediaDetails }>
         </Show>
 
         <div class="flex min-w-0 flex-col gap-4">
-          <Show
-            when={props.details.logoUrl}
-            fallback={
-              <h1 class="text-3xl font-bold tracking-tight sm:text-5xl">{props.details.title}</h1>
-            }
-          >
-            {(url) => (
-              <h1>
-                <img
-                  src={url()}
-                  alt={props.details.title}
-                  class="max-h-20 max-w-[70%] object-contain object-left sm:max-h-28 sm:max-w-sm"
-                />
-              </h1>
-            )}
-          </Show>
+          <TitleLogo
+            item={props.details}
+            textClass="text-3xl font-bold tracking-tight sm:text-5xl"
+            logoClass="max-h-20 max-w-[70%] sm:max-h-28 sm:max-w-sm"
+          />
 
           <Show when={props.details.tagline}>
             {(tagline) => <p class="text-lg text-neutral-300 italic">{tagline()}</p>}
@@ -63,11 +45,8 @@ export default function DetailHero(props: ParentProps<{ details: MediaDetails }>
             )}
           </Show>
 
-          <p class="flex flex-wrap gap-x-2 text-sm text-neutral-500">
+          <p class="dot-list text-sm text-neutral-500">
             <Show when={props.details.year}>{(year) => <span>{year()}</span>}</Show>
-            <Show when={props.details.year && credit()}>
-              <span aria-hidden="true">·</span>
-            </Show>
             <Show when={credit()}>
               {(credit) => (
                 <span>

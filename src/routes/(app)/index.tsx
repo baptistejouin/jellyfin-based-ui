@@ -1,33 +1,69 @@
-import { createMemo, For, Loading, Show } from 'solid-js';
+import { createMemo, For, Loading, Show, type ParentProps } from 'solid-js';
 
+import BackdropCard from '../../components/BackdropCard';
+import FeaturedHero, { heroHeight } from '../../components/FeaturedHero';
 import MediaRow from '../../components/MediaRow';
 import Page from '../../components/Page';
-import type { MediaKind } from '../../domain/media';
-import { getLibraryItems } from '../../lib/queries';
+import WatchCard from '../../components/WatchCard';
+import type { MediaItem } from '../../domain/media';
+import { getContinueWatching, getFeaturedMovies, getLatestItems } from '../../lib/queries';
+import { mediaHref } from '../../lib/routes';
 
-const ROWS: { title: string; kind: MediaKind; href: string }[] = [
-  { title: 'Movies', kind: 'movie', href: '/movies' },
-  { title: 'Shows', kind: 'series', href: '/shows' },
-];
-
-function LibraryRow(props: { title: string; kind: MediaKind; href: string }) {
-  const items = createMemo(() => getLibraryItems(props.kind));
-
+function HomeRow(props: ParentProps<{ title: string; href?: string; count: number }>) {
   return (
-    <Loading fallback={<div class="aspect-[5/1] animate-pulse rounded-lg bg-neutral-900/60" />}>
-      <Show when={items().length > 0}>
-        <MediaRow title={props.title} items={items()} href={props.href} />
+    <Loading fallback={<div class="aspect-[5/1] skeleton" />}>
+      <Show when={props.count > 0}>
+        <MediaRow title={props.title} href={props.href}>
+          {props.children}
+        </MediaRow>
       </Show>
     </Loading>
   );
 }
 
-export default function Home() {
+function MediaCard(props: { item: MediaItem }) {
   return (
-    <Page title="Home">
-      <For each={ROWS}>
-        {(row) => <LibraryRow title={row.title} kind={row.kind} href={row.href} />}
-      </For>
+    <BackdropCard
+      href={mediaHref(props.item)}
+      title={props.item.title}
+      imageUrl={props.item.backdropUrl}
+      logoUrl={props.item.logoUrl}
+    />
+  );
+}
+
+export default function Home() {
+  const featured = createMemo(() => getFeaturedMovies());
+  const continueWatching = createMemo(() => getContinueWatching());
+  const latestMovies = createMemo(() => getLatestItems('movie'));
+  const latestShows = createMemo(() => getLatestItems('series'));
+
+  return (
+    <Page
+      title="Home"
+      hero={
+        <Loading fallback={<div class={['animate-pulse bg-neutral-900/60', heroHeight]} />}>
+          <Show when={featured().length > 0}>
+            <FeaturedHero items={featured()} />
+          </Show>
+        </Loading>
+      }
+    >
+      <HomeRow title="Continue Watching" count={continueWatching().length}>
+        <For each={continueWatching()} keyed={(item) => item.id}>
+          {(item) => <WatchCard item={item()} />}
+        </For>
+      </HomeRow>
+      <HomeRow title="Latest Movies" href="/movies" count={latestMovies().length}>
+        <For each={latestMovies()} keyed={(item) => item.id}>
+          {(item) => <MediaCard item={item()} />}
+        </For>
+      </HomeRow>
+      <HomeRow title="Latest Shows" href="/shows" count={latestShows().length}>
+        <For each={latestShows()} keyed={(item) => item.id}>
+          {(item) => <MediaCard item={item()} />}
+        </For>
+      </HomeRow>
     </Page>
   );
 }
