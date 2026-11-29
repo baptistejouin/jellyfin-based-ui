@@ -1,7 +1,6 @@
 import type { ParentProps } from 'solid-js';
 
-export const roundButtonClass =
-  'grid place-items-center rounded-full ring-1 ring-white/20 backdrop-blur transition hover:ring-white/50';
+import Button, { type ButtonStyle } from './Button';
 
 export default function ToggleButton(
   props: ParentProps<{
@@ -10,23 +9,21 @@ export default function ToggleButton(
     label: string;
     pressedLabel: string;
     onToggle: () => void;
+    size?: ButtonStyle['size'];
     class?: string;
   }>,
 ) {
   return (
-    <button
-      type="button"
+    <Button
+      square
+      size={props.size}
       aria-pressed={props.pressed ? 'true' : 'false'}
       disabled={props.disabled}
       aria-label={props.pressed ? props.pressedLabel : props.label}
-      class={[
-        roundButtonClass,
-        'aria-pressed:bg-white aria-pressed:text-neutral-950 aria-pressed:ring-white',
-        props.class,
-      ]}
+      class={props.class}
       onClick={() => props.onToggle()}
     >
       {props.children}
-    </button>
+    </Button>
   );
 }

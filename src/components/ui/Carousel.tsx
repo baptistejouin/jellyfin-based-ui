@@ -2,8 +2,10 @@ import ChevronLeft from '@lucide/solid/icons/chevron-left';
 import ChevronRight from '@lucide/solid/icons/chevron-right';
 import { createSignal, onSettled, Show, type ParentProps } from 'solid-js';
 
+import Button from './Button';
+
 const arrowClass =
-  'pointer-events-auto grid size-10 place-items-center rounded-full bg-neutral-950/70 text-white opacity-0 ring-1 ring-white/10 backdrop-blur transition group-hover/row:opacity-100 hover:bg-neutral-800 focus-visible:opacity-100';
+  'pointer-events-auto opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100';
 
 const LANDSCAPE_COLUMNS =
   'auto-cols-[78%] sm:auto-cols-[calc((100%-2rem)/3)] lg:auto-cols-[calc((100%-3rem)/4)] 2xl:auto-cols-[calc((100%-4rem)/5)]';
@@ -45,24 +47,24 @@ export default function Carousel(props: ParentProps<{ label: string; columns?: s
 
       <div class="pointer-events-none absolute inset-0 hidden items-center px-2 sm:flex">
         <Show when={canPrev()}>
-          <button
-            type="button"
+          <Button
+            square
             aria-label={`Previous ${props.label}`}
             class={arrowClass}
             onClick={() => page(-1)}
           >
             <ChevronLeft class="size-5" aria-hidden="true" />
-          </button>
+          </Button>
         </Show>
         <Show when={canNext()}>
-          <button
-            type="button"
+          <Button
+            square
             aria-label={`Next ${props.label}`}
-            class={[arrowClass, 'ml-auto']}
+            class={`${arrowClass} ml-auto`}
             onClick={() => page(1)}
           >
             <ChevronRight class="size-5" aria-hidden="true" />
-          </button>
+          </Button>
         </Show>
       </div>
     </div>

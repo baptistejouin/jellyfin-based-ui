@@ -5,7 +5,7 @@ import CastPanel from './CastPanel';
 import CrewPanel from './CrewPanel';
 import DetailsPanel from './DetailsPanel';
 import MediaPanel from './MediaPanel';
-import Tabs, { Tab } from './Tabs';
+import Tabs, { Tab } from './ui/Tabs';
 
 export default function DetailTabs(props: { details: MediaDetails }) {
   return (

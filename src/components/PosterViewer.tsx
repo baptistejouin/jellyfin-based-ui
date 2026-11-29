@@ -1,6 +1,6 @@
-import { createSignal, Show } from 'solid-js';
+import { createSignal } from 'solid-js';
 
-import Modal from './Modal';
+import Modal from './ui/Modal';
 
 export default function PosterViewer(props: {
   posterUrl: string;
@@ -20,13 +20,11 @@ export default function PosterViewer(props: {
         <img src={props.posterUrl} alt="" class="aspect-[2/3] w-full object-cover" />
       </button>
       <Modal open={open()} onClose={() => setOpen(false)} label={`${props.title} poster`}>
-        <Show when={open()}>
-          <img
-            src={props.largeUrl ?? props.posterUrl}
-            alt={`${props.title} poster`}
-            class="max-h-[92vh] max-w-[90vw] rounded-xl shadow-2xl"
-          />
-        </Show>
+        <img
+          src={props.largeUrl ?? props.posterUrl}
+          alt={`${props.title} poster`}
+          class="max-h-[92vh] max-w-[90vw] rounded-xl shadow-2xl"
+        />
       </Modal>
     </>
   );

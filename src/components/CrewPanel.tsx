@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js';
 
 import type { CrewGroup } from '../domain/media';
-import FactList, { Fact } from './FactList';
+import FactList, { Fact } from './ui/FactList';
 import FullCreditsLink from './FullCreditsLink';
 import PersonPhoto from './PersonPhoto';
 

@@ -19,7 +19,11 @@ export default function SeasonPicker(props: {
             replace
             noscroll
             aria-current={season().id === props.selectedId ? 'true' : undefined}
-            class="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-neutral-400 ring-1 ring-neutral-800 transition hover:text-white aria-[current=true]:bg-white aria-[current=true]:text-neutral-950 aria-[current=true]:ring-white"
+            class={[
+              'shrink-0 rounded-lg px-4 py-1.5 ring-1 ring-neutral-800',
+              'text-sm font-medium text-neutral-400 transition hover:text-white',
+              'aria-[current=true]:bg-white aria-[current=true]:text-neutral-950 aria-[current=true]:ring-white',
+            ]}
           >
             {season().name}
           </a>

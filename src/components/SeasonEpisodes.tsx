@@ -2,9 +2,10 @@ import { useSearchParams } from '@solidjs/router';
 import { createMemo, For, isPending, Loading } from 'solid-js';
 
 import { getEpisodes, getSeasons } from '../lib/queries';
-import Carousel from './Carousel';
+import Carousel from './ui/Carousel';
 import EpisodeCard from './EpisodeCard';
 import SeasonPicker from './SeasonPicker';
+import Section from './ui/Section';
 
 export default function SeasonEpisodes(props: { seriesId: string }) {
   const [searchParams] = useSearchParams<{ season?: string }>();
@@ -25,14 +26,13 @@ export default function SeasonEpisodes(props: { seriesId: string }) {
   });
 
   return (
-    <section class="space-y-4">
-      <h2 class="text-xl font-semibold tracking-tight">Episodes</h2>
+    <Section title="Episodes">
       <SeasonPicker
         seasons={seasons()}
         selectedId={selectedSeason()?.id}
         hrefFor={(season) => `?season=${season.number}`}
       />
-      <Loading fallback={<div class="aspect-[5/1] animate-pulse rounded-lg bg-neutral-900/60" />}>
+      <Loading fallback={<div class="aspect-[5/1] skeleton" />}>
         <div class={['transition-opacity', { 'opacity-50': isPending(() => episodes()) }]}>
           <Carousel label="episodes">
             <For each={episodes()} keyed={(episode) => episode.id}>
@@ -41,6 +41,6 @@ export default function SeasonEpisodes(props: { seriesId: string }) {
           </Carousel>
         </div>
       </Loading>
-    </section>
+    </Section>
   );
 }

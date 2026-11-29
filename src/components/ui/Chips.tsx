@@ -6,7 +6,7 @@ export default function Chips(props: { values: string[] }) {
       <ul class="flex flex-wrap gap-2">
         <For each={props.values}>
           {(value) => (
-            <li class="rounded-full bg-neutral-900 px-2.5 py-1 text-xs ring-1 ring-white/5 first-letter:uppercase">
+            <li class="rounded-md bg-neutral-900 px-2.5 py-1 text-xs ring-1 ring-white/5 first-letter:uppercase">
               {value}
             </li>
           )}

@@ -51,6 +51,7 @@ src/
   services/    one folder per provider (jellyfin/, seerr/): SDK/HTTP, zod mapping to domain, errors → ServiceError
   lib/         app layer: session, router queries, hooks
   components/  UI, depends on domain + lib only
+    ui/        generic building blocks (buttons, carousel, modal, tabs…), no domain/lib imports
   routes/      pages
 ```
 

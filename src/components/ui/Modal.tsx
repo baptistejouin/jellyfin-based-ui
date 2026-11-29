@@ -1,5 +1,7 @@
 import X from '@lucide/solid/icons/x';
-import { createEffect, type ParentProps } from 'solid-js';
+import { createEffect, Show, type ParentProps } from 'solid-js';
+
+import Button from './Button';
 
 export default function Modal(
   props: ParentProps<{
@@ -23,22 +25,19 @@ export default function Modal(
     <dialog
       ref={dialog}
       aria-label={props.label}
-      class={[
-        'm-auto overflow-visible bg-transparent backdrop:bg-black/85 backdrop:backdrop-blur-sm',
-        props.class,
-      ]}
+      class={['m-auto overflow-visible bg-transparent backdrop:bg-black/90', props.class]}
       onClose={() => props.onClose()}
       onClick={(event) => event.target === dialog && dialog?.close()}
     >
-      <button
-        type="button"
+      <Button
+        square
         aria-label="Close"
-        class="fixed top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-neutral-950/60 text-white ring-1 ring-white/20 backdrop-blur transition outline-none hover:ring-white/60 focus-visible:ring-2 focus-visible:ring-white"
+        class="fixed top-4 right-4 z-10"
         onClick={() => dialog?.close()}
       >
         <X class="size-5" aria-hidden="true" />
-      </button>
-      {props.children}
+      </Button>
+      <Show when={props.open}>{props.children}</Show>
     </dialog>
   );
 }

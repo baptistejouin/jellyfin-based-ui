@@ -2,8 +2,9 @@ import { For, Show } from 'solid-js';
 
 import type { ExternalLink, MediaDetails } from '../domain/media';
 import { formatDate, formatDuration, formatLanguage } from '../lib/format';
-import Chips from './Chips';
-import FactList, { Fact } from './FactList';
+import Chips from './ui/Chips';
+import FactList, { Fact } from './ui/FactList';
+import OutboundLink from './ui/OutboundLink';
 
 function LinkList(props: { links: ExternalLink[] }) {
   return (
@@ -12,14 +13,12 @@ function LinkList(props: { links: ExternalLink[] }) {
         <For each={props.links} keyed={(link) => link.url}>
           {(link) => (
             <li>
-              <a
+              <OutboundLink
                 href={link().url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="rounded-full px-3 py-1 text-xs ring-1 ring-neutral-700 transition hover:ring-neutral-400"
+                class="rounded-md px-3 py-1 text-xs ring-1 ring-neutral-700 transition hover:ring-neutral-400"
               >
                 {link().name}
-              </a>
+              </OutboundLink>
             </li>
           )}
         </For>

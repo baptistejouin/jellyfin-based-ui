@@ -30,7 +30,11 @@ export default function Tabs(props: ParentProps<{ label: string }>) {
                   id={`tab-${tab().id}`}
                   aria-controls={`panel-${tab().id}`}
                   aria-selected={tab().id === current().id ? 'true' : 'false'}
-                  class="shrink-0 border-b-2 border-transparent pb-2 text-xl font-semibold tracking-tight text-neutral-500 transition hover:text-neutral-300 aria-selected:border-white aria-selected:text-white"
+                  class={[
+                    'shrink-0 border-b-2 border-transparent pb-2',
+                    'text-xl font-semibold tracking-tight text-neutral-500 transition hover:text-neutral-300',
+                    'aria-selected:border-white aria-selected:text-white',
+                  ]}
                   onClick={() => setSelectedId(tab().id)}
                 >
                   {tab().label}

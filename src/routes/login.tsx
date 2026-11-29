@@ -5,6 +5,7 @@ import { createEffect, createMemo, createSignal, onSettled, Show, useContext } f
 import { ServiceError, type ServiceErrorCode } from '../domain/errors';
 import { SessionContext } from '../lib/session';
 import * as jellyfin from '../services/jellyfin';
+import Button from '../components/ui/Button';
 
 const QUICK_CONNECT_POLL_MS = 3000;
 
@@ -115,21 +116,13 @@ export default function Login() {
                   onInput={(e) => setPassword(e.currentTarget.value)}
                 />
               </label>
-              <button
-                class="w-full rounded-lg bg-white py-2.5 font-medium text-neutral-950 transition hover:bg-neutral-200 disabled:opacity-50"
-                type="submit"
-                disabled={pending()}
-              >
+              <Button variant="primary" class="w-full" type="submit" disabled={pending()}>
                 {pending() ? 'Signing in…' : 'Sign in'}
-              </button>
+              </Button>
               <Show when={quickConnectEnabled()}>
-                <button
-                  class="w-full rounded-lg border border-neutral-800 py-2.5 text-neutral-300 transition hover:border-neutral-600"
-                  type="button"
-                  onClick={startQuickConnect}
-                >
+                <Button class="w-full" onClick={startQuickConnect}>
                   Use Quick Connect
-                </button>
+                </Button>
               </Show>
             </form>
           }
