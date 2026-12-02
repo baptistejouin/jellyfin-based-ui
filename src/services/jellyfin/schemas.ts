@@ -13,6 +13,7 @@ import type {
   UserState,
   WatchItem,
 } from '../../domain/media';
+import type { PlaybackItem } from '../../domain/playback';
 import type { Session } from '../../domain/session';
 import type { User } from '../../domain/user';
 import { imageUrl } from './client';
@@ -388,3 +389,91 @@ export const JellyfinUser = z
 export const JellyfinSession = z
   .object({ AccessToken: z.string().min(1) })
   .transform((result): Session => ({ accessToken: result.AccessToken }));
+
+const TICKS_PER_SECOND = 10_000_000;
+
+export function secondsToTicks(seconds: number): number {
+  return Math.round(seconds * TICKS_PER_SECOND);
+}
+
+export const JellyfinPlaybackItem = z
+  .object({
+    Id: z.string(),
+    Type: z.enum(['Movie', 'Episode']),
+    Name: z.string().nullish(),
+    SeriesId: z.string().nullish(),
+    SeriesName: z.string().nullish(),
+    ParentIndexNumber: z.number().nullish(),
+    IndexNumber: z.number().nullish(),
+    RunTimeTicks: z.number().nullish(),
+    BackdropImageTags: z.array(z.string()).nullish(),
+    ParentBackdropItemId: z.string().nullish(),
+    ParentBackdropImageTags: z.array(z.string()).nullish(),
+    UserData: JellyfinUserData,
+  })
+  .transform((item): PlaybackItem => {
+    const position = item.UserData?.Played ? 0 : (item.UserData?.PlaybackPositionTicks ?? 0);
+    const size = { fillWidth: 1920 };
+    const backdropUrl =
+      itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], size) ??
+      itemImage(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags?.[0], size);
+    const base = {
+      id: item.Id,
+      startSeconds: position / TICKS_PER_SECOND,
+      durationSeconds: item.RunTimeTicks ? item.RunTimeTicks / TICKS_PER_SECOND : undefined,
+      backdropUrl,
+    };
+
+    if (item.Type === 'Movie') {
+      return { ...base, kind: 'movie', title: item.Name ?? 'Untitled' };
+    }
+
+    const number = [
+      item.ParentIndexNumber != null && `S${item.ParentIndexNumber}`,
+      item.IndexNumber != null && `E${item.IndexNumber}`,
+    ]
+      .filter(Boolean)
+      .join(':');
+    return {
+      ...base,
+      kind: 'episode',
+      title: item.SeriesName ?? item.Name ?? 'Untitled',
+      subtitle: [number, item.Name].filter(Boolean).join(' · ') || undefined,
+      seriesId: item.SeriesId ?? undefined,
+      seasonNumber: item.ParentIndexNumber ?? undefined,
+    };
+  });
+
+const JellyfinPlaybackStream = z.object({
+  Index: z.number(),
+  Type: z.string().nullish(),
+  DisplayTitle: z.string().nullish(),
+  Language: z.string().nullish(),
+  DeliveryMethod: z.string().nullish(),
+  DeliveryUrl: z.string().nullish(),
+  IsExternalUrl: z.boolean().nullish(),
+  IsDefault: z.boolean().nullish(),
+  Height: z.number().nullish(),
+});
+
+export const JellyfinPlaybackInfo = z.object({
+  PlaySessionId: z.string().nullish(),
+  ErrorCode: z.string().nullish(),
+  MediaSources: z
+    .array(
+      z.object({
+        Id: z.string(),
+        ETag: z.string().nullish(),
+        Bitrate: z.number().nullish(),
+        SupportsDirectPlay: z.boolean().nullish(),
+        SupportsDirectStream: z.boolean().nullish(),
+        TranscodingUrl: z.string().nullish(),
+        TranscodingSubProtocol: z.string().nullish(),
+        DefaultAudioStreamIndex: z.number().nullish(),
+        DefaultSubtitleStreamIndex: z.number().nullish(),
+        MediaStreams: z.array(JellyfinPlaybackStream).nullish(),
+      }),
+    )
+    .nullish(),
+});
+export type JellyfinPlaybackInfo = z.infer<typeof JellyfinPlaybackInfo>;

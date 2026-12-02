@@ -7,7 +7,8 @@ import type { MediaDetails } from '../domain/media';
 import { playLabel } from '../lib/format';
 import { useOptimisticToggle } from '../lib/optimistic-toggle';
 import * as mutations from '../lib/mutations';
-import Button from './ui/Button';
+import { playHref } from '../lib/routes';
+import { LinkButton } from './ui/Button';
 import ToggleButton from './ui/ToggleButton';
 import TrailerButton from './TrailerButton';
 
@@ -26,17 +27,16 @@ export default function ItemActions(props: { details: MediaDetails }) {
 
   return (
     <div class="flex items-center gap-3">
-      <Button
+      <LinkButton
         variant="primary"
         size="lg"
-        disabled
-        title="Playback is coming soon"
+        href={playHref(props.details)}
         aria-label={play().label}
         class="tabular-nums"
       >
         <Play class="size-5 fill-current" aria-hidden="true" />
         {play().text}
-      </Button>
+      </LinkButton>
       <Show when={props.details.trailer}>{(trailer) => <TrailerButton trailer={trailer()} />}</Show>
       <ToggleButton
         size="lg"

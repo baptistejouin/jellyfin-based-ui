@@ -2,6 +2,8 @@ import { Jellyfin, type Api } from '@jellyfin/sdk';
 import axios from 'axios';
 import { env } from 'virtual:solid-env/client';
 
+import { detectBrowser } from './browser';
+
 const DEVICE_ID_KEY = 'jr.deviceId';
 
 function randomId(): string {
@@ -21,15 +23,6 @@ function getDeviceId(): string {
   } catch {
     return randomId();
   }
-}
-
-function getDeviceName(): string {
-  const ua = navigator.userAgent;
-  if (/Edg\//.test(ua)) return 'Edge';
-  if (/Firefox\//.test(ua)) return 'Firefox';
-  if (/Chrome\//.test(ua)) return 'Chrome';
-  if (/Safari\//.test(ua)) return 'Safari';
-  return 'Web Browser';
 }
 
 export function baseUrl(): string {
@@ -69,7 +62,7 @@ export function getApi(): Api {
 
   const jellyfin = new Jellyfin({
     clientInfo: { name: 'Jellyfin Reworked', version: '0.0.0' },
-    deviceInfo: { name: getDeviceName(), id: getDeviceId() },
+    deviceInfo: { name: detectBrowser().name, id: getDeviceId() },
   });
 
   api = jellyfin.createApi(baseUrl(), accessToken, http);

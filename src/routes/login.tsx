@@ -2,7 +2,7 @@ import { Title } from '@solidjs/meta';
 import { useNavigate } from '@solidjs/router';
 import { createEffect, createMemo, createSignal, onSettled, Show, useContext } from 'solid-js';
 
-import { ServiceError, type ServiceErrorCode } from '../domain/errors';
+import { errorMessage } from '../lib/errors';
 import { SessionContext } from '../lib/session';
 import * as jellyfin from '../services/jellyfin';
 import Button from '../components/ui/Button';
@@ -11,17 +11,6 @@ const QUICK_CONNECT_POLL_MS = 3000;
 
 const inputClass =
   'w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 outline-none focus:border-neutral-500';
-
-const ERROR_MESSAGES: Record<ServiceErrorCode, string> = {
-  'invalid-credentials': 'Wrong username or password.',
-  unauthorized: 'Your session has expired. Please sign in again.',
-  unreachable: "Can't reach the server.",
-  unknown: 'Something went wrong. Please try again.',
-};
-
-function errorMessage(error: unknown): string {
-  return ERROR_MESSAGES[error instanceof ServiceError ? error.code : 'unknown'];
-}
 
 export default function Login() {
   const session = useContext(SessionContext);

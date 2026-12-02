@@ -1,10 +1,12 @@
 import Check from '@lucide/solid/icons/check';
+import Play from '@lucide/solid/icons/play';
 import { Show } from 'solid-js';
 
 import type { Episode } from '../domain/media';
 import { formatDuration } from '../lib/format';
 import { useOptimisticToggle } from '../lib/optimistic-toggle';
 import * as mutations from '../lib/mutations';
+import { playHref } from '../lib/routes';
 import { badgeClass } from './ui/Badge';
 import ImageFrame from './ui/ImageFrame';
 import ProgressBar from './ui/ProgressBar';
@@ -17,7 +19,16 @@ export default function EpisodeCard(props: { episode: Episode }) {
 
   return (
     <article class="group">
-      <ImageFrame src={props.episode.thumbUrl} class="aspect-video">
+      <ImageFrame src={props.episode.thumbUrl} class="aspect-video" interactive>
+        <a
+          href={playHref(props.episode)}
+          aria-label={`Play ${props.episode.title}`}
+          class="absolute inset-0 grid place-items-center bg-black/40 opacity-0 transition outline-none group-hover:opacity-100 focus-visible:opacity-100"
+        >
+          <span class="grid size-12 place-items-center rounded-full bg-white text-neutral-950">
+            <Play class="size-5 translate-x-px fill-current" aria-hidden="true" />
+          </span>
+        </a>
         <Show when={props.episode.userState.progress > 0 && !played.value()}>
           <ProgressBar value={props.episode.userState.progress} />
         </Show>
