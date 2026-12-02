@@ -192,16 +192,16 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2(axios@1.21.1(debug@4.4.3))
       '@lucide/solid':
-        specifier: ^1.82.0
-        version: 1.82.0(solid-js@2.0.4)
+        specifier: ^1.83.0
+        version: 1.83.0(solid-js@2.0.4)
       '@solidjs/meta':
         specifier: ^2.0.0
         version: 2.0.0(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)
       '@solidjs/router':
-        specifier: ^2.0.0
+        specifier: ^2.0.1
         version: 2.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(filesystem-routing@0.5.0(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(solid-js@2.0.4)
       '@solidjs/web':
-        specifier: ^2.0.0
+        specifier: ^2.0.4
         version: 2.0.4(solid-js@2.0.4)
       axios:
         specifier: ^1.21.1
@@ -213,7 +213,7 @@ importers:
         specifier: ^2.5.38
         version: 2.5.38
       solid-js:
-        specifier: ^2.0.0
+        specifier: ^2.0.4
         version: 2.0.4
       zod:
         specifier: ^4.6.7
@@ -223,31 +223,31 @@ importers:
         specifier: 2.6.9
         version: 2.6.9
       '@solidjs/diagnostics':
-        specifier: ^2.0.0
+        specifier: ^2.0.4
         version: 2.0.4(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))
       '@solidjs/testing-library':
         specifier: ^1.0.0-rc.2
         version: 1.0.0-rc.2(@solidjs/web@2.0.4(solid-js@2.0.4))(solid-js@2.0.4)
       '@solidjs/vite-plugin':
-        specifier: ^3.0.0
+        specifier: ^3.0.1
         version: 3.0.1(@solidjs/web@2.0.4(solid-js@2.0.4))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))))(solid-js@2.0.4)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
       '@testing-library/jest-dom':
-        specifier: ^7.0.0
+        specifier: ^7.0.1
         version: 7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))
       '@types/node':
-        specifier: ^26.6.6
+        specifier: ^26.6.11
         version: 26.6.11
       eslint-plugin-solid:
-        specifier: ~0.20.0
+        specifier: ~0.20.1
         version: 0.20.1
       filesystem-routing:
         specifier: 0.5.0
         version: 0.5.0(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
       jsdom:
-        specifier: ^31.0.0
+        specifier: ^31.0.1
         version: 31.0.1
       oxlint:
         specifier: ~1.92.0
@@ -259,10 +259,10 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.3.8
+        specifier: ^8.4.0
         version: 8.4.0(@types/node@26.6.11)(jiti@2.7.0)
       vitest:
-        specifier: ^5.1.0
+        specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
 
 packages:
@@ -406,8 +406,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lucide/solid@1.82.0':
-    resolution: {integrity: sha512-PihnBO+0zfzN7aeMoZSspaVbAgAkR0litMjm/KIgIfDPncjmUkh62eTrwMtgicZwdLfxZ6wzU4Ci5LC8A7cADA==}
+  '@lucide/solid@1.83.0':
+    resolution: {integrity: sha512-HimPdfV6yxo1bbkxsqWwajTfIKVbfMTcLAYsLanRoAU0I+2GpTevmMZvz3KEE4mlQR9yyoxS5OT2UeImoUp0Zg==}
     peerDependencies:
       solid-js: ^2.0.0-rc.0
 
@@ -1739,11 +1739,11 @@ packages:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
 
-  tldts-core@7.6.2:
-    resolution: {integrity: sha512-/ZG+gignPzfgtpWNnbS7AKcU1ptt9jDqhIlr7vHOaw/Psz6HjXyB2CeFS3RrUGYwER/Q4F6IS8+9rZuYfRUz+Q==}
+  tldts-core@7.6.3:
+    resolution: {integrity: sha512-HjQiEhyxofqR2GM1cOp8CSwMYoKpmz/guhmZniTUayo7W/8d6uXebMelNanMFwRz0jKcMIprTzQDLuPdDyTBNA==}
 
-  tldts@7.6.2:
-    resolution: {integrity: sha512-IylRLICacWmPVf5tQIOvKkZzf2Vp8qJT3bAZox+3bWXj5P/pn45PC1a9l86loP7D/ywbSt/h/NnyIoR0fg4utA==}
+  tldts@7.6.3:
+    resolution: {integrity: sha512-x/ocO0PagQVYQHoAk19SsR9j/ylnRLU82sugMUl9eGdHGHgw46NLzopvcYDUCW/kgVFwJe/syU9dMjbrS2e5cQ==}
     hasBin: true
 
   to-regex-range@5.0.1:
@@ -2020,7 +2020,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lucide/solid@1.82.0(solid-js@2.0.4)':
+  '@lucide/solid@1.83.0(solid-js@2.0.4)':
     dependencies:
       solid-js: 2.0.4
 
@@ -3055,11 +3055,11 @@ snapshots:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
 
-  tldts-core@7.6.2: {}
+  tldts-core@7.6.3: {}
 
-  tldts@7.6.2:
+  tldts@7.6.3:
     dependencies:
-      tldts-core: 7.6.2
+      tldts-core: 7.6.3
 
   to-regex-range@5.0.1:
     dependencies:
@@ -3067,7 +3067,7 @@ snapshots:
 
   tough-cookie@6.1.0:
     dependencies:
-      tldts: 7.6.2
+      tldts: 7.6.3
 
   tr46@7.0.0:
     dependencies:
