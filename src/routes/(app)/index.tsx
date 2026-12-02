@@ -4,10 +4,11 @@ import BackdropCard from '../../components/BackdropCard';
 import FeaturedHero, { heroHeight } from '../../components/FeaturedHero';
 import MediaRow from '../../components/MediaRow';
 import Page from '../../components/Page';
-import WatchCard from '../../components/WatchCard';
+import PlayableCard from '../../components/PlayableCard';
 import type { MediaItem } from '../../domain/media';
+import { watchSubtitle } from '../../lib/format';
 import { getContinueWatching, getFeaturedMovies, getLatestItems } from '../../lib/queries';
-import { mediaHref } from '../../lib/routes';
+import { detailHref, mediaHref } from '../../lib/routes';
 
 function HomeRow(props: ParentProps<{ title: string; href?: string; count: number }>) {
   return (
@@ -51,7 +52,24 @@ export default function Home() {
     >
       <HomeRow title="Continue Watching" count={continueWatching().length}>
         <For each={continueWatching()} keyed={(item) => item.id}>
-          {(item) => <WatchCard item={item()} />}
+          {(item) => (
+            <PlayableCard
+              id={item().id}
+              title={item().title}
+              imageUrl={item().imageUrl}
+              progress={item().progress}
+              played={false}
+            >
+              <a href={detailHref(item())} class="group/link block">
+                <h3 class="mt-2 truncate text-sm font-medium text-neutral-100 group-hover/link:underline">
+                  {item().title}
+                </h3>
+                <Show when={watchSubtitle(item())}>
+                  {(subtitle) => <p class="truncate text-xs text-neutral-500">{subtitle()}</p>}
+                </Show>
+              </a>
+            </PlayableCard>
+          )}
         </For>
       </HomeRow>
       <HomeRow title="Latest Movies" href="/movies" count={latestMovies().length}>
