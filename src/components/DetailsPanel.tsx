@@ -6,7 +6,7 @@ import Chips from './ui/Chips';
 import FactList, { Fact } from './ui/FactList';
 import OutboundLink from './ui/OutboundLink';
 
-function LinkList(props: { links: ExternalLink[] }) {
+export function LinkList(props: { links: ExternalLink[] }) {
   return (
     <Show when={props.links.length > 0}>
       <ul class="flex flex-wrap gap-2">

@@ -10,6 +10,16 @@ export function formatDate(iso: string | undefined): string | undefined {
   });
 }
 
+export function yearsBetween(fromIso: string, toIso?: string): number {
+  const from = new Date(fromIso);
+  const to = toIso ? new Date(toIso) : new Date();
+  const years = to.getUTCFullYear() - from.getUTCFullYear();
+  const monthDiff = to.getUTCMonth() - from.getUTCMonth();
+  const beforeAnniversary =
+    monthDiff < 0 || (monthDiff === 0 && to.getUTCDate() < from.getUTCDate());
+  return beforeAnniversary ? years - 1 : years;
+}
+
 export function formatBytes(bytes: number | undefined): string | undefined {
   if (!bytes) return undefined;
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];

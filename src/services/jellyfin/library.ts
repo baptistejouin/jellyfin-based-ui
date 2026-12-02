@@ -7,6 +7,7 @@ import type {
   MediaDetails,
   MediaItem,
   MediaKind,
+  PersonDetails,
   Season,
   SortOrder,
   WatchItem,
@@ -18,6 +19,7 @@ import {
   JellyfinDetails,
   JellyfinEpisode,
   JellyfinMedia,
+  JellyfinPersonDetails,
   JellyfinPlayedEpisode,
   JellyfinSeason,
   JellyfinWatchItem,
@@ -184,6 +186,46 @@ export function getItemDetails(id: string): Promise<MediaDetails> {
   return call(async () => {
     const { data } = await getLibraryApi(getApi()).getItem({ itemId: id });
     return JellyfinDetails.parse(data);
+  });
+}
+
+export function getPersonDetails(id: string): Promise<PersonDetails> {
+  return call(async () => {
+    const { data } = await getLibraryApi(getApi()).getItem({ itemId: id });
+    return JellyfinPersonDetails.parse(data);
+  });
+}
+
+export function getFilmography(personId: string): Promise<MediaItem[]> {
+  return call(async () => {
+    const library = getLibraryApi(getApi());
+    const [titles, episodes] = await Promise.all([
+      fetchMedia({
+        personIds: [personId],
+        includeItemTypes: [ITEM_KIND.movie, ITEM_KIND.series],
+      }),
+      library.getItems({
+        personIds: [personId],
+        includeItemTypes: ['Episode'],
+        recursive: true,
+        enableImages: false,
+        enableUserData: false,
+        enableTotalRecordCount: false,
+      }),
+    ]);
+    const known = new Set(titles.map((item) => item.id));
+    const guestSeries = [
+      ...new Set(
+        z
+          .array(z.object({ SeriesId: z.string().nullish() }))
+          .parse(episodes.data.Items ?? [])
+          .flatMap((episode) => episode.SeriesId ?? []),
+      ),
+    ].filter((id) => !known.has(id));
+    const series = guestSeries.length > 0 ? await fetchMedia({ ids: guestSeries }) : [];
+    return [...titles, ...series].sort(
+      (a, b) => (b.year ?? 0) - (a.year ?? 0) || a.title.localeCompare(b.title),
+    );
   });
 }
 

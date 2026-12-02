@@ -18,6 +18,8 @@ export function getLibraryItems(
 }
 
 export const getItemDetails = query(jellyfin.getItemDetails, 'item-details');
+export const getPersonDetails = query(jellyfin.getPersonDetails, 'person-details');
+export const getFilmography = query(jellyfin.getFilmography, 'filmography');
 export const getSeasons = query(jellyfin.getSeasons, 'seasons');
 export const getEpisodes = query(jellyfin.getEpisodes, 'episodes');
 export const getLatestItems = query(jellyfin.getLatestItems, 'latest-items');

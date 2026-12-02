@@ -12,7 +12,9 @@ import { LinkButton } from './ui/Button';
 import ToggleButton from './ui/ToggleButton';
 import TrailerButton from './TrailerButton';
 
-export default function ItemActions(props: { details: MediaDetails }) {
+export default function ItemActions(props: {
+  details: Pick<MediaDetails, 'id' | 'runtimeMinutes' | 'userState' | 'trailer'>;
+}) {
   const state = () => props.details.userState;
   const play = () => playLabel(props.details.runtimeMinutes, state());
 

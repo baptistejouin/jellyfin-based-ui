@@ -1,13 +1,16 @@
-import { Show } from 'solid-js';
+import { Show, type ParentProps } from 'solid-js';
 
 import type { MediaDetails } from '../domain/media';
 import CastPanel from './CastPanel';
 import CrewPanel from './CrewPanel';
-import DetailsPanel from './DetailsPanel';
 import MediaPanel from './MediaPanel';
 import Tabs, { Tab } from './ui/Tabs';
 
-export default function DetailTabs(props: { details: MediaDetails }) {
+export default function DetailTabs(
+  props: ParentProps<{
+    details: Pick<MediaDetails, 'cast' | 'crew' | 'fullCreditsUrl' | 'technical'>;
+  }>,
+) {
   return (
     <Tabs label="About">
       <Show when={props.details.cast.length > 0}>
@@ -21,7 +24,7 @@ export default function DetailTabs(props: { details: MediaDetails }) {
         </Tab>
       </Show>
       <Tab id="details" label="Details">
-        <DetailsPanel details={props.details} />
+        {props.children}
       </Tab>
       <Show when={props.details.technical}>
         {(technical) => (

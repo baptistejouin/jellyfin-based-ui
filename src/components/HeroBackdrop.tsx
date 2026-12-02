@@ -3,7 +3,11 @@ import { Show, type ParentProps } from 'solid-js';
 import type { MediaDetails } from '../domain/media';
 
 export default function HeroBackdrop(
-  props: ParentProps<{ details: MediaDetails; lazy?: boolean; class?: string }>,
+  props: ParentProps<{
+    details: Pick<MediaDetails, 'heroUrl' | 'backdropUrl'>;
+    lazy?: boolean;
+    class?: string;
+  }>,
 ) {
   return (
     <>

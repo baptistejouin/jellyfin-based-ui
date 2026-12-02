@@ -8,6 +8,7 @@ import type {
   MediaKind,
   MediaTrack,
   Person,
+  PersonDetails,
   Season,
   Trailer,
   UserState,
@@ -265,6 +266,33 @@ export const JellyfinDetails = JellyfinItem.extend({
     userState: userState(item.UserData, item.RunTimeTicks),
   }),
 );
+
+export const JellyfinPersonDetails = z
+  .object({
+    Id: z.string(),
+    Name: z.string().nullish(),
+    Overview: z.string().nullish(),
+    PremiereDate: z.string().nullish(),
+    EndDate: z.string().nullish(),
+    ProductionLocations: z.array(z.string()).nullish(),
+    ImageTags: z.record(z.string(), z.string()).nullish(),
+    ExternalUrls: z.array(z.object({ Name: z.string(), Url: z.string() })).nullish(),
+  })
+  .transform(
+    (person): PersonDetails => ({
+      id: person.Id,
+      name: person.Name ?? 'Unknown',
+      imageUrl: itemImage(person.Id, 'Primary', person.ImageTags?.Primary, { fillWidth: 600 }),
+      imageLargeUrl: itemImage(person.Id, 'Primary', person.ImageTags?.Primary, {
+        fillHeight: 1600,
+      }),
+      biography: person.Overview ?? undefined,
+      birthDate: person.PremiereDate ?? undefined,
+      deathDate: person.EndDate ?? undefined,
+      birthPlace: person.ProductionLocations?.[0],
+      links: (person.ExternalUrls ?? []).map((link) => ({ name: link.Name, url: link.Url })),
+    }),
+  );
 
 export const JellyfinWatchItem = z
   .object({

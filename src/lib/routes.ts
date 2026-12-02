@@ -4,6 +4,15 @@ export function mediaHref(item: Pick<MediaItem, 'id' | 'kind'>): string {
   return item.kind === 'series' ? `/shows/${item.id}` : `/movies/${item.id}`;
 }
 
+export function personHref(id: string): string {
+  return `/people/${id}`;
+}
+
+export function seriesHref(seriesId: string, seasonNumber?: number): string {
+  const season = seasonNumber === undefined ? '' : `?season=${seasonNumber}`;
+  return `/shows/${seriesId}${season}`;
+}
+
 export function playHref(item: { id: string }): string {
   return `/watch/${item.id}`;
 }
@@ -13,6 +22,5 @@ export function detailHref(
 ): string {
   if (item.kind === 'movie') return `/movies/${item.id}`;
   if (!item.seriesId) return '/shows';
-  const season = item.seasonNumber === undefined ? '' : `?season=${item.seasonNumber}`;
-  return `/shows/${item.seriesId}${season}`;
+  return seriesHref(item.seriesId, item.seasonNumber);
 }

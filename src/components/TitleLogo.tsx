@@ -4,7 +4,7 @@ import { Show } from 'solid-js';
 import type { MediaItem } from '../domain/media';
 
 export default function TitleLogo(props: {
-  item: MediaItem;
+  item: Pick<MediaItem, 'title' | 'logoUrl'>;
   as?: 'h1' | 'h2';
   textClass: string;
   logoClass: string;

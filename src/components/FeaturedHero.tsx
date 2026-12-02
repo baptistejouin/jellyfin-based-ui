@@ -4,6 +4,7 @@ import { createSignal, For, onSettled, Show } from 'solid-js';
 
 import type { MediaDetails } from '../domain/media';
 import { primaryCredit } from '../lib/credits';
+import CreditLinks from './CreditLinks';
 import { formatDuration, playLabel } from '../lib/format';
 import * as mutations from '../lib/mutations';
 import { useOptimisticToggle } from '../lib/optimistic-toggle';
@@ -58,7 +59,7 @@ function Slide(props: { item: MediaDetails; index: number; total: number }) {
               <Show when={credit()}>
                 {(credit) => (
                   <span>
-                    {credit().label} {credit().names.join(', ')}
+                    {credit().label} <CreditLinks people={credit().people} />
                   </span>
                 )}
               </Show>

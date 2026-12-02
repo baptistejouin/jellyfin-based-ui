@@ -2,6 +2,7 @@ import { Show, type ParentProps } from 'solid-js';
 
 import type { MediaDetails } from '../domain/media';
 import { primaryCredit } from '../lib/credits';
+import CreditLinks from './CreditLinks';
 import HeroBackdrop from './HeroBackdrop';
 import PosterViewer from './PosterViewer';
 import TitleLogo from './TitleLogo';
@@ -24,6 +25,7 @@ export default function DetailHero(props: ParentProps<{ details: MediaDetails }>
               posterUrl={url()}
               largeUrl={props.details.posterLargeUrl}
               title={props.details.title}
+              class="-mt-24 w-32 sm:mt-0 sm:w-full"
             />
           )}
         </Show>
@@ -50,7 +52,7 @@ export default function DetailHero(props: ParentProps<{ details: MediaDetails }>
             <Show when={credit()}>
               {(credit) => (
                 <span>
-                  {credit().label} <span class="text-neutral-200">{credit().names.join(', ')}</span>
+                  {credit().label} <CreditLinks people={credit().people} class="text-neutral-200" />
                 </span>
               )}
             </Show>

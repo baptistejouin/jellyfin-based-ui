@@ -121,3 +121,16 @@ export const Episode = z.object({
   userState: UserState,
 });
 export type Episode = z.infer<typeof Episode>;
+
+export const PersonDetails = z.object({
+  id: z.string(),
+  name: z.string(),
+  imageUrl: z.string().optional(),
+  imageLargeUrl: z.string().optional(),
+  biography: z.string().optional(),
+  birthDate: z.string().optional(),
+  deathDate: z.string().optional(),
+  birthPlace: z.string().optional(),
+  links: z.array(ExternalLink),
+});
+export type PersonDetails = z.infer<typeof PersonDetails>;
