@@ -44,13 +44,16 @@
   @apply animate-pulse rounded-lg bg-neutral-900/60;
 }
 
+@utility sep-* {
+  & > * + *::before {
+    content: --value([*]);
+  }
+}
+
 @utility dot-list {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: --spacing(2);
+  @apply flex flex-wrap gap-x-2 sep-['·'];
 
   & > * + *::before {
-    content: '·';
     margin-right: --spacing(2);
     color: var(--color-neutral-500);
   }
