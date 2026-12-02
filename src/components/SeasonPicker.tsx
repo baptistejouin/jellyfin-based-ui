@@ -10,7 +10,7 @@ export default function SeasonPicker(props: {
   return (
     <nav
       aria-label="Seasons"
-      class="-mx-px no-scrollbar flex gap-2 overflow-x-auto overflow-y-hidden px-px py-px"
+      class="no-scrollbar -mx-px flex gap-2 overflow-x-auto overflow-y-hidden px-px py-px"
     >
       <For each={props.seasons} keyed={(season) => season.id}>
         {(season) => (

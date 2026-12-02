@@ -11,7 +11,7 @@ import { mediaHref } from '../../lib/routes';
 
 function HomeRow(props: ParentProps<{ title: string; href?: string; count: number }>) {
   return (
-    <Loading fallback={<div class="aspect-[5/1] skeleton" />}>
+    <Loading fallback={<div class="skeleton aspect-[5/1]" />}>
       <Show when={props.count > 0}>
         <MediaRow title={props.title} href={props.href}>
           {props.children}

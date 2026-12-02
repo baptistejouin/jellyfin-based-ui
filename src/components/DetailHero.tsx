@@ -17,7 +17,7 @@ export default function DetailHero(props: ParentProps<{ details: MediaDetails }>
         </HeroBackdrop>
       </div>
 
-      <div class="relative page-x grid gap-x-10 gap-y-6 sm:min-h-[88vh] sm:grid-cols-[15rem_1fr] sm:items-end sm:pt-[30vh] sm:pb-10 lg:grid-cols-[18rem_1fr] xl:grid-cols-[20rem_1fr]">
+      <div class="page-x relative grid gap-x-10 gap-y-6 sm:min-h-[88vh] sm:grid-cols-[15rem_1fr] sm:items-end sm:pt-[30vh] sm:pb-10 lg:grid-cols-[18rem_1fr] xl:grid-cols-[20rem_1fr]">
         <Show when={props.details.posterUrl}>
           {(url) => (
             <PosterViewer

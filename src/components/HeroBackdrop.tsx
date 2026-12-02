@@ -26,8 +26,8 @@ export default function HeroBackdrop(
         )}
       </Show>
       {props.children}
-      <div class="absolute inset-0 hidden hero-scrim sm:block" />
-      <div class="absolute inset-x-0 top-0 h-36 top-scrim" />
+      <div class="hero-scrim absolute inset-0 hidden sm:block" />
+      <div class="top-scrim absolute inset-x-0 top-0 h-36" />
     </>
   );
 }

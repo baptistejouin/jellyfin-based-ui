@@ -240,29 +240,31 @@ export const JellyfinDetails = JellyfinItem.extend({
   ProviderIds: z.record(z.string(), z.string().nullish()).nullish(),
   RunTimeTicks: z.number().nullish(),
   People: z.array(JellyfinPerson).nullish(),
-}).transform((item): MediaDetails => ({
-  ...mediaItem(item),
-  overview: item.Overview ?? undefined,
-  tagline: item.Taglines?.[0],
-  heroUrl: itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], { fillWidth: 1920 }),
-  posterLargeUrl: itemImage(item.Id, 'Primary', item.ImageTags?.Primary, { fillHeight: 1600 }),
-  genres: item.Genres ?? [],
-  tags: item.Tags ?? [],
-  studios: (item.Studios ?? []).flatMap((studio) => (studio.Name ? [studio.Name] : [])),
-  releaseDate: item.PremiereDate ?? undefined,
-  endDate: item.EndDate ?? undefined,
-  status: item.Status ?? undefined,
-  originalTitle: item.OriginalTitle ?? undefined,
-  originalLanguage: item.OriginalLanguage ?? undefined,
-  officialRating: item.OfficialRating ?? undefined,
-  runtimeMinutes: minutes(item.RunTimeTicks),
-  links: (item.ExternalUrls ?? []).map((link) => ({ name: link.Name, url: link.Url })),
-  technical: technicalInfo(item.MediaSources?.[0]),
-  trailer: trailer(item.RemoteTrailers ?? []),
-  fullCreditsUrl: tmdbCreditsUrl(item.Type, item.ProviderIds?.Tmdb),
-  ...credits(item.People ?? []),
-  userState: userState(item.UserData, item.RunTimeTicks),
-}));
+}).transform(
+  (item): MediaDetails => ({
+    ...mediaItem(item),
+    overview: item.Overview ?? undefined,
+    tagline: item.Taglines?.[0],
+    heroUrl: itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], { fillWidth: 1920 }),
+    posterLargeUrl: itemImage(item.Id, 'Primary', item.ImageTags?.Primary, { fillHeight: 1600 }),
+    genres: item.Genres ?? [],
+    tags: item.Tags ?? [],
+    studios: (item.Studios ?? []).flatMap((studio) => (studio.Name ? [studio.Name] : [])),
+    releaseDate: item.PremiereDate ?? undefined,
+    endDate: item.EndDate ?? undefined,
+    status: item.Status ?? undefined,
+    originalTitle: item.OriginalTitle ?? undefined,
+    originalLanguage: item.OriginalLanguage ?? undefined,
+    officialRating: item.OfficialRating ?? undefined,
+    runtimeMinutes: minutes(item.RunTimeTicks),
+    links: (item.ExternalUrls ?? []).map((link) => ({ name: link.Name, url: link.Url })),
+    technical: technicalInfo(item.MediaSources?.[0]),
+    trailer: trailer(item.RemoteTrailers ?? []),
+    fullCreditsUrl: tmdbCreditsUrl(item.Type, item.ProviderIds?.Tmdb),
+    ...credits(item.People ?? []),
+    userState: userState(item.UserData, item.RunTimeTicks),
+  }),
+);
 
 export const JellyfinWatchItem = z
   .object({
@@ -339,12 +341,14 @@ export const JellyfinSeason = z
     IndexNumber: z.number().nullish(),
     UserData: z.object({ UnplayedItemCount: z.number().nullish() }).nullish(),
   })
-  .transform((season): Season => ({
-    id: season.Id,
-    number: season.IndexNumber ?? 0,
-    name: season.Name ?? `Season ${season.IndexNumber ?? ''}`.trim(),
-    unplayedCount: season.UserData?.UnplayedItemCount ?? 0,
-  }));
+  .transform(
+    (season): Season => ({
+      id: season.Id,
+      number: season.IndexNumber ?? 0,
+      name: season.Name ?? `Season ${season.IndexNumber ?? ''}`.trim(),
+      unplayedCount: season.UserData?.UnplayedItemCount ?? 0,
+    }),
+  );
 
 export const JellyfinEpisode = z
   .object({
@@ -356,15 +360,17 @@ export const JellyfinEpisode = z
     ImageTags: z.record(z.string(), z.string()).nullish(),
     UserData: JellyfinUserData,
   })
-  .transform((episode): Episode => ({
-    id: episode.Id,
-    number: episode.IndexNumber ?? undefined,
-    title: episode.Name ?? 'Untitled',
-    overview: episode.Overview ?? undefined,
-    runtimeMinutes: minutes(episode.RunTimeTicks),
-    thumbUrl: itemImage(episode.Id, 'Primary', episode.ImageTags?.Primary, { fillWidth: 480 }),
-    userState: userState(episode.UserData, episode.RunTimeTicks),
-  }));
+  .transform(
+    (episode): Episode => ({
+      id: episode.Id,
+      number: episode.IndexNumber ?? undefined,
+      title: episode.Name ?? 'Untitled',
+      overview: episode.Overview ?? undefined,
+      runtimeMinutes: minutes(episode.RunTimeTicks),
+      thumbUrl: itemImage(episode.Id, 'Primary', episode.ImageTags?.Primary, { fillWidth: 480 }),
+      userState: userState(episode.UserData, episode.RunTimeTicks),
+    }),
+  );
 
 export const JellyfinUser = z
   .object({
@@ -373,18 +379,20 @@ export const JellyfinUser = z
     PrimaryImageTag: z.string().nullish(),
     Policy: z.object({ IsAdministrator: z.boolean().nullish() }).nullish(),
   })
-  .transform((user): User => ({
-    id: user.Id,
-    name: user.Name ?? 'User',
-    avatarUrl: user.PrimaryImageTag
-      ? imageUrl(`/Users/${user.Id}/Images/Primary`, {
-          tag: user.PrimaryImageTag,
-          maxHeight: 96,
-          quality: 90,
-        })
-      : undefined,
-    isAdmin: user.Policy?.IsAdministrator === true,
-  }));
+  .transform(
+    (user): User => ({
+      id: user.Id,
+      name: user.Name ?? 'User',
+      avatarUrl: user.PrimaryImageTag
+        ? imageUrl(`/Users/${user.Id}/Images/Primary`, {
+            tag: user.PrimaryImageTag,
+            maxHeight: 96,
+            quality: 90,
+          })
+        : undefined,
+      isAdmin: user.Policy?.IsAdministrator === true,
+    }),
+  );
 
 export const JellyfinSession = z
   .object({ AccessToken: z.string().min(1) })

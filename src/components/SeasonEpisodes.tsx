@@ -32,7 +32,7 @@ export default function SeasonEpisodes(props: { seriesId: string }) {
         selectedId={selectedSeason()?.id}
         hrefFor={(season) => `?season=${season.number}`}
       />
-      <Loading fallback={<div class="aspect-[5/1] skeleton" />}>
+      <Loading fallback={<div class="skeleton aspect-[5/1]" />}>
         <div class={['transition-opacity', { 'opacity-50': isPending(() => episodes()) }]}>
           <Carousel label="episodes">
             <For each={episodes()} keyed={(episode) => episode.id}>

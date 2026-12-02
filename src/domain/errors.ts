@@ -1,5 +1,9 @@
 export type ServiceErrorCode =
-  'invalid-credentials' | 'unauthorized' | 'unreachable' | 'playback-unavailable' | 'unknown';
+  | 'invalid-credentials'
+  | 'unauthorized'
+  | 'unreachable'
+  | 'playback-unavailable'
+  | 'unknown';
 
 export class ServiceError extends Error {
   constructor(

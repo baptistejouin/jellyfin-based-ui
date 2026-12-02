@@ -8,7 +8,7 @@ import ItemActions from './ItemActions';
 
 export default function DetailPage(props: ParentProps<{ details: MediaDetails }>) {
   return (
-    <main class="-mt-(--header-height) pb-12 page-narrow">
+    <main class="page-narrow -mt-(--header-height) pb-12">
       <Title>{props.details.title} · Jellyfin</Title>
       <DetailHero details={props.details}>
         <ItemActions details={props.details} />

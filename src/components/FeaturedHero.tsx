@@ -36,7 +36,7 @@ function Slide(props: { item: MediaDetails; index: number; total: number }) {
         <div class="absolute inset-0 bg-linear-to-t from-neutral-950 via-neutral-950/50 to-neutral-950/30 sm:hidden" />
       </HeroBackdrop>
 
-      <div class="relative page-x flex h-full flex-col justify-end pb-14 sm:pb-16">
+      <div class="page-x relative flex h-full flex-col justify-end pb-14 sm:pb-16">
         <div class="flex items-end justify-between gap-8">
           <div class="flex max-w-xl min-w-0 flex-col gap-4">
             <a href={mediaHref(props.item)} class="block w-fit">
