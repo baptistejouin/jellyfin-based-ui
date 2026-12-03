@@ -1,12 +1,13 @@
 import { useSearchParams } from '@solidjs/router';
-import { createMemo } from 'solid-js';
+import { createMemo, createSignal, For, Loading, Repeat, Show } from 'solid-js';
 
 import type { LibrarySort, MediaKind } from '../domain/media';
 import { defaultOrder, parseOrder, parseSort } from '../lib/library-sort';
-import { getLibraryItems } from '../lib/queries';
+import { getLibraryPage, LIBRARY_PAGE_SIZE } from '../lib/library-pages';
 import { newSeed } from '../lib/shuffle';
+import { whenVisible } from '../lib/when-visible';
 import Page from './Page';
-import PosterGrid from './PosterGrid';
+import PosterCard, { PosterCardSkeleton } from './PosterCard';
 import ResultsState from './ui/ResultsState';
 import SortControl from './SortControl';
 
@@ -16,7 +17,11 @@ export default function LibraryPage(props: { title: string; kind: MediaKind }) {
   const order = () => parseOrder(params.order, sort());
   const seed = () => (sort() === 'random' ? Number(params.seed) || 0 : 0);
 
-  const items = createMemo(() => getLibraryItems(props.kind, sort(), order(), seed()));
+  const pageAt = (page: number) => getLibraryPage(props.kind, sort(), order(), seed(), page);
+  const first = createMemo(() => pageAt(0));
+  const listKey = createMemo(() => `${props.kind}|${sort()}|${order()}|${seed()}`);
+  const [pageCount, setPageCount] = createSignal(() => (listKey(), 1));
+  const hasMore = () => pageCount() * LIBRARY_PAGE_SIZE < first().total;
 
   const changeSort = (next: LibrarySort) =>
     setParams({
@@ -28,6 +33,10 @@ export default function LibraryPage(props: { title: string; kind: MediaKind }) {
   const toggleOrder = () => {
     const next = order() === 'asc' ? 'desc' : 'asc';
     setParams({ order: next === defaultOrder(sort()) ? undefined : next });
+  };
+
+  const loadMore = () => {
+    if (hasMore()) setPageCount((count) => count + 1);
   };
 
   return (
@@ -44,8 +53,32 @@ export default function LibraryPage(props: { title: string; kind: MediaKind }) {
         />
       }
     >
-      <ResultsState items={items()} empty="Nothing here yet.">
-        <PosterGrid items={items()} />
+      <ResultsState items={first().items} empty="Nothing here yet.">
+        <div class="poster-grid">
+          <Repeat count={pageCount()}>
+            {(page) => {
+              const chunk = createMemo(() => pageAt(page));
+              return (
+                <Loading
+                  fallback={
+                    <Repeat
+                      count={Math.min(LIBRARY_PAGE_SIZE, first().total - page * LIBRARY_PAGE_SIZE)}
+                    >
+                      {() => <PosterCardSkeleton />}
+                    </Repeat>
+                  }
+                >
+                  <For each={chunk().items} keyed={(item) => item.id}>
+                    {(item) => <PosterCard item={item()} />}
+                  </For>
+                </Loading>
+              );
+            }}
+          </Repeat>
+        </div>
+        <Show when={hasMore()}>
+          <div ref={whenVisible(loadMore)} />
+        </Show>
       </ResultsState>
     </Page>
   );

@@ -35,3 +35,13 @@ export default function PosterCard(props: { item: MediaItem }) {
     </a>
   );
 }
+
+export function PosterCardSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div class="skeleton aspect-[2/3]" />
+      <div class="skeleton mx-auto mt-3 h-4 w-3/4 sm:h-5" />
+      <div class="skeleton mx-auto mt-1.5 h-3 w-1/4 sm:h-4" />
+    </div>
+  );
+}

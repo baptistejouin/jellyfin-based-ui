@@ -1,22 +1,11 @@
 import { query } from '@solidjs/router';
 
 import * as jellyfin from '../services/jellyfin';
-import type { LibrarySort, MediaItem, MediaKind, SortOrder } from '../domain/media';
-import { dailyPick, seededShuffle } from './shuffle';
+import { dailyPick } from './shuffle';
 
-const getSortedLibrary = query(jellyfin.getLibraryItems, 'library-items');
-
-export function getLibraryItems(
-  kind: MediaKind,
-  sort: LibrarySort,
-  order: SortOrder,
-  seed: number,
-): Promise<MediaItem[]> {
-  return sort === 'random'
-    ? getSortedLibrary(kind, 'name', 'asc').then((items) => seededShuffle(items, seed))
-    : getSortedLibrary(kind, sort, order);
-}
-
+export const getSortedLibraryPage = query(jellyfin.getLibraryPage, 'library-page');
+export const getLibraryIds = query(jellyfin.getLibraryIds, 'library-ids');
+export const getItemsByIds = query(jellyfin.getItemsByIds, 'items-by-ids');
 export const getItemDetails = query(jellyfin.getItemDetails, 'item-details');
 export const getPersonDetails = query(jellyfin.getPersonDetails, 'person-details');
 export const getFilmography = query(jellyfin.getFilmography, 'filmography');

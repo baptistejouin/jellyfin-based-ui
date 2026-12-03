@@ -1,8 +1,10 @@
+import type { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models';
 import { getLibraryApi, getShowApi, getUserDataApi } from '@jellyfin/sdk/lib/utils/api';
 import { z } from 'zod';
 
 import type {
   Episode,
+  LibraryPage,
   LibrarySort,
   MediaDetails,
   MediaItem,
@@ -50,7 +52,7 @@ const SORT_FIELD = {
   released: 'PremiereDate',
   added: 'DateCreated',
   runtime: 'Runtime',
-} as const;
+} satisfies Record<Exclude<LibrarySort, 'random'>, ItemSortBy>;
 
 function sortField(kind: MediaKind, sort: Exclude<LibrarySort, 'random'>) {
   return sort === 'added' && kind === 'series' ? 'DateLastContentAdded' : SORT_FIELD[sort];
@@ -63,16 +65,51 @@ function fetchMedia(query: ItemsQuery): Promise<MediaItem[]> {
   });
 }
 
-export function getLibraryItems(
+export function getLibraryPage(
   kind: MediaKind,
-  sort: Exclude<LibrarySort, 'random'> = 'name',
-  order: SortOrder = 'asc',
-): Promise<MediaItem[]> {
-  return fetchMedia({
-    includeItemTypes: [ITEM_KIND[kind]],
-    sortBy: [sortField(kind, sort), 'SortName'],
-    sortOrder: [order === 'asc' ? 'Ascending' : 'Descending', 'Ascending'],
+  sort: Exclude<LibrarySort, 'random'>,
+  order: SortOrder,
+  startIndex: number,
+  limit: number,
+): Promise<LibraryPage> {
+  return call(async () => {
+    const { data } = await getLibraryApi(getApi()).getItems({
+      ...CARD_QUERY,
+      includeItemTypes: [ITEM_KIND[kind]],
+      sortBy: [sortField(kind, sort), 'SortName'],
+      sortOrder: [order === 'asc' ? 'Ascending' : 'Descending', 'Ascending'],
+      startIndex,
+      limit,
+      enableTotalRecordCount: true,
+    });
+    return {
+      items: z.array(JellyfinMedia).parse(data.Items ?? []),
+      total: data.TotalRecordCount ?? 0,
+    };
   });
+}
+
+export function getLibraryIds(kind: MediaKind): Promise<string[]> {
+  return call(async () => {
+    const { data } = await getLibraryApi(getApi()).getItems({
+      includeItemTypes: [ITEM_KIND[kind]],
+      recursive: true,
+      sortBy: ['SortName'],
+      enableImages: false,
+      enableUserData: false,
+      enableTotalRecordCount: false,
+    });
+    return z
+      .array(z.object({ Id: z.string() }))
+      .parse(data.Items ?? [])
+      .map((item) => item.Id);
+  });
+}
+
+export async function getItemsByIds(ids: string[]): Promise<MediaItem[]> {
+  if (ids.length === 0) return [];
+  const items = await fetchMedia({ ids });
+  return ids.flatMap((id) => items.find((item) => item.id === id) ?? []);
 }
 
 export function getLatestItems(kind: MediaKind): Promise<MediaItem[]> {

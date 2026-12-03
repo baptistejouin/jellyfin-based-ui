@@ -134,3 +134,5 @@ export const PersonDetails = z.object({
   links: z.array(ExternalLink),
 });
 export type PersonDetails = z.infer<typeof PersonDetails>;
+
+export type LibraryPage = { items: MediaItem[]; total: number };
