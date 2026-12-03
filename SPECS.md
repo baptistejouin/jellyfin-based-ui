@@ -16,7 +16,7 @@ A simple, clean web client for Jellyfin, with requests for new movies and series
 
 ## Stack
 
-SolidJS 2.0 · `@solidjs/vite-plugin` start mode (Vite) · `@solidjs/router` 2.x · Tailwind CSS · `@jellyfin/sdk` · `hls.js` · JASSUB · Docker Compose
+SolidJS 2.0 · `@solidjs/vite-plugin` start mode (Vite) · `@solidjs/router` 2.x · Tailwind CSS · `@jellyfin/sdk` · `hls.js` · Docker Compose
 
 - Target: Jellyfin 12.x (`@jellyfin/sdk` 1.x; 0.x is for 10.x servers)
 - Start mode with `ssr: false`: client-rendered app + server for `"use server"` functions
@@ -89,7 +89,7 @@ Continue Watching, Next Up, Latest for each library, my recent requests.
 Movies and Shows. Poster grid, sort, filters, infinite scroll.
 
 ### 4. Detail pages
-Movie, series (seasons + episodes), episode, person.
+Movie, series (seasons + episodes), person.
 
 ### 5. Player
 **MVP**
@@ -98,10 +98,14 @@ Movie, series (seasons + episodes), episode, person.
 - Basic controls
 
 **Next**
-- Audio / subtitle tracks (ASS/SSA via JASSUB), quality
+- Audio / subtitle tracks, quality
 - **Skip intro / recap / credits:** Media Segments API (`/MediaSegments/{itemId}`). Segments come from the Intro Skipper plugin on the server.
 - **Next episode:** countdown + autoplay when the `Outro` segment starts (fallback: last ~30 s); previous/next buttons in the controls
-- Trickplay, keyboard shortcuts
+- Keyboard shortcuts
+
+**Later (not a priority)**
+- **ASS/SSA rendering with JASSUB:** for now the server burns ASS/SSA into the video (transcode). Mostly matters for anime, which isn't the main use.
+- **Trickplay** (timeline thumbnails): needs trickplay generation enabled per library in Jellyfin, which is off on the current server.
 
 ### 6. Search and requests
 Two separate entries in the nav bar:
@@ -113,6 +117,7 @@ Two separate entries in the nav bar:
   - Uses Seerr's default Radarr/Sonarr server and profile (no picker)
   - Partially available series: "Request missing seasons" on the library detail page too
   - "My requests" page
+  - **Later (after Seerr):** "Known for" row on person pages. Jellyfin has no popularity data, so use the person's TMDB ID (`ProviderIds.Tmdb`) with Seerr's `/api/v1/person/{id}/combined_credits`, ranked by popularity / vote count. Titles not in the library get the Request action.
 
 **Shared components:** library and requestable content share the same components (`PosterCard`, `PosterGrid`, `MediaRow`, `DetailHero`, `CastList`, `SeasonPicker`, `EpisodeList`). Only `PrimaryAction` differs: Play/Resume vs Request/state. Both sources are mapped to one `MediaItem` view model.
 
@@ -133,12 +138,12 @@ PWA, BlurHash placeholders, mobile-first layout, empty/loading/error states.
 | 2 | Home, libraries, detail pages | Easy |
 | 3 | Player MVP | **Hard** |
 | 4 | Seerr server functions + Request section | Medium |
-| 5 | Player extras (skip / next episode easy, tracks / subtitles / trickplay hard) | Medium–Hard |
+| 5 | Player extras (skip / next episode easy, tracks / quality medium; JASSUB and trickplay deferred) | Medium |
 | 6 | Polish | Easy |
 
 ## Risks
 
-- **Playback:** device profile, transcode edge cases, ASS/PGS subtitles
+- **Playback:** device profile, transcode edge cases, ASS/PGS subtitles (burned in by the server until JASSUB is added)
 - **Solid 2.0 ecosystem:** recent major version; check third-party Solid libraries support 2.0 before adopting them
 - **Seerr ↔ Jellyfin sync delay:** Jellyfin wins when the two disagree
 - **Series requests:** partial availability, season selection
