@@ -1,7 +1,7 @@
 import { createSignal, Show, useContext } from 'solid-js';
 
-import { SessionContext } from '../lib/session';
-import * as jellyfin from '../services/jellyfin';
+import { SessionContext } from '@/lib/session';
+import * as jellyfin from '@/services/jellyfin';
 import Avatar from './ui/Avatar';
 import Menu, { MenuItem, menuItemClass, MenuSeparator } from './ui/Menu';
 import OutboundLink from './ui/OutboundLink';

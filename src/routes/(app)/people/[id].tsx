@@ -2,10 +2,10 @@ import { Title } from '@solidjs/meta';
 import { useParams } from '@solidjs/router';
 import { createMemo } from 'solid-js';
 
-import MediaSections from '../../../components/MediaSections';
-import PersonHeader from '../../../components/PersonHeader';
-import ResultsState from '../../../components/ui/ResultsState';
-import { getFilmography, getPersonDetails } from '../../../lib/queries';
+import MediaSections from '@/components/MediaSections';
+import PersonHeader from '@/components/PersonHeader';
+import ResultsState from '@/components/ui/ResultsState';
+import { getFilmography, getPersonDetails } from '@/lib/queries';
 
 export default function PersonDetail() {
   const params = useParams<{ id: string }>();

@@ -9,9 +9,9 @@ import {
 import { revalidate } from '@solidjs/router';
 import { z } from 'zod';
 
-import { Session } from '../domain/session';
-import type { User } from '../domain/user';
-import * as jellyfin from '../services/jellyfin';
+import { Session } from '@/domain/session';
+import type { User } from '@/domain/user';
+import * as jellyfin from '@/services/jellyfin';
 
 const STORAGE_KEY = 'jr.session';
 

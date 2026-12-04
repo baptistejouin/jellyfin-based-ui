@@ -1,8 +1,8 @@
 import Check from '@lucide/solid/icons/check';
 import { Show } from 'solid-js';
 
-import type { MediaItem } from '../domain/media';
-import { mediaHref } from '../lib/routes';
+import type { MediaItem } from '@/domain/media';
+import { mediaHref } from '@/lib/routes';
 import Badge from './ui/Badge';
 import ImageFrame from './ui/ImageFrame';
 

@@ -1,10 +1,10 @@
 import { revalidate } from '@solidjs/router';
 
-import { ServiceError } from '../domain/errors';
-import type { PlaybackSession, PlaybackSource, PlaybackState } from '../domain/playback';
-import * as jellyfin from '../services/jellyfin';
+import { ServiceError } from '@/domain/errors';
+import type { PlaybackSession, PlaybackSource, PlaybackState } from '@/domain/playback';
+import * as jellyfin from '@/services/jellyfin';
 
-export { getPlaybackItem, getPlaybackSource } from '../services/jellyfin';
+export { getPlaybackItem, getPlaybackSource } from '@/services/jellyfin';
 
 const PROGRESS_INTERVAL_MS = 10_000;
 const RECOVERY_WINDOW_MS = 3_000;

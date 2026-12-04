@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js';
 
-import type { Person } from '../domain/media';
-import { personHref } from '../lib/routes';
+import type { Person } from '@/domain/media';
+import { personHref } from '@/lib/routes';
 import FullCreditsLink from './FullCreditsLink';
 import PersonPhoto from './PersonPhoto';
 

@@ -1,7 +1,7 @@
 import { useNavigate } from '@solidjs/router';
 import { createEffect, Show, useContext, type ParentProps } from 'solid-js';
 
-import { SessionContext } from '../lib/session';
+import { SessionContext } from '@/lib/session';
 
 export default function RequireAuth(props: ParentProps) {
   const session = useContext(SessionContext);

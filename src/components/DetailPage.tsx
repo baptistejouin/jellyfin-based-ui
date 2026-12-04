@@ -1,7 +1,7 @@
 import { Title } from '@solidjs/meta';
 import type { ParentProps } from 'solid-js';
 
-import type { MediaDetails } from '../domain/media';
+import type { MediaDetails } from '@/domain/media';
 import DetailHero from './DetailHero';
 import DetailsPanel from './DetailsPanel';
 import DetailTabs from './DetailTabs';

@@ -1,7 +1,7 @@
 import { Show, type ParentProps } from 'solid-js';
 
-import type { MediaDetails } from '../domain/media';
-import { primaryCredit } from '../lib/credits';
+import type { MediaDetails } from '@/domain/media';
+import { primaryCredit } from '@/lib/credits';
 import CreditLinks from './CreditLinks';
 import HeroBackdrop from './HeroBackdrop';
 import PosterViewer from './PosterViewer';

@@ -1,4 +1,4 @@
-import type { LibraryPage, LibrarySort, MediaKind, SortOrder } from '../domain/media';
+import type { LibraryPage, LibrarySort, MediaKind, SortOrder } from '@/domain/media';
 import { getItemsByIds, getLibraryIds, getSortedLibraryPage } from './queries';
 import { seededShuffle } from './shuffle';
 

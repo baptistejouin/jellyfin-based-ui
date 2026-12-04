@@ -1,14 +1,14 @@
 import { useNavigate, useParams } from '@solidjs/router';
 import { createMemo, createSignal, Errored, isPending, Loading } from 'solid-js';
 
-import PlayerMessage from '../../components/player/PlayerMessage';
-import PlayerSpinner from '../../components/player/PlayerSpinner';
-import RequireAuth from '../../components/RequireAuth';
-import VideoPlayer from '../../components/player/VideoPlayer';
-import type { PlaybackItem, PlaybackOptions } from '../../domain/playback';
-import { errorMessage } from '../../lib/errors';
-import { getPlaybackItem, getPlaybackSource } from '../../lib/player';
-import { detailHref } from '../../lib/routes';
+import PlayerMessage from '@/components/player/PlayerMessage';
+import PlayerSpinner from '@/components/player/PlayerSpinner';
+import RequireAuth from '@/components/RequireAuth';
+import VideoPlayer from '@/components/player/VideoPlayer';
+import type { PlaybackItem, PlaybackOptions } from '@/domain/playback';
+import { errorMessage } from '@/lib/errors';
+import { getPlaybackItem, getPlaybackSource } from '@/lib/player';
+import { detailHref } from '@/lib/routes';
 
 function Player(props: { item: PlaybackItem }) {
   const navigate = useNavigate();

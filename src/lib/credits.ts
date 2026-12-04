@@ -1,4 +1,4 @@
-import type { CrewGroup } from '../domain/media';
+import type { CrewGroup } from '@/domain/media';
 
 export function primaryCredit(crew: CrewGroup[], limit?: number) {
   for (const [role, label] of [

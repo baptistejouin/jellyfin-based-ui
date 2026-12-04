@@ -3,9 +3,9 @@ import Captions from '@lucide/solid/icons/captions';
 import Settings from '@lucide/solid/icons/settings';
 import { For, Show } from 'solid-js';
 
-import { SUBTITLES_OFF, type PlaybackSource } from '../../domain/playback';
-import { qualityOptions } from '../../lib/player';
-import Menu, { MenuLabel, MenuRadioItem } from '../ui/Menu';
+import { SUBTITLES_OFF, type PlaybackSource } from '@/domain/playback';
+import { qualityOptions } from '@/lib/player';
+import Menu, { MenuLabel, MenuRadioItem } from '@/components/ui/Menu';
 import { controlClass } from './ControlButton';
 
 const panelClass = 'max-h-[60vh] w-64 overflow-y-auto';

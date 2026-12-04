@@ -1,6 +1,6 @@
 import { createMemo, For, Show } from 'solid-js';
 
-import type { MediaItem, MediaKind } from '../domain/media';
+import type { MediaItem, MediaKind } from '@/domain/media';
 import PosterGrid from './PosterGrid';
 import Section from './ui/Section';
 

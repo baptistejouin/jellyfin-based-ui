@@ -1,7 +1,7 @@
 import { dynamic } from '@solidjs/web';
 import { Show } from 'solid-js';
 
-import type { MediaItem } from '../domain/media';
+import type { MediaItem } from '@/domain/media';
 
 export default function TitleLogo(props: {
   item: Pick<MediaItem, 'title' | 'logoUrl'>;

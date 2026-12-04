@@ -1,6 +1,6 @@
 import { For } from 'solid-js';
 
-import type { MediaItem } from '../domain/media';
+import type { MediaItem } from '@/domain/media';
 import PosterCard from './PosterCard';
 
 export default function PosterGrid(props: { items: MediaItem[] }) {

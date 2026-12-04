@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js';
 
-import type { MediaTrack, TechnicalInfo } from '../domain/media';
-import { formatBitrate, formatBytes } from '../lib/format';
+import type { MediaTrack, TechnicalInfo } from '@/domain/media';
+import { formatBitrate, formatBytes } from '@/lib/format';
 import FactList, { Fact } from './ui/FactList';
 
 function TrackList(props: { tracks: MediaTrack[] }) {

@@ -1,6 +1,6 @@
 import { For } from 'solid-js';
 
-import type { Season } from '../domain/media';
+import type { Season } from '@/domain/media';
 
 export default function SeasonPicker(props: {
   seasons: Season[];

@@ -4,7 +4,7 @@ import ChevronDown from '@lucide/solid/icons/chevron-down';
 import Shuffle from '@lucide/solid/icons/shuffle';
 import { For, Show } from 'solid-js';
 
-import { LibrarySort, type SortOrder } from '../domain/media';
+import { LibrarySort, type SortOrder } from '@/domain/media';
 import Button, { buttonClass } from './ui/Button';
 
 const LABELS: Record<LibrarySort, string> = {

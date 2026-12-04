@@ -1,6 +1,6 @@
 import { Show, type ParentProps } from 'solid-js';
 
-import type { MediaDetails } from '../domain/media';
+import type { MediaDetails } from '@/domain/media';
 
 export default function HeroBackdrop(
   props: ParentProps<{

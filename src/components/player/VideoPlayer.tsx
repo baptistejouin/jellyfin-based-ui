@@ -12,7 +12,7 @@ import {
   type PlaybackItem,
   type PlaybackOptions,
   type PlaybackSource,
-} from '../../domain/playback';
+} from '@/domain/playback';
 import ControlButton from './ControlButton';
 import PlayerMenus from './PlayerMenus';
 import PlayerMessage from './PlayerMessage';

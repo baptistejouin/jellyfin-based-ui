@@ -3,11 +3,11 @@ import Heart from '@lucide/solid/icons/heart';
 import Play from '@lucide/solid/icons/play';
 import { Show } from 'solid-js';
 
-import type { MediaDetails } from '../domain/media';
-import { playLabel } from '../lib/format';
-import { useOptimisticToggle } from '../lib/optimistic-toggle';
-import * as mutations from '../lib/mutations';
-import { playHref } from '../lib/routes';
+import type { MediaDetails } from '@/domain/media';
+import { playLabel } from '@/lib/format';
+import { useOptimisticToggle } from '@/lib/optimistic-toggle';
+import * as mutations from '@/lib/mutations';
+import { playHref } from '@/lib/routes';
 import { LinkButton } from './ui/Button';
 import ToggleButton from './ui/ToggleButton';
 import TrailerButton from './TrailerButton';

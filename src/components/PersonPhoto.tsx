@@ -1,4 +1,4 @@
-import type { Person } from '../domain/media';
+import type { Person } from '@/domain/media';
 import Avatar from './ui/Avatar';
 
 export default function PersonPhoto(props: { person: Person; class: string }) {

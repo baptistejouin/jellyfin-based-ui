@@ -1,4 +1,4 @@
-import { LibrarySort, SortOrder } from '../domain/media';
+import { LibrarySort, SortOrder } from '@/domain/media';
 
 export function parseSort(value: string | undefined): LibrarySort {
   return LibrarySort.safeParse(value).data ?? 'name';

@@ -1,7 +1,7 @@
 import { getAuthenticationApi, getSessionApi } from '@jellyfin/sdk/lib/utils/api';
 
-import { ServiceError } from '../../domain/errors';
-import type { Session } from '../../domain/session';
+import { ServiceError } from '@/domain/errors';
+import type { Session } from '@/domain/session';
 import { getApi } from './client';
 import { call } from './errors';
 import { JellyfinSession } from './schemas';

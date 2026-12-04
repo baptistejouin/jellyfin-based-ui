@@ -1,8 +1,8 @@
 import { Loading, type ParentProps } from 'solid-js';
 
-import NavBar, { TabBar } from '../components/NavBar';
-import RequireAuth from '../components/RequireAuth';
-import { useRevalidateOnFocus } from '../lib/revalidate-on-focus';
+import NavBar, { TabBar } from '@/components/NavBar';
+import RequireAuth from '@/components/RequireAuth';
+import { useRevalidateOnFocus } from '@/lib/revalidate-on-focus';
 
 export default function AppLayout(props: ParentProps) {
   useRevalidateOnFocus();

@@ -1,4 +1,4 @@
-import type { UserState, WatchItem } from '../domain/media';
+import type { UserState, WatchItem } from '@/domain/media';
 
 export function formatDate(iso: string | undefined): string | undefined {
   if (!iso) return undefined;

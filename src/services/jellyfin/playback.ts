@@ -6,7 +6,7 @@ import {
 } from '@jellyfin/sdk/lib/utils/api';
 import { z } from 'zod';
 
-import { ServiceError } from '../../domain/errors';
+import { ServiceError } from '@/domain/errors';
 import {
   SUBTITLES_OFF,
   type AudioTrack,
@@ -16,7 +16,7 @@ import {
   type PlaybackSource,
   type PlaybackState,
   type SubtitleTrack,
-} from '../../domain/playback';
+} from '@/domain/playback';
 import { baseUrl, getApi } from './client';
 import { getDeviceProfile, MAX_STREAMING_BITRATE } from './device-profile';
 import { call } from './errors';

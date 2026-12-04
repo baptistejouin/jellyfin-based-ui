@@ -1,9 +1,9 @@
 import { createMemo } from 'solid-js';
 
-import MediaSections from '../../components/MediaSections';
-import Page from '../../components/Page';
-import ResultsState from '../../components/ui/ResultsState';
-import { getFavorites } from '../../lib/queries';
+import MediaSections from '@/components/MediaSections';
+import Page from '@/components/Page';
+import ResultsState from '@/components/ui/ResultsState';
+import { getFavorites } from '@/lib/queries';
 
 export default function Favorites() {
   const favorites = createMemo(() => getFavorites());

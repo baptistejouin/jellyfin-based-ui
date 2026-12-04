@@ -1,11 +1,11 @@
 import { useSearchParams } from '@solidjs/router';
 import { createMemo, createSignal, For, Loading, Repeat, Show } from 'solid-js';
 
-import type { LibrarySort, MediaKind } from '../domain/media';
-import { defaultOrder, parseOrder, parseSort } from '../lib/library-sort';
-import { getLibraryPage, LIBRARY_PAGE_SIZE } from '../lib/library-pages';
-import { newSeed } from '../lib/shuffle';
-import { whenVisible } from '../lib/when-visible';
+import type { LibrarySort, MediaKind } from '@/domain/media';
+import { defaultOrder, parseOrder, parseSort } from '@/lib/library-sort';
+import { getLibraryPage, LIBRARY_PAGE_SIZE } from '@/lib/library-pages';
+import { newSeed } from '@/lib/shuffle';
+import { whenVisible } from '@/lib/when-visible';
 import Page from './Page';
 import PosterCard, { PosterCardSkeleton } from './PosterCard';
 import ResultsState from './ui/ResultsState';

@@ -1,10 +1,10 @@
 import { useSearchParams } from '@solidjs/router';
 import { createMemo, Show } from 'solid-js';
 
-import MediaSections from '../../components/MediaSections';
-import Page from '../../components/Page';
-import ResultsState from '../../components/ui/ResultsState';
-import { searchLibrary } from '../../lib/queries';
+import MediaSections from '@/components/MediaSections';
+import Page from '@/components/Page';
+import ResultsState from '@/components/ui/ResultsState';
+import { searchLibrary } from '@/lib/queries';
 
 function SearchResults(props: { term: string }) {
   const results = createMemo(() => searchLibrary(props.term));

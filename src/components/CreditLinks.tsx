@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 
-import type { Person } from '../domain/media';
-import { personHref } from '../lib/routes';
+import type { Person } from '@/domain/media';
+import { personHref } from '@/lib/routes';
 
 export default function CreditLinks(props: { people: Person[]; class?: string }) {
   return (
@@ -11,7 +11,10 @@ export default function CreditLinks(props: { people: Person[]; class?: string })
           <span>
             <a
               href={personHref(person().id)}
-              class={['underline-offset-2 transition hover:text-white hover:underline', props.class]}
+              class={[
+                'underline-offset-2 transition hover:text-white hover:underline',
+                props.class,
+              ]}
             >
               {person().name}
             </a>

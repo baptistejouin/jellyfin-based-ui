@@ -1,8 +1,8 @@
 import { createEffect, createSignal } from 'solid-js';
 
-import type { PlaybackSource, SubtitleTrack } from '../../domain/playback';
-import { errorMessage } from '../../lib/errors';
-import { attachSource, createPlaybackReporter, readState } from '../../lib/player';
+import type { PlaybackSource, SubtitleTrack } from '@/domain/playback';
+import { errorMessage } from '@/lib/errors';
+import { attachSource, createPlaybackReporter, readState } from '@/lib/player';
 
 export function usePlaybackSession(
   video: () => HTMLVideoElement,

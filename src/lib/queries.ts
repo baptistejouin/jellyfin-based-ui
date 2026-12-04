@@ -1,6 +1,6 @@
 import { query } from '@solidjs/router';
 
-import * as jellyfin from '../services/jellyfin';
+import * as jellyfin from '@/services/jellyfin';
 import { dailyPick } from './shuffle';
 
 export const getSortedLibraryPage = query(jellyfin.getLibraryPage, 'library-page');

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-import { ServiceError } from '../../domain/errors';
+import { ServiceError } from '@/domain/errors';
 
 function toServiceError(error: unknown): ServiceError {
   if (error instanceof ServiceError) return error;

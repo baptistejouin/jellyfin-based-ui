@@ -1,4 +1,4 @@
-import { ServiceError, type ServiceErrorCode } from '../domain/errors';
+import { ServiceError, type ServiceErrorCode } from '@/domain/errors';
 
 const ERROR_MESSAGES: Record<ServiceErrorCode, string> = {
   'invalid-credentials': 'Wrong username or password.',

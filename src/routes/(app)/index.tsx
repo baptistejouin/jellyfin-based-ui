@@ -1,14 +1,14 @@
 import { createMemo, For, Loading, Show, type ParentProps } from 'solid-js';
 
-import BackdropCard from '../../components/BackdropCard';
-import FeaturedHero, { heroHeight } from '../../components/FeaturedHero';
-import MediaRow from '../../components/MediaRow';
-import Page from '../../components/Page';
-import PlayableCard from '../../components/PlayableCard';
-import type { MediaItem } from '../../domain/media';
-import { watchSubtitle } from '../../lib/format';
-import { getContinueWatching, getFeaturedMovies, getLatestItems } from '../../lib/queries';
-import { detailHref, mediaHref } from '../../lib/routes';
+import BackdropCard from '@/components/BackdropCard';
+import FeaturedHero, { heroHeight } from '@/components/FeaturedHero';
+import MediaRow from '@/components/MediaRow';
+import Page from '@/components/Page';
+import PlayableCard from '@/components/PlayableCard';
+import type { MediaItem } from '@/domain/media';
+import { watchSubtitle } from '@/lib/format';
+import { getContinueWatching, getFeaturedMovies, getLatestItems } from '@/lib/queries';
+import { detailHref, mediaHref } from '@/lib/routes';
 
 function HomeRow(props: ParentProps<{ title: string; href?: string; count: number }>) {
   return (

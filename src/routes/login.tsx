@@ -2,10 +2,10 @@ import { Title } from '@solidjs/meta';
 import { useNavigate } from '@solidjs/router';
 import { createEffect, createMemo, createSignal, onSettled, Show, useContext } from 'solid-js';
 
-import { errorMessage } from '../lib/errors';
-import { SessionContext } from '../lib/session';
-import * as jellyfin from '../services/jellyfin';
-import Button from '../components/ui/Button';
+import { errorMessage } from '@/lib/errors';
+import { SessionContext } from '@/lib/session';
+import * as jellyfin from '@/services/jellyfin';
+import Button from '@/components/ui/Button';
 
 const QUICK_CONNECT_POLL_MS = 3000;
 

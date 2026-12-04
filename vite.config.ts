@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { fileRoutes } from 'filesystem-routing/vite';
 import { loadEnv } from 'vite';
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
     ],
     resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
       dedupe: ['solid-js', '@solidjs/web'],
     },
     server: {

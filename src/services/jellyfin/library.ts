@@ -13,7 +13,7 @@ import type {
   Season,
   SortOrder,
   WatchItem,
-} from '../../domain/media';
+} from '@/domain/media';
 import { baseUrl, getApi } from './client';
 import { call } from './errors';
 import {

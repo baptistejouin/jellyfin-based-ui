@@ -1,8 +1,8 @@
 import { useSearchParams } from '@solidjs/router';
 import { createMemo, For, isPending, Loading, Show } from 'solid-js';
 
-import { formatDuration } from '../lib/format';
-import { getEpisodes, getSeasons } from '../lib/queries';
+import { formatDuration } from '@/lib/format';
+import { getEpisodes, getSeasons } from '@/lib/queries';
 import Carousel from './ui/Carousel';
 import PlayableCard from './PlayableCard';
 import SeasonPicker from './SeasonPicker';

@@ -2,9 +2,9 @@ import Check from '@lucide/solid/icons/check';
 import Play from '@lucide/solid/icons/play';
 import { Show, type ParentProps } from 'solid-js';
 
-import * as mutations from '../lib/mutations';
-import { useOptimisticToggle } from '../lib/optimistic-toggle';
-import { playHref } from '../lib/routes';
+import * as mutations from '@/lib/mutations';
+import { useOptimisticToggle } from '@/lib/optimistic-toggle';
+import { playHref } from '@/lib/routes';
 import { badgeClass } from './ui/Badge';
 import ImageFrame from './ui/ImageFrame';
 import ProgressBar from './ui/ProgressBar';

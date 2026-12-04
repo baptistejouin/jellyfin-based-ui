@@ -1,6 +1,6 @@
 import { createSignal, onSettled, Show } from 'solid-js';
 
-import { formatClock, formatTimeOfDay } from '../../lib/format';
+import { formatClock, formatTimeOfDay } from '@/lib/format';
 
 const CLOCK_TICK_MS = 15_000;
 

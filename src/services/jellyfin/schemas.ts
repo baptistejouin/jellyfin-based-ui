@@ -13,10 +13,10 @@ import type {
   Trailer,
   UserState,
   WatchItem,
-} from '../../domain/media';
-import type { PlaybackItem } from '../../domain/playback';
-import type { Session } from '../../domain/session';
-import type { User } from '../../domain/user';
+} from '@/domain/media';
+import type { PlaybackItem } from '@/domain/playback';
+import type { Session } from '@/domain/session';
+import type { User } from '@/domain/user';
 import { imageUrl } from './client';
 
 export const ITEM_KIND: Record<MediaKind, 'Movie' | 'Series'> = {

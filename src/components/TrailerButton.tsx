@@ -1,7 +1,7 @@
 import Clapperboard from '@lucide/solid/icons/clapperboard';
 import { createSignal, Show } from 'solid-js';
 
-import type { Trailer } from '../domain/media';
+import type { Trailer } from '@/domain/media';
 import Button, { LinkButton } from './ui/Button';
 import Modal from './ui/Modal';
 
