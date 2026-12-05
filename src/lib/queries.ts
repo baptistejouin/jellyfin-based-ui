@@ -3,6 +3,7 @@ import { query } from '@solidjs/router';
 import * as jellyfin from '@/services/jellyfin';
 import { dailyPick } from './shuffle';
 
+export const getCurrentUser = query(jellyfin.getCurrentUser, 'current-user');
 export const getSortedLibraryPage = query(jellyfin.getLibraryPage, 'library-page');
 export const getLibraryIds = query(jellyfin.getLibraryIds, 'library-ids');
 export const getItemsByIds = query(jellyfin.getItemsByIds, 'items-by-ids');

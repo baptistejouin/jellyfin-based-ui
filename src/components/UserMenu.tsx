@@ -1,7 +1,11 @@
-import { createSignal, Show, useContext } from 'solid-js';
+import { revalidate } from '@solidjs/router';
+import { createSignal, Errored, Loading, Show, useContext } from 'solid-js';
 
+import type { User } from '@/domain/user';
+import { refreshLibrary } from '@/lib/mutations';
+import { getCurrentUser } from '@/lib/queries';
+import { dashboardUrl } from '@/lib/routes';
 import { SessionContext } from '@/lib/session';
-import * as jellyfin from '@/services/jellyfin';
 import Avatar from './ui/Avatar';
 import Menu, { MenuItem, menuItemClass, MenuSeparator } from './ui/Menu';
 import OutboundLink from './ui/OutboundLink';
@@ -15,14 +19,14 @@ const REFRESH_LABELS = {
 
 type RefreshState = keyof typeof REFRESH_LABELS;
 
-export default function UserMenu() {
+function AccountMenu(props: { user?: User | null; onRetry?: () => void }) {
   const session = useContext(SessionContext);
   const [refresh, setRefresh] = createSignal<RefreshState>('idle');
 
-  const refreshLibrary = async () => {
+  const startRefresh = async () => {
     setRefresh('pending');
     try {
-      await jellyfin.refreshLibrary();
+      await refreshLibrary();
       setRefresh('started');
     } catch {
       setRefresh('failed');
@@ -36,20 +40,30 @@ export default function UserMenu() {
       triggerClass="block rounded-full ring-offset-2 ring-offset-neutral-950 transition hover:ring-2 hover:ring-neutral-600"
       trigger={
         <Avatar
-          src={session.user()?.avatarUrl}
-          name={session.user()?.name ?? ''}
+          src={props.user?.avatarUrl}
+          name={props.user?.name ?? '?'}
           class="size-8 rounded-full text-sm"
         />
       }
     >
-      <p class="truncate px-4 py-2 text-sm font-medium">{session.user()?.name}</p>
+      <Show
+        when={props.user}
+        fallback={
+          <>
+            <p class="px-4 py-2 text-sm text-neutral-400">Couldn't load your account.</p>
+            <MenuItem onClick={() => props.onRetry?.()}>Try again</MenuItem>
+          </>
+        }
+      >
+        {(user) => <p class="truncate px-4 py-2 text-sm font-medium">{user().name}</p>}
+      </Show>
       <MenuSeparator />
 
-      <Show when={session.user()?.isAdmin}>
-        <MenuItem disabled={refresh() !== 'idle'} onClick={refreshLibrary}>
+      <Show when={props.user?.isAdmin}>
+        <MenuItem disabled={refresh() !== 'idle'} onClick={startRefresh}>
           {REFRESH_LABELS[refresh()]}
         </MenuItem>
-        <OutboundLink role="menuitem" class={menuItemClass} href={jellyfin.dashboardUrl()}>
+        <OutboundLink role="menuitem" class={menuItemClass} href={dashboardUrl()}>
           Jellyfin dashboard
         </OutboundLink>
         <MenuSeparator />
@@ -57,5 +71,26 @@ export default function UserMenu() {
 
       <MenuItem onClick={session.signOut}>Sign out</MenuItem>
     </Menu>
+  );
+}
+
+export default function UserMenu() {
+  const session = useContext(SessionContext);
+
+  return (
+    <Errored
+      fallback={(_, reset) => (
+        <AccountMenu
+          onRetry={() => {
+            revalidate(getCurrentUser.key);
+            reset();
+          }}
+        />
+      )}
+    >
+      <Loading fallback={<div class="size-8 rounded-full bg-neutral-800" />}>
+        <AccountMenu user={session.user()} />
+      </Loading>
+    </Errored>
   );
 }

@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { Session } from '@/domain/session';
 import type { User } from '@/domain/user';
 import * as jellyfin from '@/services/jellyfin';
+import { getCurrentUser } from './queries';
 
 const STORAGE_KEY = 'jr.session';
 
@@ -62,14 +63,7 @@ export function SessionProvider(props: ParentProps) {
     setSession(next);
   };
 
-  const user = createMemo(async () => {
-    if (!session()) return null;
-    try {
-      return await jellyfin.getCurrentUser();
-    } catch {
-      return null;
-    }
-  });
+  const user = createMemo(async () => (session() ? getCurrentUser() : null));
 
   createEffect(
     () => session(),

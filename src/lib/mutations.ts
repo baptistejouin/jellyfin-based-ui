@@ -1,1 +1,1 @@
-export { setFavorite, setPlayed } from '@/services/jellyfin';
+export { refreshLibrary, setFavorite, setPlayed } from '@/services/jellyfin';

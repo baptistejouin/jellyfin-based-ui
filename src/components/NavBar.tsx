@@ -5,7 +5,7 @@ import House from '@lucide/solid/icons/house';
 import SearchIcon from '@lucide/solid/icons/search';
 import Tv from '@lucide/solid/icons/tv';
 import { useNavigate, useSearchParams } from '@solidjs/router';
-import { createSignal, For, Loading, onSettled } from 'solid-js';
+import { createSignal, For, onSettled } from 'solid-js';
 
 import NavIcon from './ui/NavIcon';
 import UserMenu from './UserMenu';
@@ -91,9 +91,7 @@ export default function NavBar() {
             />
           </form>
 
-          <Loading fallback={<div class="size-8 rounded-full bg-neutral-800" />}>
-            <UserMenu />
-          </Loading>
+          <UserMenu />
         </div>
       </nav>
     </header>

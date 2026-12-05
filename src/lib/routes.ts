@@ -24,3 +24,5 @@ export function detailHref(
   if (!item.seriesId) return '/shows';
   return seriesHref(item.seriesId, item.seasonNumber);
 }
+
+export { dashboardUrl } from '@/services/jellyfin';

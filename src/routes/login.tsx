@@ -2,9 +2,14 @@ import { Title } from '@solidjs/meta';
 import { useNavigate } from '@solidjs/router';
 import { createEffect, createMemo, createSignal, onSettled, Show, useContext } from 'solid-js';
 
+import {
+  completeQuickConnect,
+  isQuickConnectEnabled,
+  signInWithPassword,
+  startQuickConnect as requestQuickConnect,
+} from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { SessionContext } from '@/lib/session';
-import * as jellyfin from '@/services/jellyfin';
 import Button from '@/components/ui/Button';
 
 const QUICK_CONNECT_POLL_MS = 3000;
@@ -29,22 +34,27 @@ export default function Login() {
   const [error, setError] = createSignal<string | null>(null);
   const [quickConnectCode, setQuickConnectCode] = createSignal<string | null>(null);
 
-  const quickConnectEnabled = createMemo(() => jellyfin.isQuickConnectEnabled());
+  const quickConnectEnabled = createMemo(() => isQuickConnectEnabled());
 
-  let pollTimer: ReturnType<typeof setInterval> | undefined;
-  const stopQuickConnect = () => {
-    clearInterval(pollTimer);
+  let pollTimer: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  const cancelPolling = () => {
+    attempt++;
+    clearTimeout(pollTimer);
     pollTimer = undefined;
+  };
+  const stopQuickConnect = () => {
+    cancelPolling();
     setQuickConnectCode(null);
   };
-  onSettled(() => stopQuickConnect);
+  onSettled(() => cancelPolling);
 
   const submit = async (event: SubmitEvent) => {
     event.preventDefault();
     setPending(true);
     setError(null);
     try {
-      session.signIn(await jellyfin.signInWithPassword(username(), password()));
+      session.signIn(await signInWithPassword(username(), password()));
     } catch (err) {
       setError(errorMessage(err));
       setPending(false);
@@ -52,24 +62,33 @@ export default function Login() {
   };
 
   const startQuickConnect = async () => {
+    cancelPolling();
+    const current = attempt;
     setError(null);
     try {
-      const { code, secret } = await jellyfin.startQuickConnect();
+      const { code, secret } = await requestQuickConnect();
+      if (current !== attempt) return;
       setQuickConnectCode(code);
 
-      pollTimer = setInterval(async () => {
+      const poll = async () => {
         try {
-          const result = await jellyfin.completeQuickConnect(secret);
-          if (!result) return;
+          const result = await completeQuickConnect(secret);
+          if (current !== attempt) return;
+          if (!result) {
+            pollTimer = setTimeout(poll, QUICK_CONNECT_POLL_MS);
+            return;
+          }
           stopQuickConnect();
           session.signIn(result);
         } catch (err) {
+          if (current !== attempt) return;
           stopQuickConnect();
           setError(errorMessage(err));
         }
-      }, QUICK_CONNECT_POLL_MS);
+      };
+      pollTimer = setTimeout(poll, QUICK_CONNECT_POLL_MS);
     } catch (err) {
-      setError(errorMessage(err));
+      if (current === attempt) setError(errorMessage(err));
     }
   };
 
