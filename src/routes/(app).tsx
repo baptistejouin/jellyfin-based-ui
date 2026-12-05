@@ -1,6 +1,8 @@
-import { Loading, type ParentProps } from 'solid-js';
+import { revalidate } from '@solidjs/router';
+import { Errored, Loading, type ParentProps } from 'solid-js';
 
 import NavBar, { TabBar } from '@/components/NavBar';
+import PageError from '@/components/PageError';
 import RequireAuth from '@/components/RequireAuth';
 import { useRevalidateOnFocus } from '@/lib/revalidate-on-focus';
 
@@ -11,7 +13,19 @@ export default function AppLayout(props: ParentProps) {
     <RequireAuth>
       <div class="min-h-screen overflow-x-clip pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <NavBar />
-        <Loading fallback={<main />}>{props.children}</Loading>
+        <Errored
+          fallback={(error, reset) => (
+            <PageError
+              error={error()}
+              onRetry={() => {
+                revalidate();
+                reset();
+              }}
+            />
+          )}
+        >
+          <Loading fallback={<main />}>{props.children}</Loading>
+        </Errored>
         <TabBar />
       </div>
     </RequireAuth>

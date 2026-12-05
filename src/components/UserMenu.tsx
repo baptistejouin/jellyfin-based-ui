@@ -2,6 +2,7 @@ import { revalidate } from '@solidjs/router';
 import { createSignal, Errored, Loading, Show, useContext } from 'solid-js';
 
 import type { User } from '@/domain/user';
+import { useReportError } from '@/lib/errors';
 import { refreshLibrary } from '@/lib/mutations';
 import { getCurrentUser } from '@/lib/queries';
 import { dashboardUrl } from '@/lib/routes';
@@ -79,14 +80,17 @@ export default function UserMenu() {
 
   return (
     <Errored
-      fallback={(_, reset) => (
-        <AccountMenu
-          onRetry={() => {
-            revalidate(getCurrentUser.key);
-            reset();
-          }}
-        />
-      )}
+      fallback={(error, reset) => {
+        useReportError('account', error);
+        return (
+          <AccountMenu
+            onRetry={() => {
+              revalidate(getCurrentUser.key);
+              reset();
+            }}
+          />
+        );
+      }}
     >
       <Loading fallback={<div class="size-8 rounded-full bg-neutral-800" />}>
         <AccountMenu user={session.user()} />
