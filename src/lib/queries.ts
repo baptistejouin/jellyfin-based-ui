@@ -1,6 +1,7 @@
 import { query } from '@solidjs/router';
 
 import * as jellyfin from '@/services/jellyfin';
+import * as seerr from '@/services/seerr';
 import { dailyPick } from './shuffle';
 
 export const getCurrentUser = query(jellyfin.getCurrentUser, 'current-user');
@@ -16,6 +17,10 @@ export const getLatestItems = query(jellyfin.getLatestItems, 'latest-items');
 export const getContinueWatching = query(jellyfin.getContinueWatching, 'continue-watching');
 export const getFavorites = query(jellyfin.getFavorites, 'favorites');
 export const searchLibrary = query(jellyfin.searchLibrary, 'search-library');
+export const getRequestAccount = query(
+  async () => seerr.getRequestAccount(jellyfin.getAccessToken()),
+  'request-account',
+);
 export const getFeaturedMovies = query(async () => {
   const candidates = await jellyfin.getFeaturedCandidates();
   return jellyfin.getFeaturedItems(dailyPick(candidates, 6));

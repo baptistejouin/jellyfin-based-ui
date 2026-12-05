@@ -2,6 +2,7 @@ import { Jellyfin, type Api } from '@jellyfin/sdk';
 import axios from 'axios';
 import { env } from 'virtual:solid-env/client';
 
+import { ServiceError } from '@/domain/errors';
 import { detectBrowser } from './browser';
 
 const DEVICE_ID_KEY = 'jr.deviceId';
@@ -47,6 +48,11 @@ export function onUnauthorized(handler: () => void) {
 export function setAccessToken(token: string | undefined) {
   accessToken = token;
   api = undefined;
+}
+
+export function getAccessToken(): string {
+  if (!accessToken) throw new ServiceError('unauthorized');
+  return accessToken;
 }
 
 export function getApi(): Api {

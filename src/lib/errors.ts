@@ -7,6 +7,7 @@ const ERROR_MESSAGES: Record<ServiceErrorCode, string> = {
   unauthorized: 'Your session has expired. Please sign in again.',
   unreachable: "Can't reach the server.",
   'playback-unavailable': "This item can't be played right now.",
+  'requests-unavailable': "Requests aren't available right now.",
   unknown: 'Something went wrong. Please try again.',
 };
 

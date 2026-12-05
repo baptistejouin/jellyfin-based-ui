@@ -1,9 +1,14 @@
-export type ServiceErrorCode =
-  | 'invalid-credentials'
-  | 'unauthorized'
-  | 'unreachable'
-  | 'playback-unavailable'
-  | 'unknown';
+import { z } from 'zod';
+
+export const ServiceErrorCode = z.enum([
+  'invalid-credentials',
+  'unauthorized',
+  'unreachable',
+  'playback-unavailable',
+  'requests-unavailable',
+  'unknown',
+]);
+export type ServiceErrorCode = z.infer<typeof ServiceErrorCode>;
 
 export class ServiceError extends Error {
   constructor(
