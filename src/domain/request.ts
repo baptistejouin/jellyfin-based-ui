@@ -1,5 +1,29 @@
 import { z } from 'zod';
 
+export const RequestState = z.enum([
+  'requestable',
+  'processing',
+  'partial',
+  'available',
+  'failed',
+  'blocked',
+]);
+export type RequestState = z.infer<typeof RequestState>;
+
+export const RequestStatus = z.object({
+  state: RequestState,
+  libraryId: z.string().optional(),
+});
+export type RequestStatus = z.infer<typeof RequestStatus>;
+
+export const SeasonAvailability = z.object({
+  number: z.number(),
+  name: z.string(),
+  episodeCount: z.number(),
+  state: RequestState,
+});
+export type SeasonAvailability = z.infer<typeof SeasonAvailability>;
+
 export const RequestAccount = z.object({
   canRequestMovies: z.boolean(),
   canRequestSeries: z.boolean(),

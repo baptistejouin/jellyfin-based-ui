@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { RequestStatus } from './request';
+
 export const MediaKind = z.enum(['movie', 'series']);
 export type MediaKind = z.infer<typeof MediaKind>;
 
@@ -9,8 +11,12 @@ export type LibrarySort = z.infer<typeof LibrarySort>;
 export const SortOrder = z.enum(['asc', 'desc']);
 export type SortOrder = z.infer<typeof SortOrder>;
 
+export const MediaSource = z.enum(['library', 'catalog']);
+export type MediaSource = z.infer<typeof MediaSource>;
+
 export const MediaItem = z.object({
   id: z.string(),
+  source: MediaSource,
   kind: MediaKind,
   title: z.string(),
   year: z.number().optional(),
@@ -18,6 +24,7 @@ export const MediaItem = z.object({
   backdropUrl: z.string().optional(),
   logoUrl: z.string().optional(),
   played: z.boolean(),
+  request: RequestStatus.optional(),
 });
 export type MediaItem = z.infer<typeof MediaItem>;
 
@@ -136,3 +143,5 @@ export const PersonDetails = z.object({
 export type PersonDetails = z.infer<typeof PersonDetails>;
 
 export type LibraryPage = { items: MediaItem[]; total: number };
+
+export type CatalogPage = { items: MediaItem[]; page: number; totalPages: number };

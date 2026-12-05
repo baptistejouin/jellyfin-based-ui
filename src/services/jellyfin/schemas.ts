@@ -75,6 +75,7 @@ const JellyfinItem = z.object({
 function mediaItem(item: z.infer<typeof JellyfinItem>): MediaItem {
   return {
     id: item.Id,
+    source: 'library',
     kind: item.Type === 'Series' ? 'series' : 'movie',
     title: item.Name ?? 'Untitled',
     year: item.ProductionYear ?? undefined,
