@@ -2,7 +2,7 @@ import Check from '@lucide/solid/icons/check';
 import Play from '@lucide/solid/icons/play';
 import { Show, type ParentProps } from 'solid-js';
 
-import * as mutations from '@/lib/mutations';
+import { setPlayed } from '@/lib/mutations';
 import { useOptimisticToggle } from '@/lib/optimistic-toggle';
 import { playHref } from '@/lib/routes';
 import { badgeClass } from './ui/Badge';
@@ -20,7 +20,7 @@ export default function PlayableCard(
 ) {
   const played = useOptimisticToggle(
     () => props.played,
-    (next) => mutations.setPlayed(props.id, next),
+    (next) => setPlayed(props.id, next),
   );
 
   return (

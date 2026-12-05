@@ -6,7 +6,7 @@ import { Show } from 'solid-js';
 import type { MediaDetails } from '@/domain/media';
 import { playLabel } from '@/lib/format';
 import { useOptimisticToggle } from '@/lib/optimistic-toggle';
-import * as mutations from '@/lib/mutations';
+import { setFavorite, setPlayed } from '@/lib/mutations';
 import { playHref } from '@/lib/routes';
 import { LinkButton } from './ui/Button';
 import ToggleButton from './ui/ToggleButton';
@@ -20,11 +20,11 @@ export default function ItemActions(props: {
 
   const played = useOptimisticToggle(
     () => state().played,
-    (next) => mutations.setPlayed(props.details.id, next),
+    (next) => setPlayed(props.details.id, next),
   );
   const favorite = useOptimisticToggle(
     () => state().favorite,
-    (next) => mutations.setFavorite(props.details.id, next),
+    (next) => setFavorite(props.details.id, next),
   );
 
   return (

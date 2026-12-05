@@ -6,7 +6,7 @@ import type { MediaDetails } from '@/domain/media';
 import { primaryCredit } from '@/lib/credits';
 import CreditLinks from './CreditLinks';
 import { formatDuration, playLabel } from '@/lib/format';
-import * as mutations from '@/lib/mutations';
+import { setFavorite } from '@/lib/mutations';
 import { useOptimisticToggle } from '@/lib/optimistic-toggle';
 import { mediaHref, playHref } from '@/lib/routes';
 import { LinkButton } from './ui/Button';
@@ -21,7 +21,7 @@ export const heroHeight = 'h-[78svh] min-h-[30rem] sm:h-[82vh] sm:max-h-[56rem]'
 function Slide(props: { item: MediaDetails; index: number; total: number }) {
   const favorite = useOptimisticToggle(
     () => props.item.userState.favorite,
-    (next) => mutations.setFavorite(props.item.id, next),
+    (next) => setFavorite(props.item.id, next),
   );
   const credit = () => primaryCredit(props.item.crew, 2);
   const lazy = () => props.index > 0;
