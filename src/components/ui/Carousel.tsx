@@ -10,6 +10,9 @@ const arrowClass =
 const LANDSCAPE_COLUMNS =
   'auto-cols-[78%] sm:auto-cols-[calc((100%-2rem)/3)] lg:auto-cols-[calc((100%-3rem)/4)] 2xl:auto-cols-[calc((100%-4rem)/5)]';
 
+export const POSTER_COLUMNS =
+  'auto-cols-[30%] sm:auto-cols-[calc((100%-4rem)/5)] lg:auto-cols-[calc((100%-6rem)/7)] 2xl:auto-cols-[calc((100%-8rem)/9)]';
+
 export default function Carousel(props: ParentProps<{ label: string; columns?: string }>) {
   const [canPrev, setCanPrev] = createSignal(false);
   const [canNext, setCanNext] = createSignal(false);

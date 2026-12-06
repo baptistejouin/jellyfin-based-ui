@@ -2,6 +2,7 @@ import Check from '@lucide/solid/icons/check';
 import { Show } from 'solid-js';
 
 import type { MediaItem } from '@/domain/media';
+import { REQUEST_BADGES } from '@/lib/request-state';
 import { mediaHref } from '@/lib/routes';
 import Badge from './ui/Badge';
 import ImageFrame from './ui/ImageFrame';
@@ -24,6 +25,9 @@ export default function PosterCard(props: { item: MediaItem }) {
             <Check class="size-3.5" stroke-width={3} aria-hidden="true" />
             Watched
           </Badge>
+        </Show>
+        <Show when={props.item.request && REQUEST_BADGES[props.item.request.state]}>
+          {(label) => <Badge class="absolute top-2 right-2">{label()}</Badge>}
         </Show>
       </ImageFrame>
       <p class="mt-3 truncate text-center text-sm font-semibold text-neutral-100 sm:text-base">

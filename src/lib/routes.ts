@@ -1,7 +1,9 @@
 import type { MediaItem, WatchItem } from '@/domain/media';
 
-export function mediaHref(item: Pick<MediaItem, 'id' | 'kind'>): string {
-  return item.kind === 'series' ? `/shows/${item.id}` : `/movies/${item.id}`;
+export function mediaHref(item: Pick<MediaItem, 'id' | 'kind' | 'source'>): string {
+  const section = item.kind === 'series' ? 'shows' : 'movies';
+  const prefix = item.source === 'catalog' ? '/request' : '';
+  return `${prefix}/${section}/${item.id}`;
 }
 
 export function personHref(id: string): string {

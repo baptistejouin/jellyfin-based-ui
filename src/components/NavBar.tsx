@@ -2,12 +2,12 @@ import CirclePlus from '@lucide/solid/icons/circle-plus';
 import Film from '@lucide/solid/icons/film';
 import Heart from '@lucide/solid/icons/heart';
 import House from '@lucide/solid/icons/house';
-import SearchIcon from '@lucide/solid/icons/search';
 import Tv from '@lucide/solid/icons/tv';
 import { useNavigate, useSearchParams } from '@solidjs/router';
-import { createSignal, For, onSettled } from 'solid-js';
+import { For, onSettled } from 'solid-js';
 
 import NavIcon from './ui/NavIcon';
+import SearchField from './ui/SearchField';
 import UserMenu from './UserMenu';
 
 const NAV_LINKS = [
@@ -21,7 +21,6 @@ const NAV_LINKS = [
 export default function NavBar() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams<{ q?: string }>();
-  const [query, setQuery] = createSignal(() => searchParams.q ?? '');
   let header: HTMLElement | undefined;
 
   onSettled(() => {
@@ -35,11 +34,7 @@ export default function NavBar() {
     return () => observer.disconnect();
   });
 
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    const q = query().trim();
-    navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
-  };
+  const search = (q: string) => navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
 
   return (
     <header ref={header} class="relative z-40 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
@@ -65,31 +60,12 @@ export default function NavBar() {
         </div>
 
         <div class="flex flex-1 items-center justify-end gap-3">
-          <form
-            class="relative flex-1 md:w-64 md:flex-none lg:w-72"
-            role="search"
-            onSubmit={submit}
-          >
-            <SearchIcon
-              class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              placeholder="Search library"
-              aria-label="Search library"
-              class={[
-                'w-full rounded-lg border border-white/10 bg-neutral-950/40 py-1.5 pr-3 pl-9',
-                'text-sm transition outline-none placeholder:text-neutral-400',
-                'focus:border-white/30 focus:bg-neutral-950/60',
-              ]}
-              value={query()}
-              onInput={(e) => setQuery(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') e.currentTarget.blur();
-              }}
-            />
-          </form>
+          <SearchField
+            label="Search library"
+            value={searchParams.q ?? ''}
+            onSearch={search}
+            class="flex-1 md:w-64 md:flex-none lg:w-72"
+          />
 
           <UserMenu />
         </div>
