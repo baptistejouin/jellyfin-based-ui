@@ -3,12 +3,20 @@
 import { z } from 'zod';
 
 import { ServiceError } from '@/domain/errors';
-import { type CatalogPage, type MediaDetails, MediaKind } from '@/domain/media';
+import {
+  type CatalogPage,
+  type MediaDetails,
+  type MediaItem,
+  MediaKind,
+  type PersonDetails,
+} from '@/domain/media';
 import type { CatalogEpisode, RequestAccount, SeasonAvailability } from '@/domain/request';
 import {
   createRequest,
   fetchCatalogDetails,
   fetchCatalogEpisodes,
+  fetchCatalogFilmography,
+  fetchCatalogPerson,
   fetchCatalogSeasons,
   fetchSearchPage,
 } from './catalog';
@@ -95,5 +103,17 @@ export async function getCatalogEpisodes(
         z.number().int().min(1).max(1000).parse(seasonNumber),
       ),
     ),
+  );
+}
+
+export async function getCatalogPerson(token: string, tmdbId: string): Promise<PersonDetails> {
+  return guard(() =>
+    asSeerrUser(token, (userId) => fetchCatalogPerson(userId, TmdbId.parse(tmdbId))),
+  );
+}
+
+export async function getCatalogFilmography(token: string, tmdbId: string): Promise<MediaItem[]> {
+  return guard(() =>
+    asSeerrUser(token, (userId) => fetchCatalogFilmography(userId, TmdbId.parse(tmdbId))),
   );
 }

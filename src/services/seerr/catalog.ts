@@ -1,9 +1,17 @@
-import type { CatalogPage, MediaDetails, MediaKind } from '@/domain/media';
+import type {
+  CatalogPage,
+  MediaDetails,
+  MediaItem,
+  MediaKind,
+  PersonDetails,
+} from '@/domain/media';
 import type { CatalogEpisode, SeasonAvailability } from '@/domain/request';
 import { seerrRequest } from './client';
 import {
   SeerrCatalogPage,
+  SeerrFilmography,
   SeerrMovieDetails,
+  SeerrPersonDetails,
   SeerrRequestId,
   SeerrSeasonAvailability,
   SeerrSeasonEpisodes,
@@ -55,4 +63,12 @@ export function fetchCatalogEpisodes(
   seasonNumber: number,
 ): Promise<CatalogEpisode[]> {
   return seerrRequest(`/tv/${tmdbId}/season/${seasonNumber}`, SeerrSeasonEpisodes, { userId });
+}
+
+export function fetchCatalogPerson(userId: number, tmdbId: number): Promise<PersonDetails> {
+  return seerrRequest(`/person/${tmdbId}`, SeerrPersonDetails, { userId });
+}
+
+export function fetchCatalogFilmography(userId: number, tmdbId: number): Promise<MediaItem[]> {
+  return seerrRequest(`/person/${tmdbId}/combined_credits`, SeerrFilmography, { userId });
 }

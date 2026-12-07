@@ -1,5 +1,11 @@
 import { ServiceError, ServiceErrorCode } from '@/domain/errors';
-import type { CatalogPage, MediaDetails, MediaKind } from '@/domain/media';
+import type {
+  CatalogPage,
+  MediaDetails,
+  MediaItem,
+  MediaKind,
+  PersonDetails,
+} from '@/domain/media';
 import type { CatalogEpisode, RequestAccount, SeasonAvailability } from '@/domain/request';
 import * as api from './api';
 
@@ -52,4 +58,12 @@ export function getCatalogEpisodes(
   seasonNumber: number,
 ): Promise<CatalogEpisode[]> {
   return call(() => api.getCatalogEpisodes(token, tmdbId, seasonNumber));
+}
+
+export function getCatalogPerson(token: string, tmdbId: string): Promise<PersonDetails> {
+  return call(() => api.getCatalogPerson(token, tmdbId));
+}
+
+export function getCatalogFilmography(token: string, tmdbId: string): Promise<MediaItem[]> {
+  return call(() => api.getCatalogFilmography(token, tmdbId));
 }

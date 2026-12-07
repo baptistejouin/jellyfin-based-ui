@@ -8,6 +8,7 @@ import type {
   MediaItem,
   MediaKind,
   Person,
+  PersonDetails,
   Trailer,
 } from '@/domain/media';
 import type {
@@ -465,3 +466,90 @@ export const SeerrSeasonEpisodes = z
       airDate: episode.airDate || undefined,
     })),
   );
+
+export const SeerrPersonDetails = z
+  .object({
+    id: z.number().int(),
+    name: z.string(),
+    biography: z.string().nullish(),
+    birthday: z.string().nullish(),
+    deathday: z.string().nullish(),
+    placeOfBirth: z.string().nullish(),
+    profilePath: z.string().nullish(),
+    imdbId: z.string().nullish(),
+    homepage: z.string().nullish(),
+  })
+  .transform((person): PersonDetails => {
+    const links: ExternalLink[] = [];
+    if (person.imdbId) {
+      links.push({ name: 'IMDb', url: `https://www.imdb.com/name/${person.imdbId}` });
+    }
+    links.push({ name: 'TheMovieDb', url: `https://www.themoviedb.org/person/${person.id}` });
+    if (person.homepage) links.push({ name: 'Website', url: person.homepage });
+    return {
+      id: String(person.id),
+      name: person.name,
+      imageUrl: tmdbImage(person.profilePath, 'w500'),
+      imageLargeUrl: tmdbImage(person.profilePath, 'original'),
+      biography: person.biography || undefined,
+      birthDate: person.birthday || undefined,
+      deathDate: person.deathday || undefined,
+      birthPlace: person.placeOfBirth || undefined,
+      links,
+    };
+  });
+
+const NON_FICTION_GENRES = new Set([10763, 10767]);
+const SELF_ROLE = /^(self|himself|herself|themselves)\b/i;
+const FULL_SERIES_EPISODES = 10;
+
+const SeerrCredit = SeerrResultBase.extend({
+  mediaType: z.string(),
+  title: z.string().nullish(),
+  name: z.string().nullish(),
+  releaseDate: z.string().nullish(),
+  firstAirDate: z.string().nullish(),
+  voteCount: z.number().nullish(),
+  episodeCount: z.number().nullish(),
+  character: z.string().nullish(),
+  genreIds: z.array(z.number()).nullish(),
+});
+type SeerrCredit = z.infer<typeof SeerrCredit>;
+
+function isAppearance(credit: SeerrCredit): boolean {
+  return (
+    SELF_ROLE.test(credit.character ?? '') ||
+    (credit.genreIds ?? []).some((genre) => NON_FICTION_GENRES.has(genre))
+  );
+}
+
+function prominence(credit: SeerrCredit): number {
+  const votes = credit.voteCount ?? 0;
+  if (credit.mediaType !== 'tv') return votes;
+  return (votes * Math.min(credit.episodeCount ?? 1, FULL_SERIES_EPISODES)) / FULL_SERIES_EPISODES;
+}
+
+function creditItem(credit: SeerrCredit): MediaItem | null {
+  if (credit.mediaType === 'movie' && credit.title) {
+    return catalogItem('movie', credit, credit.title, credit.releaseDate);
+  }
+  if (credit.mediaType === 'tv' && credit.name) {
+    return catalogItem('series', credit, credit.name, credit.firstAirDate);
+  }
+  return null;
+}
+
+export const SeerrFilmography = z
+  .object({ cast: z.array(SeerrCredit), crew: z.array(SeerrCredit) })
+  .transform(({ cast, crew }): MediaItem[] => {
+    const best = new Map<string, SeerrCredit>();
+    for (const credit of [...cast, ...crew]) {
+      if (isAppearance(credit)) continue;
+      const key = `${credit.mediaType}-${credit.id}`;
+      const current = best.get(key);
+      if (!current || prominence(credit) > prominence(current)) best.set(key, credit);
+    }
+    return [...best.values()]
+      .sort((a, b) => prominence(b) - prominence(a))
+      .flatMap((credit) => creditItem(credit) ?? []);
+  });

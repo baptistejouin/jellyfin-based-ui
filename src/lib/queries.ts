@@ -41,6 +41,14 @@ export const getCatalogEpisodes = query(
     seerr.getCatalogEpisodes(jellyfin.getAccessToken(), tmdbId, seasonNumber),
   'catalog-episodes',
 );
+export const getCatalogPerson = query(
+  async (tmdbId: string) => seerr.getCatalogPerson(jellyfin.getAccessToken(), tmdbId),
+  'catalog-person',
+);
+export const getCatalogFilmography = query(
+  async (tmdbId: string) => seerr.getCatalogFilmography(jellyfin.getAccessToken(), tmdbId),
+  'catalog-filmography',
+);
 export const getFeaturedMovies = query(async () => {
   const candidates = await jellyfin.getFeaturedCandidates();
   return jellyfin.getFeaturedItems(dailyPick(candidates, 6));

@@ -95,6 +95,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/(app)/tmdb/people/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/people/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/(app)/tmdb/shows/:id";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/shows/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/shows/[id]")>>>;
@@ -199,6 +205,14 @@ declare module "virtual:file-routes" {
           id: "/people/:id";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/people/[id]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/tmdb/people/:id";
+          id: "/tmdb/people/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/people/[id]")>>>;
           $$route?: undefined;
           children?: undefined;
         },
