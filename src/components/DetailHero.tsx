@@ -12,13 +12,13 @@ export default function DetailHero(props: ParentProps<{ details: MediaDetails }>
 
   return (
     <section class="relative">
-      <div class="relative h-[40vh] min-h-56 sm:absolute sm:inset-x-0 sm:top-0 sm:h-[88vh]">
+      <div class="relative h-[40vh] min-h-56 sm:absolute sm:inset-x-0 sm:top-0 sm:h-[92svh]">
         <HeroBackdrop details={props.details}>
           <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/30 to-neutral-950/40 sm:hidden" />
         </HeroBackdrop>
       </div>
 
-      <div class="page-x relative grid gap-x-10 gap-y-6 sm:min-h-[88vh] sm:grid-cols-[15rem_1fr] sm:items-end sm:pt-[30vh] sm:pb-10 lg:grid-cols-[18rem_1fr] xl:grid-cols-[20rem_1fr]">
+      <div class="page-x relative grid gap-x-10 gap-y-6 sm:min-h-[92svh] sm:grid-cols-[15rem_1fr] sm:items-end sm:pt-[30vh] sm:pb-10 lg:grid-cols-[18rem_1fr] xl:grid-cols-[20rem_1fr]">
         <Show when={props.details.posterUrl}>
           {(url) => (
             <PosterViewer

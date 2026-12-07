@@ -31,7 +31,7 @@ export default function PersonHeader(props: { person: PersonDetails }) {
         fallback={
           <Avatar
             name={props.person.name}
-            class="aspect-[2/3] w-32 rounded-lg text-4xl text-neutral-500 sm:w-full"
+            class="aspect-2/3 w-32 rounded-lg text-4xl text-neutral-500 sm:w-full"
           />
         }
       >

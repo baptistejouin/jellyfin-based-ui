@@ -22,7 +22,7 @@ export default function PosterViewer(props: {
         ]}
         onClick={() => setOpen(true)}
       >
-        <img src={props.posterUrl} alt="" class="aspect-[2/3] w-full object-cover" />
+        <img src={props.posterUrl} alt="" class="aspect-2/3 w-full object-cover" />
       </button>
       <Modal
         open={open()}

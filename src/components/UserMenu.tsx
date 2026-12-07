@@ -38,12 +38,12 @@ function AccountMenu(props: { user?: User | null; onRetry?: () => void }) {
   return (
     <Menu
       label="Account menu"
-      triggerClass="block rounded-full ring-offset-2 ring-offset-neutral-950 transition hover:ring-2 hover:ring-neutral-600"
+      triggerClass="block rounded-lg transition outline-none hover:ring-2 hover:ring-white/25 focus-visible:ring-2 focus-visible:ring-white"
       trigger={
         <Avatar
           src={props.user?.avatarUrl}
           name={props.user?.name ?? '?'}
-          class="size-8 rounded-full text-sm"
+          class="size-10 rounded-lg text-base text-neutral-400"
         />
       }
     >
@@ -92,7 +92,7 @@ export default function UserMenu() {
         );
       }}
     >
-      <Loading fallback={<div class="size-8 rounded-full bg-neutral-800" />}>
+      <Loading fallback={<div class="size-10 rounded-lg bg-neutral-800" />}>
         <AccountMenu user={session.user()} />
       </Loading>
     </Errored>

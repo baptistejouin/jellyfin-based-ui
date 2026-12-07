@@ -11,7 +11,7 @@ import PosterCard, { PosterCardSkeleton } from './PosterCard';
 import ResultsState from './ui/ResultsState';
 import SortControl from './SortControl';
 
-export default function LibraryPage(props: { title: string; kind: MediaKind }) {
+export default function LibraryPage(props: { title: string; heading: string; kind: MediaKind }) {
   const [params, setParams] = useSearchParams<{ sort?: string; order?: string; seed?: string }>();
   const sort = () => parseSort(params.sort);
   const order = () => parseOrder(params.order, sort());
@@ -42,7 +42,7 @@ export default function LibraryPage(props: { title: string; kind: MediaKind }) {
   return (
     <Page
       title={props.title}
-      heading={props.title}
+      heading={props.heading}
       actions={
         <SortControl
           sort={sort()}
