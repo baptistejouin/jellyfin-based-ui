@@ -1,7 +1,7 @@
 import { createMemo, For, Show } from 'solid-js';
 
 import type { MediaItem, MediaKind } from '@/domain/media';
-import PosterGrid from './PosterGrid';
+import PosterCard from './PosterCard';
 import Section from './ui/Section';
 
 const SECTIONS: { title: string; kind: MediaKind }[] = [
@@ -22,7 +22,11 @@ export default function MediaSections(props: { items: MediaItem[] }) {
         {(section) => (
           <Show when={byKind()[section.kind].length > 0}>
             <Section title={section.title} count={byKind()[section.kind].length}>
-              <PosterGrid items={byKind()[section.kind]} />
+              <div class="poster-grid">
+                <For each={byKind()[section.kind]} keyed={(item) => item.id}>
+                  {(item) => <PosterCard item={item()} />}
+                </For>
+              </div>
             </Section>
           </Show>
         )}
