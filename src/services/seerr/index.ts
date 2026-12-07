@@ -1,6 +1,6 @@
 import { ServiceError, ServiceErrorCode } from '@/domain/errors';
 import type { CatalogPage } from '@/domain/media';
-import type { DiscoverList, RequestAccount } from '@/domain/request';
+import type { RequestAccount } from '@/domain/request';
 import * as api from './api';
 
 function fromWire(error: unknown): ServiceError {
@@ -19,14 +19,6 @@ async function call<T>(request: () => Promise<T>): Promise<T> {
 
 export function getRequestAccount(token: string): Promise<RequestAccount> {
   return call(() => api.getRequestAccount(token));
-}
-
-export function getDiscoverPage(
-  token: string,
-  list: DiscoverList,
-  page: number,
-): Promise<CatalogPage> {
-  return call(() => api.getDiscoverPage(token, list, page));
 }
 
 export function searchCatalog(token: string, term: string, page: number): Promise<CatalogPage> {

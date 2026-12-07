@@ -1,17 +1,80 @@
-import { useSearchParams } from '@solidjs/router';
-import { createMemo, Show } from 'solid-js';
+import { revalidate, useSearchParams } from '@solidjs/router';
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  For,
+  Loading,
+  Repeat,
+  Show,
+  type ParentProps,
+} from 'solid-js';
 
 import MediaSections from '@/components/MediaSections';
 import Page from '@/components/Page';
+import PosterCard, { PosterCardSkeleton } from '@/components/PosterCard';
+import SectionError from '@/components/SectionError';
 import ResultsState from '@/components/ui/ResultsState';
-import { searchLibrary } from '@/lib/queries';
+import type { MediaItem } from '@/domain/media';
+import { searchCatalog, searchLibrary } from '@/lib/queries';
+import { whenVisible } from '@/lib/when-visible';
 
-function SearchResults(props: { term: string }) {
+const CATALOG_PAGE_SIZE = 20;
+
+const catalogKey = (item: MediaItem) => `${item.kind}-${item.id}`;
+const notInLibrary = (items: MediaItem[]) => items.filter((item) => !item.request?.libraryId);
+
+function ResultGroup(props: ParentProps<{ title: string }>) {
+  return (
+    <section class="space-y-6">
+      <h2 class="text-xs font-semibold tracking-widest text-neutral-500 uppercase">
+        {props.title}
+      </h2>
+      {props.children}
+    </section>
+  );
+}
+
+function LibraryResults(props: { term: string }) {
   const results = createMemo(() => searchLibrary(props.term));
 
   return (
-    <ResultsState items={results()} empty="No movies or shows match your search.">
+    <ResultsState items={results()} empty="Nothing in your library matches your search.">
       <MediaSections items={results()} />
+    </ResultsState>
+  );
+}
+
+function CatalogResults(props: { term: string }) {
+  const first = createMemo(() => searchCatalog(props.term, 1));
+  const [pageCount, setPageCount] = createSignal(() => (props.term, 1));
+  const hasMore = () => pageCount() < first().totalPages;
+
+  const loadMore = () => {
+    if (hasMore()) setPageCount((count) => count + 1);
+  };
+
+  return (
+    <ResultsState items={notInLibrary(first().items)} empty="No other movies or shows found.">
+      <div class="poster-grid">
+        <Repeat count={pageCount()}>
+          {(index) => {
+            const chunk = createMemo(() => searchCatalog(props.term, index + 1));
+            return (
+              <Loading
+                fallback={<Repeat count={CATALOG_PAGE_SIZE}>{() => <PosterCardSkeleton />}</Repeat>}
+              >
+                <For each={notInLibrary(chunk().items)} keyed={catalogKey}>
+                  {(item) => <PosterCard item={item()} />}
+                </For>
+              </Loading>
+            );
+          }}
+        </Repeat>
+      </div>
+      <Show when={hasMore()}>
+        <div ref={whenVisible(loadMore)} />
+      </Show>
     </ResultsState>
   );
 }
@@ -25,10 +88,33 @@ export default function Search() {
       <Show
         when={term()}
         fallback={
-          <p class="text-sm text-neutral-500">Search your movies and shows from the bar above.</p>
+          <p class="text-sm text-neutral-500">
+            Search your library, or find new movies and shows to request.
+          </p>
         }
       >
-        {(value) => <SearchResults term={value()} />}
+        {(value) => (
+          <div class="space-y-12">
+            <ResultGroup title="In your library">
+              <LibraryResults term={value()} />
+            </ResultGroup>
+            <ResultGroup title="Add to your library">
+              <Errored
+                fallback={(error, reset) => (
+                  <SectionError
+                    error={error()}
+                    onRetry={() => {
+                      revalidate(searchCatalog.key);
+                      reset();
+                    }}
+                  />
+                )}
+              >
+                <CatalogResults term={value()} />
+              </Errored>
+            </ResultGroup>
+          </div>
+        )}
       </Show>
     </Page>
   );

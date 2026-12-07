@@ -1,4 +1,5 @@
 import Check from '@lucide/solid/icons/check';
+import Plus from '@lucide/solid/icons/plus';
 import { Show } from 'solid-js';
 
 import type { MediaItem } from '@/domain/media';
@@ -12,7 +13,7 @@ export default function PosterCard(props: { item: MediaItem }) {
     <a href={mediaHref(props.item)} class="group block">
       <ImageFrame
         src={props.item.posterUrl}
-        class="aspect-[2/3]"
+        class="aspect-2/3"
         interactive
         fallback={
           <div class="grid size-full place-items-center p-3 text-center text-sm text-neutral-500">
@@ -24,6 +25,12 @@ export default function PosterCard(props: { item: MediaItem }) {
           <Badge class="absolute top-2 right-2">
             <Check class="size-3.5" stroke-width={3} aria-hidden="true" />
             Watched
+          </Badge>
+        </Show>
+        <Show when={props.item.request?.state === 'requestable'}>
+          <Badge class="absolute top-2 right-2">
+            <Plus class="size-3.5" stroke-width={3} aria-hidden="true" />
+            <span class="sr-only">Requestable</span>
           </Badge>
         </Show>
         <Show when={props.item.request && REQUEST_BADGES[props.item.request.state]}>
@@ -43,7 +50,7 @@ export default function PosterCard(props: { item: MediaItem }) {
 export function PosterCardSkeleton() {
   return (
     <div aria-hidden="true">
-      <div class="skeleton aspect-[2/3]" />
+      <div class="skeleton aspect-2/3" />
       <div class="skeleton mx-auto mt-3 h-4 w-3/4 sm:h-5" />
       <div class="skeleton mx-auto mt-1.5 h-3 w-1/4 sm:h-4" />
     </div>

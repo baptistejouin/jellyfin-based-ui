@@ -108,10 +108,12 @@ Movie, series (seasons + episodes), person.
 - **Trickplay** (timeline thumbnails): needs trickplay generation enabled per library in Jellyfin, which is off on the current server.
 
 ### 6. Search and requests
-Two separate entries in the nav bar:
+One search for both (no separate Request page):
 
-- **Search:** library only (Jellyfin)
-- **Request:** Seerr only. Search plus trending / popular / upcoming for discovery.
+- **Search dropdown:** live results under the search bar as you type (debounced). Two groups: "In your library" (Jellyfin, top 5) first, then "Add to your library" (Seerr, top 6), which hides titles already in the library (Jellyfin wins). Requestable titles show a + badge. Keyboard navigation; on phones it opens as a full-screen sheet.
+- **Search page:** "See all results" (or Enter) opens `/search` with the same two sections as full grids and infinite scroll.
+- **Catalog detail pages:** `/tmdb/movies/[id]` and `/tmdb/shows/[id]`, keyed by TMDB ID.
+- **Requests:**
   - States: Request · Processing · Partially available · Available (links to the library item) · Failed
   - Movie: one click. Series: season picker.
   - Uses Seerr's default Radarr/Sonarr server and profile (no picker)
@@ -137,7 +139,7 @@ PWA, BlurHash placeholders, mobile-first layout, empty/loading/error states.
 | 1 | Auth + layout | Easy |
 | 2 | Home, libraries, detail pages | Easy |
 | 3 | Player MVP | **Hard** |
-| 4 | Seerr server functions + Request section | Medium |
+| 4 | Seerr server functions + requests in search | Medium |
 | 5 | Player extras (skip / next episode easy, tracks / quality medium; JASSUB and trickplay deferred) | Medium |
 | 6 | Polish | Easy |
 

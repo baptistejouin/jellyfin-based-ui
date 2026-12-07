@@ -24,15 +24,6 @@ export const SeasonAvailability = z.object({
 });
 export type SeasonAvailability = z.infer<typeof SeasonAvailability>;
 
-export const DiscoverList = z.enum([
-  'trending',
-  'popular-movies',
-  'popular-shows',
-  'upcoming-movies',
-  'upcoming-shows',
-]);
-export type DiscoverList = z.infer<typeof DiscoverList>;
-
 export const RequestAccount = z.object({
   canRequestMovies: z.boolean(),
   canRequestSeries: z.boolean(),

@@ -1,13 +1,10 @@
-import CirclePlus from '@lucide/solid/icons/circle-plus';
 import Film from '@lucide/solid/icons/film';
 import Heart from '@lucide/solid/icons/heart';
 import House from '@lucide/solid/icons/house';
 import Tv from '@lucide/solid/icons/tv';
-import { useNavigate, useSearchParams } from '@solidjs/router';
 import { For, onSettled } from 'solid-js';
 
-import NavIcon from './ui/NavIcon';
-import SearchField from './ui/SearchField';
+import SearchBox from './SearchBox';
 import UserMenu from './UserMenu';
 
 const NAV_LINKS = [
@@ -15,12 +12,9 @@ const NAV_LINKS = [
   { href: '/movies', label: 'Movies', icon: Film },
   { href: '/shows', label: 'Shows', icon: Tv },
   { href: '/favorites', label: 'Favorites', icon: Heart },
-  { href: '/request', label: 'Request', icon: CirclePlus },
 ] as const;
 
 export default function NavBar() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams<{ q?: string }>();
   let header: HTMLElement | undefined;
 
   onSettled(() => {
@@ -34,23 +28,20 @@ export default function NavBar() {
     return () => observer.disconnect();
   });
 
-  const search = (q: string) => navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
-
   return (
-    <header ref={header} class="relative z-40 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
-      <nav class="page-x flex items-center gap-4 py-3 md:h-16 md:gap-8 md:py-0">
+    <header ref={header} class="relative z-50 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
+      <nav class="page-x flex h-16 items-center gap-4 md:gap-8">
         <div class="-ml-3 hidden items-center gap-1 md:flex lg:gap-3">
           <For each={NAV_LINKS}>
             {(link) => (
               <a
                 href={link.href}
-                data-label={link.label}
                 class={[
-                  'inline-flex flex-col items-center px-3 py-2',
-                  'text-sm font-medium text-neutral-300 transition hover:text-white',
-                  'after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]',
-                  'aria-[current=page]:font-bold aria-[current=page]:text-white',
-                  "data-active:not-[[href='/']]:font-bold data-active:not-[[href='/']]:text-white",
+                  'relative rounded-lg px-3 py-2 text-sm font-semibold text-neutral-300 transition outline-none',
+                  'hover:text-white focus-visible:ring-2 focus-visible:ring-white',
+                  'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-white after:opacity-0 after:transition',
+                  'aria-[current=page]:text-white aria-[current=page]:after:opacity-100',
+                  "data-active:not-[[href='/']]:text-white data-active:not-[[href='/']]:after:opacity-100",
                 ]}
               >
                 {link.label}
@@ -60,12 +51,7 @@ export default function NavBar() {
         </div>
 
         <div class="flex flex-1 items-center justify-end gap-3">
-          <SearchField
-            label="Search library"
-            value={searchParams.q ?? ''}
-            onSearch={search}
-            class="flex-1 md:w-64 md:flex-none lg:w-72"
-          />
+          <SearchBox class="flex-1 md:w-64 md:flex-none lg:w-72" />
 
           <UserMenu />
         </div>
@@ -77,14 +63,14 @@ export default function NavBar() {
 export function TabBar() {
   return (
     <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-900 bg-neutral-950 pb-[env(safe-area-inset-bottom)] md:hidden">
-      <div class="grid grid-cols-5">
+      <div class="grid grid-cols-4">
         <For each={NAV_LINKS}>
           {(link) => (
             <a
               href={link.href}
-              class="flex flex-col items-center gap-1 pt-2.5 pb-2 text-[0.6875rem] font-medium text-neutral-500 aria-[current=page]:text-white data-active:not-[[href='/']]:text-white"
+              class="flex flex-col items-center gap-1 pt-2.5 pb-2 text-[0.6875rem] font-semibold text-neutral-500 transition outline-none focus-visible:text-neutral-300 aria-[current=page]:text-white data-active:not-[[href='/']]:text-white"
             >
-              <NavIcon icon={link.icon} class="size-6" strokeWidth={1.75} />
+              <link.icon class="size-6" stroke-width={1.75} aria-hidden="true" />
               {link.label}
             </a>
           )}

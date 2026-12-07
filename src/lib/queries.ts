@@ -1,6 +1,5 @@
 import { query } from '@solidjs/router';
 
-import type { DiscoverList } from '@/domain/request';
 import * as jellyfin from '@/services/jellyfin';
 import * as seerr from '@/services/seerr';
 import { dailyPick } from './shuffle';
@@ -21,11 +20,6 @@ export const searchLibrary = query(jellyfin.searchLibrary, 'search-library');
 export const getRequestAccount = query(
   async () => seerr.getRequestAccount(jellyfin.getAccessToken()),
   'request-account',
-);
-export const getDiscoverPage = query(
-  async (list: DiscoverList, page: number) =>
-    seerr.getDiscoverPage(jellyfin.getAccessToken(), list, page),
-  'catalog-discover',
 );
 export const searchCatalog = query(
   async (term: string, page: number) => seerr.searchCatalog(jellyfin.getAccessToken(), term, page),
