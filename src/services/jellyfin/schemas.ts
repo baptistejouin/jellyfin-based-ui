@@ -81,6 +81,7 @@ function mediaItem(item: z.infer<typeof JellyfinItem>): MediaItem {
     year: item.ProductionYear ?? undefined,
     posterUrl: itemImage(item.Id, 'Primary', item.ImageTags?.Primary, { fillWidth: 600 }),
     backdropUrl: itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], { fillWidth: 720 }),
+    thumbUrl: itemImage(item.Id, 'Thumb', item.ImageTags?.Thumb, { fillWidth: 720 }),
     logoUrl: itemImage(item.Id, 'Logo', item.ImageTags?.Logo, { maxWidth: 480 }),
     played: item.UserData?.Played === true,
   };
@@ -334,8 +335,7 @@ export const JellyfinWatchItem = z
       id: item.Id,
       lastPlayedAt: item.UserData?.LastPlayedDate ?? undefined,
       progress: state.progress,
-      remainingMinutes:
-        state.progress > 0 && item.RunTimeTicks ? minutes(item.RunTimeTicks - position) : undefined,
+      remainingMinutes: item.RunTimeTicks ? minutes(item.RunTimeTicks - position) : undefined,
     };
 
     if (item.Type === 'Movie') {

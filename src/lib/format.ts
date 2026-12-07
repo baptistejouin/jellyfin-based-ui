@@ -57,13 +57,18 @@ export function formatEpisodeNumber(season?: number, episode?: number): string {
     .join(':');
 }
 
+export function watchTimeLabel(item: WatchItem): string | undefined {
+  const duration = formatDuration(item.remainingMinutes);
+  if (!duration || item.progress === 0) return duration;
+  return `${duration} left`;
+}
+
 export function watchSubtitle(item: WatchItem): string | undefined {
-  const remaining = item.remainingMinutes && `${formatDuration(item.remainingMinutes)} left`;
-  if (item.kind === 'movie') return remaining || undefined;
+  if (item.kind === 'movie') return undefined;
   const episode = [formatEpisodeNumber(item.seasonNumber, item.episodeNumber), item.episodeTitle]
     .filter(Boolean)
     .join(' · ');
-  return episode || remaining || undefined;
+  return episode || undefined;
 }
 
 export function playLabel(runtimeMinutes: number | undefined, state: UserState) {

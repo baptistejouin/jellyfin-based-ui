@@ -2,21 +2,29 @@ import { createMemo, For, Loading, Show, type ParentProps } from 'solid-js';
 
 import BackdropCard from '@/components/BackdropCard';
 import FeaturedHero, { heroHeight } from '@/components/FeaturedHero';
-import MediaRow from '@/components/MediaRow';
 import Page from '@/components/Page';
+import Carousel from '@/components/ui/Carousel';
+import Section from '@/components/ui/Section';
 import PlayableCard from '@/components/PlayableCard';
 import type { MediaItem } from '@/domain/media';
-import { watchSubtitle } from '@/lib/format';
+import { watchSubtitle, watchTimeLabel } from '@/lib/format';
 import { getContinueWatching, getFeaturedMovies, getLatestItems } from '@/lib/queries';
 import { detailHref, mediaHref } from '@/lib/routes';
 
-function HomeRow(props: ParentProps<{ title: string; href?: string; count: number }>) {
+const WIDE_COLUMNS =
+  'auto-cols-[85%] sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)] 2xl:auto-cols-[calc((100%-3rem)/4)]';
+
+function HomeRow(
+  props: ParentProps<{ title: string; href?: string; count: number; columns?: string }>,
+) {
   return (
-    <Loading fallback={<div class="skeleton aspect-[5/1]" />}>
+    <Loading fallback={<div class="skeleton aspect-5/1" />}>
       <Show when={props.count > 0}>
-        <MediaRow title={props.title} href={props.href}>
-          {props.children}
-        </MediaRow>
+        <Section title={props.title} href={props.href}>
+          <Carousel label={props.title} columns={props.columns}>
+            {props.children}
+          </Carousel>
+        </Section>
       </Show>
     </Loading>
   );
@@ -28,6 +36,7 @@ function MediaCard(props: { item: MediaItem }) {
       href={mediaHref(props.item)}
       title={props.item.title}
       imageUrl={props.item.backdropUrl}
+      thumbUrl={props.item.thumbUrl}
       logoUrl={props.item.logoUrl}
     />
   );
@@ -50,7 +59,7 @@ export default function Home() {
         </Loading>
       }
     >
-      <HomeRow title="Continue Watching" count={continueWatching().length}>
+      <HomeRow title="Continue Watching" count={continueWatching().length} columns={WIDE_COLUMNS}>
         <For each={continueWatching()} keyed={(item) => item.id}>
           {(item) => (
             <PlayableCard
@@ -59,6 +68,8 @@ export default function Home() {
               imageUrl={item().imageUrl}
               progress={item().progress}
               played={false}
+              remaining={watchTimeLabel(item())}
+              href={detailHref(item())}
             >
               <a href={detailHref(item())} class="group/link block">
                 <h3 class="mt-2 truncate text-sm font-medium text-neutral-100 group-hover/link:underline">

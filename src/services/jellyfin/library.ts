@@ -33,7 +33,7 @@ const ROW_LIMIT = 20;
 
 const CARD_QUERY = {
   recursive: true,
-  enableImageTypes: ['Primary', 'Backdrop', 'Logo'],
+  enableImageTypes: ['Primary', 'Backdrop', 'Thumb', 'Logo'],
   imageTypeLimit: 1,
   enableUserData: true,
   enableTotalRecordCount: false,

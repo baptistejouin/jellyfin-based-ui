@@ -16,6 +16,8 @@ export default function PlayableCard(
     imageUrl?: string;
     progress: number;
     played: boolean;
+    remaining?: string;
+    href?: string;
   }>,
 ) {
   const played = useOptimisticToggle(
@@ -26,15 +28,45 @@ export default function PlayableCard(
   return (
     <article class="group">
       <ImageFrame src={props.imageUrl} class="aspect-video" interactive>
-        <a
-          href={playHref(props)}
-          aria-label={`Play ${props.title}`}
-          class="absolute inset-0 grid place-items-center bg-black/40 opacity-0 transition outline-none group-hover:opacity-100 focus-visible:opacity-100"
+        <Show
+          when={props.href}
+          fallback={
+            <a
+              href={playHref(props)}
+              aria-label={`Play ${props.title}`}
+              class="absolute inset-0 grid place-items-center bg-black/40 opacity-0 transition outline-none group-hover:opacity-100 focus-visible:opacity-100"
+            >
+              <span class="grid size-12 place-items-center rounded-full bg-white text-neutral-950">
+                <Play class="size-5 translate-x-px fill-current" aria-hidden="true" />
+              </span>
+            </a>
+          }
         >
-          <span class="grid size-12 place-items-center rounded-full bg-white text-neutral-950">
-            <Play class="size-5 translate-x-px fill-current" aria-hidden="true" />
-          </span>
-        </a>
+          {(href) => (
+            <>
+              <a
+                href={href()}
+                tabindex="-1"
+                aria-hidden="true"
+                class="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent outline-none"
+              />
+              <a
+                href={playHref(props)}
+                aria-label={`Play ${props.title}`}
+                class="absolute bottom-3 left-3 grid size-10 place-items-center rounded-full bg-white text-neutral-950 transition outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              >
+                <Play class="size-5 translate-x-px fill-current" aria-hidden="true" />
+              </a>
+            </>
+          )}
+        </Show>
+        <Show when={props.remaining}>
+          {(remaining) => (
+            <span class="pointer-events-none absolute right-3 bottom-4 text-xs font-semibold text-white drop-shadow">
+              {remaining()}
+            </span>
+          )}
+        </Show>
         <Show when={props.progress > 0 && !played.value()}>
           <ProgressBar value={props.progress} />
         </Show>
