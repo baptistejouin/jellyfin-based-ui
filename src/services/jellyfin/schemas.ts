@@ -1,14 +1,11 @@
 import { z } from 'zod';
 
 import type {
-  CrewGroup,
   Episode,
-  MediaDetails,
+  LibraryDetails,
   MediaItem,
   MediaKind,
   MediaTrack,
-  Person,
-  PersonDetails,
   Season,
   Trailer,
   UserState,
@@ -89,73 +86,6 @@ function mediaItem(item: z.infer<typeof JellyfinItem>): MediaItem {
 
 export const JellyfinMedia = JellyfinItem.transform(mediaItem);
 
-const JellyfinPerson = z.object({
-  Id: z.string(),
-  Name: z.string().nullish(),
-  Role: z.string().nullish(),
-  Type: z.string().nullish(),
-  PrimaryImageTag: z.string().nullish(),
-});
-type JellyfinPerson = z.infer<typeof JellyfinPerson>;
-
-function personImage(person: JellyfinPerson) {
-  return itemImage(person.Id, 'Primary', person.PrimaryImageTag, {
-    fillWidth: 120,
-    fillHeight: 120,
-  });
-}
-
-const ON_SCREEN = new Set(['Actor', 'GuestStar']);
-
-const CREW_ROLES: Record<string, string> = {
-  Creator: 'Creator',
-  Director: 'Director',
-  Writer: 'Writer',
-  Producer: 'Producer',
-  Composer: 'Music',
-};
-const CREW_ORDER = Object.values(CREW_ROLES);
-
-function credits(people: JellyfinPerson[]) {
-  const cast: Person[] = [];
-  const groups = new Map<string, Map<string, Person>>();
-  for (const person of people) {
-    const name = person.Name ?? 'Unknown';
-    const type = person.Type ?? 'Other';
-    if (ON_SCREEN.has(type)) {
-      cast.push({
-        id: person.Id,
-        source: 'library',
-        name,
-        role: person.Role || undefined,
-        imageUrl: personImage(person),
-      });
-      continue;
-    }
-    const role = CREW_ROLES[type] ?? type;
-    const group = groups.get(role) ?? new Map<string, Person>();
-    groups.set(role, group);
-    if (!group.has(person.Id)) {
-      const detail = person.Role && person.Role !== type ? person.Role : undefined;
-      group.set(person.Id, {
-        id: person.Id,
-        source: 'library',
-        name,
-        role: detail,
-        imageUrl: personImage(person),
-      });
-    }
-  }
-  const rank = (role: string) => {
-    const index = CREW_ORDER.indexOf(role);
-    return index < 0 ? CREW_ORDER.length : index;
-  };
-  const crew: CrewGroup[] = [...groups]
-    .sort(([a], [b]) => rank(a) - rank(b))
-    .map(([role, members]) => ({ role, people: [...members.values()] }));
-  return { cast, crew };
-}
-
 const JellyfinTrailer = z.object({ Name: z.string().nullish(), Url: z.string() });
 type JellyfinTrailer = z.infer<typeof JellyfinTrailer>;
 
@@ -171,11 +101,6 @@ function youtubeEmbed(url: string): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-function tmdbCreditsUrl(type: 'Movie' | 'Series', tmdbId: string | null | undefined) {
-  if (!tmdbId) return undefined;
-  return `https://www.themoviedb.org/${type === 'Series' ? 'tv' : 'movie'}/${tmdbId}/cast`;
 }
 
 function trailerScore(name: string): number {
@@ -250,9 +175,8 @@ export const JellyfinDetails = JellyfinItem.extend({
   RemoteTrailers: z.array(JellyfinTrailer).nullish(),
   ProviderIds: z.record(z.string(), z.string().nullish()).nullish(),
   RunTimeTicks: z.number().nullish(),
-  People: z.array(JellyfinPerson).nullish(),
 }).transform(
-  (item): MediaDetails => ({
+  (item): LibraryDetails => ({
     ...mediaItem(item),
     overview: item.Overview ?? undefined,
     tagline: item.Taglines?.[0],
@@ -273,38 +197,9 @@ export const JellyfinDetails = JellyfinItem.extend({
     technical: technicalInfo(item.MediaSources?.[0]),
     trailer: trailer(item.RemoteTrailers ?? []),
     tmdbId: item.ProviderIds?.Tmdb ?? undefined,
-    fullCreditsUrl: tmdbCreditsUrl(item.Type, item.ProviderIds?.Tmdb),
-    ...credits(item.People ?? []),
     userState: userState(item.UserData, item.RunTimeTicks),
   }),
 );
-
-export const JellyfinPersonDetails = z
-  .object({
-    Id: z.string(),
-    Name: z.string().nullish(),
-    Overview: z.string().nullish(),
-    PremiereDate: z.string().nullish(),
-    EndDate: z.string().nullish(),
-    ProductionLocations: z.array(z.string()).nullish(),
-    ImageTags: z.record(z.string(), z.string()).nullish(),
-    ExternalUrls: z.array(z.object({ Name: z.string(), Url: z.string() })).nullish(),
-  })
-  .transform(
-    (person): PersonDetails => ({
-      id: person.Id,
-      name: person.Name ?? 'Unknown',
-      imageUrl: itemImage(person.Id, 'Primary', person.ImageTags?.Primary, { fillWidth: 600 }),
-      imageLargeUrl: itemImage(person.Id, 'Primary', person.ImageTags?.Primary, {
-        fillHeight: 1600,
-      }),
-      biography: person.Overview ?? undefined,
-      birthDate: person.PremiereDate ?? undefined,
-      deathDate: person.EndDate ?? undefined,
-      birthPlace: person.ProductionLocations?.[0],
-      links: (person.ExternalUrls ?? []).map((link) => ({ name: link.Name, url: link.Url })),
-    }),
-  );
 
 export const JellyfinWatchItem = z
   .object({

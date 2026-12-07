@@ -1,9 +1,7 @@
-import { createMemo, For, Loading, Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 
-import type { ExternalLink, MediaDetails } from '@/domain/media';
-import { optional } from '@/lib/episodes';
+import type { ExternalLink, LibraryDetails } from '@/domain/media';
 import { formatDate, formatDuration, formatLanguage, formatMoney } from '@/lib/format';
-import { getCatalogDetails } from '@/lib/queries';
 import Chips from './ui/Chips';
 import FactList, { Fact } from './ui/FactList';
 import OutboundLink from './ui/OutboundLink';
@@ -29,18 +27,7 @@ export function LinkList(props: { links: ExternalLink[] }) {
   );
 }
 
-function LibraryBudget(props: { tmdbId: string }) {
-  const catalog = createMemo(() =>
-    optional(getCatalogDetails('movie', props.tmdbId), 'catalog-budget'),
-  );
-  return <Fact label="Budget">{formatMoney(catalog()?.budget)}</Fact>;
-}
-
-export default function DetailsPanel(props: { details: MediaDetails }) {
-  const libraryBudgetId = () =>
-    props.details.source === 'library' && props.details.kind === 'movie'
-      ? props.details.tmdbId
-      : undefined;
+export default function DetailsPanel(props: { details: LibraryDetails; budget?: number }) {
   const originalTitle = () =>
     props.details.originalTitle !== props.details.title ? props.details.originalTitle : undefined;
 
@@ -66,16 +53,7 @@ export default function DetailsPanel(props: { details: MediaDetails }) {
       >
         {props.details.countries.join(', ')}
       </Fact>
-      <Show
-        when={libraryBudgetId()}
-        fallback={<Fact label="Budget">{formatMoney(props.details.budget)}</Fact>}
-      >
-        {(tmdbId) => (
-          <Loading fallback={null}>
-            <LibraryBudget tmdbId={tmdbId()} />
-          </Loading>
-        )}
-      </Show>
+      <Fact label="Budget">{formatMoney(props.budget)}</Fact>
       <Fact label="Tags">
         <Chips values={props.details.tags} />
       </Fact>

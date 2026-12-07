@@ -65,12 +65,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/(app)/people/:id";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/people/[id]")>>>;
-      $$route?: undefined;
-    },
-    {
       path: "/(app)/search";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/search"), Extract<"default", keyof typeof import("./src/routes/(app)/search")>>>;
@@ -201,22 +195,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/people/:id";
-          id: "/people/:id";
-          page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/people/[id]")>>>;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/tmdb/people/:id";
-          id: "/tmdb/people/:id";
-          page: true;
-          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/people/[id]")>>>;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/tmdb/shows/:id";
           id: "/tmdb/shows/:id";
           page: true;
@@ -229,6 +207,14 @@ declare module "virtual:file-routes" {
           id: "/tmdb/movies/:id";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/movies/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/movies/[id]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/tmdb/people/:id";
+          id: "/tmdb/people/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/people/[id]")>>>;
           $$route?: undefined;
           children?: undefined;
         }

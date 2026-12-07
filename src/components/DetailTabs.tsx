@@ -1,38 +1,38 @@
-import { Show, type ParentProps } from 'solid-js';
+import { Loading, Show, type ParentProps } from 'solid-js';
 
-import type { MediaDetails } from '@/domain/media';
+import type { CatalogExtras, TechnicalInfo } from '@/domain/media';
 import CastPanel from './CastPanel';
 import CrewPanel from './CrewPanel';
 import MediaPanel from './MediaPanel';
 import Tabs, { Tab } from './ui/Tabs';
 
 export default function DetailTabs(
-  props: ParentProps<{
-    details: Pick<MediaDetails, 'cast' | 'crew' | 'fullCreditsUrl' | 'technical'>;
-  }>,
+  props: ParentProps<{ extras: CatalogExtras; technical?: TechnicalInfo }>,
 ) {
   return (
-    <Tabs label="About">
-      <Show when={props.details.cast.length > 0}>
-        <Tab id="cast" label="Cast">
-          <CastPanel cast={props.details.cast} moreHref={props.details.fullCreditsUrl} />
-        </Tab>
-      </Show>
-      <Show when={props.details.crew.length > 0}>
-        <Tab id="crew" label="Crew">
-          <CrewPanel crew={props.details.crew} moreHref={props.details.fullCreditsUrl} />
-        </Tab>
-      </Show>
-      <Tab id="details" label="Details">
-        {props.children}
-      </Tab>
-      <Show when={props.details.technical}>
-        {(technical) => (
-          <Tab id="media" label="Media">
-            <MediaPanel technical={technical()} />
+    <Loading fallback={<div class="skeleton h-48" />}>
+      <Tabs label="About">
+        <Show when={props.extras.cast.length > 0}>
+          <Tab id="cast" label="Cast">
+            <CastPanel cast={props.extras.cast} moreHref={props.extras.fullCreditsUrl} />
           </Tab>
-        )}
-      </Show>
-    </Tabs>
+        </Show>
+        <Show when={props.extras.crew.length > 0}>
+          <Tab id="crew" label="Crew">
+            <CrewPanel crew={props.extras.crew} moreHref={props.extras.fullCreditsUrl} />
+          </Tab>
+        </Show>
+        <Tab id="details" label="Details">
+          {props.children}
+        </Tab>
+        <Show when={props.technical}>
+          {(technical) => (
+            <Tab id="media" label="Media">
+              <MediaPanel technical={technical()} />
+            </Tab>
+          )}
+        </Show>
+      </Tabs>
+    </Loading>
   );
 }

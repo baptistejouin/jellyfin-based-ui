@@ -6,9 +6,8 @@ export function mediaHref(item: Pick<MediaItem, 'id' | 'kind' | 'source'>): stri
   return `${prefix}/${section}/${item.id}`;
 }
 
-export function personHref(person: Pick<Person, 'id' | 'source'>): string {
-  const prefix = person.source === 'catalog' ? '/tmdb' : '';
-  return `${prefix}/people/${person.id}`;
+export function personHref(person: Pick<Person, 'id'>): string {
+  return `/tmdb/people/${person.id}`;
 }
 
 export function seriesHref(seriesId: string, seasonNumber?: number): string {

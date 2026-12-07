@@ -54,7 +54,6 @@ export type WatchItem = z.infer<typeof WatchItem>;
 
 export const Person = z.object({
   id: z.string(),
-  source: MediaSource,
   name: z.string(),
   role: z.string().optional(),
   imageUrl: z.string().optional(),
@@ -114,6 +113,10 @@ export const MediaDetails = MediaItem.extend({
   userState: UserState,
 });
 export type MediaDetails = z.infer<typeof MediaDetails>;
+
+export type CatalogExtras = Pick<MediaDetails, 'cast' | 'crew' | 'fullCreditsUrl' | 'budget'>;
+
+export type LibraryDetails = Omit<MediaDetails, keyof CatalogExtras>;
 
 export const Season = z.object({
   id: z.string(),

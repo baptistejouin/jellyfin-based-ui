@@ -1,14 +1,16 @@
-import { Show, type ParentProps } from 'solid-js';
+import { Loading, Show, type ParentProps } from 'solid-js';
 
-import type { MediaDetails } from '@/domain/media';
+import type { CrewGroup, LibraryDetails } from '@/domain/media';
 import { primaryCredit } from '@/lib/credits';
 import CreditLinks from './CreditLinks';
 import HeroBackdrop from './HeroBackdrop';
 import PosterViewer from './PosterViewer';
 import TitleLogo from './TitleLogo';
 
-export default function DetailHero(props: ParentProps<{ details: MediaDetails }>) {
-  const credit = () => primaryCredit(props.details.crew);
+export default function DetailHero(
+  props: ParentProps<{ details: LibraryDetails; crew: CrewGroup[] }>,
+) {
+  const credit = () => primaryCredit(props.crew);
 
   return (
     <section class="relative">
@@ -49,13 +51,16 @@ export default function DetailHero(props: ParentProps<{ details: MediaDetails }>
 
           <p class="dot-list text-sm text-neutral-500">
             <Show when={props.details.year}>{(year) => <span>{year()}</span>}</Show>
-            <Show when={credit()}>
-              {(credit) => (
-                <span>
-                  {credit().label} <CreditLinks people={credit().people} class="text-neutral-200" />
-                </span>
-              )}
-            </Show>
+            <Loading fallback={null}>
+              <Show when={credit()}>
+                {(credit) => (
+                  <span>
+                    {credit().label}{' '}
+                    <CreditLinks people={credit().people} class="text-neutral-200" />
+                  </span>
+                )}
+              </Show>
+            </Loading>
           </p>
 
           <div class="pt-2">{props.children}</div>

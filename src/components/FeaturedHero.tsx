@@ -1,9 +1,9 @@
 import Heart from '@lucide/solid/icons/heart';
 import Play from '@lucide/solid/icons/play';
-import { createSignal, For, onSettled, Show } from 'solid-js';
+import { createSignal, For, Loading, onSettled, Show } from 'solid-js';
 
-import type { MediaDetails } from '@/domain/media';
-import { primaryCredit } from '@/lib/credits';
+import type { LibraryDetails } from '@/domain/media';
+import { primaryCredit, useCatalogExtras } from '@/lib/credits';
 import CreditLinks from './CreditLinks';
 import { formatDuration, playLabel } from '@/lib/format';
 import { setFavorite } from '@/lib/mutations';
@@ -18,12 +18,18 @@ const AUTOPLAY_MS = 8000;
 
 export const heroHeight = 'h-[78svh] min-h-[30rem] sm:h-[82vh] sm:max-h-[56rem]';
 
-function Slide(props: { item: MediaDetails; index: number; total: number }) {
+function Slide(props: { item: LibraryDetails; index: number; total: number }) {
   const favorite = useOptimisticToggle(
     () => props.item.userState.favorite,
     (next) => setFavorite(props.item.id, next),
   );
-  const credit = () => primaryCredit(props.item.crew, 2);
+  const extras = useCatalogExtras(() => props.item);
+  const credit = () => primaryCredit(extras().crew, 2);
+  const cast = () =>
+    extras()
+      .cast.slice(0, 3)
+      .map((person) => person.name)
+      .join(', ');
   const lazy = () => props.index > 0;
   const play = () => playLabel(props.item.runtimeMinutes, props.item.userState);
 
@@ -56,13 +62,15 @@ function Slide(props: { item: MediaDetails; index: number; total: number }) {
                 {(runtime) => <span>{runtime()}</span>}
               </Show>
               <Show when={props.item.genres[0]}>{(genre) => <span>{genre()}</span>}</Show>
-              <Show when={credit()}>
-                {(credit) => (
-                  <span>
-                    {credit().label} <CreditLinks people={credit().people} />
-                  </span>
-                )}
-              </Show>
+              <Loading fallback={null}>
+                <Show when={credit()}>
+                  {(credit) => (
+                    <span>
+                      {credit().label} <CreditLinks people={credit().people} />
+                    </span>
+                  )}
+                </Show>
+              </Loading>
             </p>
 
             <Show when={props.item.overview}>
@@ -100,24 +108,22 @@ function Slide(props: { item: MediaDetails; index: number; total: number }) {
             </div>
           </div>
 
-          <Show when={props.item.cast.length > 0}>
-            <p class="hidden max-w-56 shrink-0 text-right text-sm text-neutral-400 md:block">
-              Cast:{' '}
-              <span class="text-neutral-200">
-                {props.item.cast
-                  .slice(0, 3)
-                  .map((person) => person.name)
-                  .join(', ')}
-              </span>
-            </p>
-          </Show>
+          <Loading fallback={null}>
+            <Show when={cast()}>
+              {(names) => (
+                <p class="hidden max-w-56 shrink-0 text-right text-sm text-neutral-400 md:block">
+                  Cast: <span class="text-neutral-200">{names()}</span>
+                </p>
+              )}
+            </Show>
+          </Loading>
         </div>
       </div>
     </article>
   );
 }
 
-export default function FeaturedHero(props: { items: MediaDetails[] }) {
+export default function FeaturedHero(props: { items: LibraryDetails[] }) {
   const [active, setActive] = createSignal(0);
   const [paused, setPaused] = createSignal(false);
   let track: HTMLDivElement | undefined;

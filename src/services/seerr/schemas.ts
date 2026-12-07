@@ -254,7 +254,6 @@ const SeerrVideo = z.object({
 function tmdbPerson(person: SeerrPerson, role?: string | null): Person {
   return {
     id: String(person.id),
-    source: 'catalog',
     name: person.name,
     role: role || undefined,
     imageUrl: tmdbImage(person.profilePath, 'w185'),
