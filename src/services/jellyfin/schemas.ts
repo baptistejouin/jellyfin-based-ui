@@ -124,6 +124,7 @@ function credits(people: JellyfinPerson[]) {
     if (ON_SCREEN.has(type)) {
       cast.push({
         id: person.Id,
+        source: 'library',
         name,
         role: person.Role || undefined,
         imageUrl: personImage(person),
@@ -135,7 +136,13 @@ function credits(people: JellyfinPerson[]) {
     groups.set(role, group);
     if (!group.has(person.Id)) {
       const detail = person.Role && person.Role !== type ? person.Role : undefined;
-      group.set(person.Id, { id: person.Id, name, role: detail, imageUrl: personImage(person) });
+      group.set(person.Id, {
+        id: person.Id,
+        source: 'library',
+        name,
+        role: detail,
+        imageUrl: personImage(person),
+      });
     }
   }
   const rank = (role: string) => {
@@ -230,6 +237,7 @@ export const JellyfinDetails = JellyfinItem.extend({
   Genres: z.array(z.string()).nullish(),
   Tags: z.array(z.string()).nullish(),
   Studios: z.array(z.object({ Name: z.string().nullish() })).nullish(),
+  ProductionLocations: z.array(z.string()).nullish(),
   PremiereDate: z.string().nullish(),
   EndDate: z.string().nullish(),
   Status: z.string().nullish(),
@@ -252,6 +260,7 @@ export const JellyfinDetails = JellyfinItem.extend({
     genres: item.Genres ?? [],
     tags: item.Tags ?? [],
     studios: (item.Studios ?? []).flatMap((studio) => (studio.Name ? [studio.Name] : [])),
+    countries: item.ProductionLocations ?? [],
     releaseDate: item.PremiereDate ?? undefined,
     endDate: item.EndDate ?? undefined,
     status: item.Status ?? undefined,
@@ -262,6 +271,7 @@ export const JellyfinDetails = JellyfinItem.extend({
     links: (item.ExternalUrls ?? []).map((link) => ({ name: link.Name, url: link.Url })),
     technical: technicalInfo(item.MediaSources?.[0]),
     trailer: trailer(item.RemoteTrailers ?? []),
+    tmdbId: item.ProviderIds?.Tmdb ?? undefined,
     fullCreditsUrl: tmdbCreditsUrl(item.Type, item.ProviderIds?.Tmdb),
     ...credits(item.People ?? []),
     userState: userState(item.UserData, item.RunTimeTicks),

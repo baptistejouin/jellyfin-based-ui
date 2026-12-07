@@ -1,7 +1,9 @@
-import { For, Show } from 'solid-js';
+import { createMemo, For, Loading, Show } from 'solid-js';
 
 import type { ExternalLink, MediaDetails } from '@/domain/media';
-import { formatDate, formatDuration, formatLanguage } from '@/lib/format';
+import { optional } from '@/lib/episodes';
+import { formatDate, formatDuration, formatLanguage, formatMoney } from '@/lib/format';
+import { getCatalogDetails } from '@/lib/queries';
 import Chips from './ui/Chips';
 import FactList, { Fact } from './ui/FactList';
 import OutboundLink from './ui/OutboundLink';
@@ -27,7 +29,18 @@ export function LinkList(props: { links: ExternalLink[] }) {
   );
 }
 
+function LibraryBudget(props: { tmdbId: string }) {
+  const catalog = createMemo(() =>
+    optional(getCatalogDetails('movie', props.tmdbId), 'catalog-budget'),
+  );
+  return <Fact label="Budget">{formatMoney(catalog()?.budget)}</Fact>;
+}
+
 export default function DetailsPanel(props: { details: MediaDetails }) {
+  const libraryBudgetId = () =>
+    props.details.source === 'library' && props.details.kind === 'movie'
+      ? props.details.tmdbId
+      : undefined;
   const originalTitle = () =>
     props.details.originalTitle !== props.details.title ? props.details.originalTitle : undefined;
 
@@ -48,6 +61,21 @@ export default function DetailsPanel(props: { details: MediaDetails }) {
       <Fact label={props.details.studios.length > 1 ? 'Studios' : 'Studio'}>
         {props.details.studios.join(', ')}
       </Fact>
+      <Fact
+        label={props.details.countries.length > 1 ? 'Production countries' : 'Production country'}
+      >
+        {props.details.countries.join(', ')}
+      </Fact>
+      <Show
+        when={libraryBudgetId()}
+        fallback={<Fact label="Budget">{formatMoney(props.details.budget)}</Fact>}
+      >
+        {(tmdbId) => (
+          <Loading fallback={null}>
+            <LibraryBudget tmdbId={tmdbId()} />
+          </Loading>
+        )}
+      </Show>
       <Fact label="Tags">
         <Chips values={props.details.tags} />
       </Fact>

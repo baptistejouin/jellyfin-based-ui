@@ -1,7 +1,7 @@
 import Check from '@lucide/solid/icons/check';
 import Heart from '@lucide/solid/icons/heart';
 import Play from '@lucide/solid/icons/play';
-import { Show } from 'solid-js';
+import { Show, type ParentProps } from 'solid-js';
 
 import type { MediaDetails } from '@/domain/media';
 import { playLabel } from '@/lib/format';
@@ -12,9 +12,11 @@ import { LinkButton } from './ui/Button';
 import ToggleButton from './ui/ToggleButton';
 import TrailerButton from './TrailerButton';
 
-export default function ItemActions(props: {
-  details: Pick<MediaDetails, 'id' | 'runtimeMinutes' | 'userState' | 'trailer'>;
-}) {
+export default function ItemActions(
+  props: ParentProps<{
+    details: Pick<MediaDetails, 'id' | 'runtimeMinutes' | 'userState' | 'trailer'>;
+  }>,
+) {
   const state = () => props.details.userState;
   const play = () => playLabel(props.details.runtimeMinutes, state());
 
@@ -28,7 +30,7 @@ export default function ItemActions(props: {
   );
 
   return (
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       <LinkButton
         variant="primary"
         size="lg"
@@ -39,6 +41,7 @@ export default function ItemActions(props: {
         <Play class="size-5 fill-current" aria-hidden="true" />
         {play().text}
       </LinkButton>
+      {props.children}
       <Show when={props.details.trailer}>{(trailer) => <TrailerButton trailer={trailer()} />}</Show>
       <ToggleButton
         size="lg"

@@ -1,69 +1,121 @@
 import { useSearchParams } from '@solidjs/router';
 import { createMemo, For, isPending, Loading, Show } from 'solid-js';
 
+import { mergeEpisodes, mergeSeasons, optional } from '@/lib/episodes';
 import { formatDuration } from '@/lib/format';
-import { getEpisodes, getSeasons } from '@/lib/queries';
-import Carousel from './ui/Carousel';
+import {
+  getCatalogEpisodes,
+  getCatalogSeasons,
+  getEpisodes,
+  getNextEpisode,
+  getSeasons,
+} from '@/lib/queries';
+import MissingEpisodeCard from './MissingEpisodeCard';
 import PlayableCard from './PlayableCard';
 import SeasonPicker from './SeasonPicker';
+import Carousel from './ui/Carousel';
 import Section from './ui/Section';
 
-export default function SeasonEpisodes(props: { seriesId: string }) {
+function Episodes(props: { seriesId: string; tmdbId?: string }) {
   const [searchParams] = useSearchParams<{ season?: string }>();
-  const seasons = createMemo(() => getSeasons(props.seriesId));
+  const librarySeasons = createMemo(() => getSeasons(props.seriesId));
+  const catalogSeasons = createMemo(() =>
+    props.tmdbId ? optional(getCatalogSeasons(props.tmdbId), 'catalog-seasons') : undefined,
+  );
+  const nextEpisode = createMemo(() => optional(getNextEpisode(props.seriesId), 'next-episode'));
+  const tabs = createMemo(() => mergeSeasons(librarySeasons(), catalogSeasons()));
 
-  const selectedSeason = createMemo(() => {
-    const all = seasons();
+  const selected = createMemo(() => {
+    const all = tabs();
     return (
-      all.find((season) => String(season.number) === searchParams.season) ??
-      all.find((season) => season.unplayedCount > 0) ??
+      all.find((tab) => String(tab.number) === searchParams.season) ??
+      all.find((tab) => tab.library && tab.library.id === nextEpisode()?.seasonId) ??
+      all.find((tab) => tab.library && tab.library.unplayedCount > 0) ??
+      all.find((tab) => tab.library) ??
       all[0]
     );
   });
 
-  const episodes = createMemo(() => {
-    const season = selectedSeason();
+  const libraryEpisodes = createMemo(() => {
+    const season = selected()?.library;
     return season ? getEpisodes(props.seriesId, season.id) : [];
+  });
+  const catalogEpisodes = createMemo(() => {
+    const number = selected()?.number;
+    if (!props.tmdbId || !number) return undefined;
+    return optional(getCatalogEpisodes(props.tmdbId, number), 'catalog-episodes');
+  });
+  const slots = createMemo(() => mergeEpisodes(libraryEpisodes(), catalogEpisodes()));
+  const start = createMemo(() => {
+    const nextId = nextEpisode()?.id;
+    return {
+      key: selected()?.number,
+      index: Math.max(
+        0,
+        slots().findIndex((slot) => slot.episode?.id === nextId),
+      ),
+    };
   });
 
   return (
-    <Section title="Episodes">
+    <>
       <SeasonPicker
-        seasons={seasons()}
-        selectedId={selectedSeason()?.id}
-        hrefFor={(season) => `?season=${season.number}`}
+        seasons={tabs().map((tab) => ({
+          number: tab.number,
+          name: tab.name,
+          available: tab.library !== undefined,
+        }))}
+        selected={selected()?.number}
+        hrefFor={(number) => `?season=${number}`}
       />
       <Loading fallback={<div class="skeleton aspect-5/1" />}>
-        <div class={['transition-opacity', { 'opacity-50': isPending(() => episodes()) }]}>
-          <Carousel label="episodes">
-            <For each={episodes()} keyed={(episode) => episode.id}>
-              {(episode) => (
-                <PlayableCard
-                  id={episode().id}
-                  title={episode().title}
-                  imageUrl={episode().thumbUrl}
-                  progress={episode().userState.progress}
-                  played={episode().userState.played}
+        <div class={['transition-opacity', { 'opacity-50': isPending(() => slots()) }]}>
+          <Carousel label="episodes" start={start()}>
+            <For each={slots()} keyed={(slot) => slot.key}>
+              {(slot) => (
+                <Show
+                  when={slot().episode}
+                  fallback={<MissingEpisodeCard episode={slot().missing!} />}
                 >
-                  <h3 class="mt-2 truncate text-sm font-medium text-neutral-100">
-                    <Show when={episode().number}>
-                      {(number) => <span class="text-neutral-500">{number()}. </span>}
-                    </Show>
-                    {episode().title}
-                  </h3>
-                  <Show when={formatDuration(episode().runtimeMinutes)}>
-                    {(runtime) => <p class="text-xs text-neutral-500">{runtime()}</p>}
-                  </Show>
-                  <Show when={episode().overview}>
-                    {(overview) => (
-                      <p class="mt-1 line-clamp-4 text-xs text-neutral-400">{overview()}</p>
-                    )}
-                  </Show>
-                </PlayableCard>
+                  {(episode) => (
+                    <PlayableCard
+                      id={episode().id}
+                      title={episode().title}
+                      imageUrl={episode().thumbUrl}
+                      progress={episode().userState.progress}
+                      played={episode().userState.played}
+                    >
+                      <h3 class="mt-2 truncate text-sm font-medium text-neutral-100">
+                        <Show when={episode().number}>
+                          {(number) => <span class="text-neutral-500">{number()}. </span>}
+                        </Show>
+                        {episode().title}
+                      </h3>
+                      <Show when={formatDuration(episode().runtimeMinutes)}>
+                        {(runtime) => <p class="text-xs text-neutral-500">{runtime()}</p>}
+                      </Show>
+                      <Show when={episode().overview}>
+                        {(overview) => (
+                          <p class="mt-1 line-clamp-4 text-xs text-neutral-400">{overview()}</p>
+                        )}
+                      </Show>
+                    </PlayableCard>
+                  )}
+                </Show>
               )}
             </For>
           </Carousel>
         </div>
+      </Loading>
+    </>
+  );
+}
+
+export default function SeasonEpisodes(props: { seriesId: string; tmdbId?: string }) {
+  return (
+    <Section title="Episodes">
+      <Loading fallback={<div class="skeleton aspect-5/1" />}>
+        <Episodes seriesId={props.seriesId} tmdbId={props.tmdbId} />
       </Loading>
     </Section>
   );

@@ -1,6 +1,6 @@
 import { ServiceError, ServiceErrorCode } from '@/domain/errors';
-import type { CatalogPage } from '@/domain/media';
-import type { RequestAccount } from '@/domain/request';
+import type { CatalogPage, MediaDetails, MediaKind } from '@/domain/media';
+import type { CatalogEpisode, RequestAccount, SeasonAvailability } from '@/domain/request';
 import * as api from './api';
 
 function fromWire(error: unknown): ServiceError {
@@ -23,4 +23,33 @@ export function getRequestAccount(token: string): Promise<RequestAccount> {
 
 export function searchCatalog(token: string, term: string, page: number): Promise<CatalogPage> {
   return call(() => api.searchCatalog(token, term, page));
+}
+
+export function getCatalogDetails(
+  token: string,
+  kind: MediaKind,
+  tmdbId: string,
+): Promise<MediaDetails> {
+  return call(() => api.getCatalogDetails(token, kind, tmdbId));
+}
+
+export function getCatalogSeasons(token: string, tmdbId: string): Promise<SeasonAvailability[]> {
+  return call(() => api.getCatalogSeasons(token, tmdbId));
+}
+
+export function requestMedia(
+  token: string,
+  kind: MediaKind,
+  tmdbId: string,
+  seasons: number[],
+): Promise<void> {
+  return call(() => api.requestMedia(token, kind, tmdbId, seasons));
+}
+
+export function getCatalogEpisodes(
+  token: string,
+  tmdbId: string,
+  seasonNumber: number,
+): Promise<CatalogEpisode[]> {
+  return call(() => api.getCatalogEpisodes(token, tmdbId, seasonNumber));
 }

@@ -89,6 +89,18 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/(app)/tmdb/movies/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/movies/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/movies/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(app)/tmdb/shows/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/shows/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/shows/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/*404";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
@@ -187,6 +199,22 @@ declare module "virtual:file-routes" {
           id: "/people/:id";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/people/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/people/[id]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/tmdb/shows/:id";
+          id: "/tmdb/shows/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/shows/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/shows/[id]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/tmdb/movies/:id";
+          id: "/tmdb/movies/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(app)/tmdb/movies/[id]"), Extract<"default", keyof typeof import("./src/routes/(app)/tmdb/movies/[id]")>>>;
           $$route?: undefined;
           children?: undefined;
         }

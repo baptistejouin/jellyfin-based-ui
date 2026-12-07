@@ -25,7 +25,10 @@ export default function Modal(
     <dialog
       ref={dialog}
       aria-label={props.label}
-      class={['m-auto overflow-visible bg-transparent backdrop:bg-black/90', props.class]}
+      class={[
+        'm-auto overflow-visible bg-transparent text-neutral-100 backdrop:bg-black/90',
+        props.class,
+      ]}
       onClose={() => props.onClose()}
       onClick={(event) => event.target === dialog && dialog?.close()}
     >

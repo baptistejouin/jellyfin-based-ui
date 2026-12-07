@@ -1,7 +1,17 @@
 import { z } from 'zod';
 
-import type { CatalogPage, MediaItem, MediaKind } from '@/domain/media';
 import type {
+  CatalogPage,
+  CrewGroup,
+  ExternalLink,
+  MediaDetails,
+  MediaItem,
+  MediaKind,
+  Person,
+  Trailer,
+} from '@/domain/media';
+import type {
+  CatalogEpisode,
   RequestAccount,
   RequestState,
   RequestStatus,
@@ -46,14 +56,25 @@ const MEDIA_STATES: Record<number, RequestState> = {
   7: 'requestable',
 };
 
+const REQUEST_DECLINED = 3;
 const REQUEST_FAILED = 4;
+const REQUEST_COMPLETED = 5;
 
 const TMDB_IMAGES = 'https://image.tmdb.org/t/p';
 
 const SeerrMediaInfo = z.object({
   status: z.number().int(),
   jellyfinMediaId: z.string().nullish(),
-  requests: z.array(z.object({ id: z.number().int(), status: z.number().int() })).nullish(),
+  requests: z
+    .array(
+      z.object({
+        id: z.number().int(),
+        status: z.number().int(),
+        is4k: z.boolean().nullish(),
+        seasons: z.array(z.object({ seasonNumber: z.number().int() })).nullish(),
+      }),
+    )
+    .nullish(),
   seasons: z
     .array(z.object({ seasonNumber: z.number().int(), status: z.number().int() }))
     .nullish(),
@@ -158,12 +179,289 @@ export const SeerrSeasonAvailability = z
     const statuses = new Map(
       mediaInfo?.seasons?.map((season) => [season.seasonNumber, season.status]),
     );
+    const requested = new Map<number, RequestState>();
+    const activeRequests = (mediaInfo?.requests ?? [])
+      .filter(
+        (request) =>
+          !request.is4k &&
+          request.status !== REQUEST_DECLINED &&
+          request.status !== REQUEST_COMPLETED,
+      )
+      .sort((a, b) => a.id - b.id);
+    for (const request of activeRequests) {
+      const state = request.status === REQUEST_FAILED ? 'failed' : 'processing';
+      for (const season of request.seasons ?? []) requested.set(season.seasonNumber, state);
+    }
+
     return seasons
       .filter((season) => season.seasonNumber > 0)
-      .map((season) => ({
-        number: season.seasonNumber,
-        name: season.name ?? `Season ${season.seasonNumber}`,
-        episodeCount: season.episodeCount ?? 0,
-        state: mediaState(statuses.get(season.seasonNumber)),
-      }));
+      .map((season) => {
+        const fromMedia = mediaState(statuses.get(season.seasonNumber));
+        const state =
+          fromMedia === 'requestable'
+            ? (requested.get(season.seasonNumber) ?? 'requestable')
+            : fromMedia;
+        return {
+          number: season.seasonNumber,
+          name: season.name ?? `Season ${season.seasonNumber}`,
+          episodeCount: season.episodeCount ?? 0,
+          state,
+        };
+      });
   });
+
+export const SeerrRequestId = z.object({ id: z.number().int() }).transform((request) => request.id);
+
+const CAST_LIMIT = 20;
+
+const CREW_ROLES: Record<string, string> = {
+  Director: 'Director',
+  Screenplay: 'Writer',
+  Writer: 'Writer',
+  Story: 'Writer',
+  Novel: 'Writer',
+  Producer: 'Producer',
+  'Original Music Composer': 'Music',
+  Music: 'Music',
+};
+const CREW_ORDER = ['Creator', 'Director', 'Writer', 'Producer', 'Music'];
+
+const NO_USER_STATE = { played: false, favorite: false, progress: 0 };
+
+const SeerrPerson = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  profilePath: z.string().nullish(),
+});
+type SeerrPerson = z.infer<typeof SeerrPerson>;
+
+const SeerrCredits = z.object({
+  cast: z.array(SeerrPerson.extend({ character: z.string().nullish() })),
+  crew: z.array(SeerrPerson.extend({ job: z.string() })),
+});
+type SeerrCredits = z.infer<typeof SeerrCredits>;
+
+const SeerrNamed = z.object({ name: z.string() });
+
+const SeerrVideo = z.object({
+  name: z.string().nullish(),
+  key: z.string().nullish(),
+  site: z.string().nullish(),
+  type: z.string().nullish(),
+});
+
+function tmdbPerson(person: SeerrPerson, role?: string | null): Person {
+  return {
+    id: String(person.id),
+    source: 'catalog',
+    name: person.name,
+    role: role || undefined,
+    imageUrl: tmdbImage(person.profilePath, 'w185'),
+  };
+}
+
+function catalogCredits(credits: SeerrCredits | null | undefined, creators: SeerrPerson[] = []) {
+  const groups = new Map<string, Map<number, Person>>();
+  const add = (role: string, person: SeerrPerson) => {
+    const group = groups.get(role) ?? new Map<number, Person>();
+    groups.set(role, group);
+    if (!group.has(person.id)) group.set(person.id, tmdbPerson(person));
+  };
+
+  for (const creator of creators) add('Creator', creator);
+  for (const member of credits?.crew ?? []) {
+    const role = CREW_ROLES[member.job];
+    if (role) add(role, member);
+  }
+
+  const crew: CrewGroup[] = CREW_ORDER.flatMap((role) => {
+    const people = groups.get(role);
+    return people ? [{ role, people: [...people.values()] }] : [];
+  });
+  const cast = (credits?.cast ?? [])
+    .slice(0, CAST_LIMIT)
+    .map((member) => tmdbPerson(member, member.character));
+  return { cast, crew };
+}
+
+function catalogTrailer(
+  videos: z.infer<typeof SeerrVideo>[] | null | undefined,
+): Trailer | undefined {
+  const video = videos?.find(
+    (entry) => entry.site === 'YouTube' && entry.type === 'Trailer' && entry.key,
+  );
+  if (!video?.key) return undefined;
+  return {
+    title: video.name || 'Trailer',
+    url: `https://www.youtube.com/watch?v=${video.key}`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&rel=0`,
+  };
+}
+
+function catalogLinks(
+  kind: MediaKind,
+  tmdbId: number,
+  imdbId: string | null | undefined,
+  tvdbId?: number | null,
+): ExternalLink[] {
+  const section = kind === 'series' ? 'tv' : 'movie';
+  const links: ExternalLink[] = [];
+  if (imdbId) links.push({ name: 'IMDb', url: `https://www.imdb.com/title/${imdbId}` });
+  links.push({ name: 'TheMovieDb', url: `https://www.themoviedb.org/${section}/${tmdbId}` });
+  if (tvdbId) links.push({ name: 'TheTVDB', url: `https://thetvdb.com/?tab=series&id=${tvdbId}` });
+  return links;
+}
+
+function names(values: { name: string }[] | null | undefined): string[] {
+  return (values ?? []).map((value) => value.name);
+}
+
+const RATING_REGION = 'US';
+
+const SeerrDetailsBase = SeerrResultBase.extend({
+  overview: z.string().nullish(),
+  tagline: z.string().nullish(),
+  status: z.string().nullish(),
+  originalLanguage: z.string().nullish(),
+  genres: z.array(SeerrNamed).nullish(),
+  keywords: z.array(SeerrNamed).nullish(),
+  credits: SeerrCredits.nullish(),
+  relatedVideos: z.array(SeerrVideo).nullish(),
+  productionCountries: z.array(SeerrNamed).nullish(),
+});
+type SeerrDetailsBase = z.infer<typeof SeerrDetailsBase>;
+
+function catalogDetails(
+  item: MediaItem,
+  details: SeerrDetailsBase,
+): Omit<
+  MediaDetails,
+  | 'studios'
+  | 'releaseDate'
+  | 'endDate'
+  | 'originalTitle'
+  | 'officialRating'
+  | 'runtimeMinutes'
+  | 'links'
+  | 'cast'
+  | 'crew'
+> {
+  return {
+    ...item,
+    tmdbId: String(details.id),
+    overview: details.overview || undefined,
+    tagline: details.tagline || undefined,
+    heroUrl: tmdbImage(details.backdropPath, 'w1280'),
+    posterLargeUrl: tmdbImage(details.posterPath, 'original'),
+    genres: names(details.genres),
+    tags: names(details.keywords),
+    countries: names(details.productionCountries),
+    status: details.status || undefined,
+    originalLanguage: details.originalLanguage || undefined,
+    fullCreditsUrl: `https://www.themoviedb.org/${item.kind === 'series' ? 'tv' : 'movie'}/${details.id}/cast`,
+    trailer: catalogTrailer(details.relatedVideos),
+    userState: NO_USER_STATE,
+  };
+}
+
+export const SeerrMovieDetails = SeerrDetailsBase.extend({
+  title: z.string(),
+  originalTitle: z.string().nullish(),
+  releaseDate: z.string().nullish(),
+  runtime: z.number().nullish(),
+  budget: z.number().nullish(),
+  imdbId: z.string().nullish(),
+  productionCompanies: z.array(SeerrNamed).nullish(),
+  releases: z
+    .object({
+      results: z.array(
+        z.object({
+          iso_3166_1: z.string(),
+          release_dates: z.array(z.object({ certification: z.string().nullish() })),
+        }),
+      ),
+    })
+    .nullish(),
+}).transform((movie): MediaDetails => {
+  const item = catalogItem('movie', movie, movie.title, movie.releaseDate);
+  const certification = movie.releases?.results
+    .find((release) => release.iso_3166_1 === RATING_REGION)
+    ?.release_dates.find((date) => date.certification)?.certification;
+  return {
+    ...catalogDetails(item, movie),
+    studios: names(movie.productionCompanies),
+    releaseDate: movie.releaseDate || undefined,
+    originalTitle: movie.originalTitle || undefined,
+    officialRating: certification || undefined,
+    runtimeMinutes: movie.runtime || undefined,
+    budget: movie.budget || undefined,
+    links: catalogLinks('movie', movie.id, movie.imdbId),
+    ...catalogCredits(movie.credits),
+  };
+});
+
+export const SeerrSeriesDetails = SeerrDetailsBase.extend({
+  name: z.string(),
+  originalName: z.string().nullish(),
+  firstAirDate: z.string().nullish(),
+  lastAirDate: z.string().nullish(),
+  episodeRunTime: z.array(z.number()).nullish(),
+  networks: z.array(SeerrNamed).nullish(),
+  createdBy: z
+    .array(z.object({ id: z.number().int(), name: z.string(), profile_path: z.string().nullish() }))
+    .nullish(),
+  contentRatings: z
+    .object({
+      results: z.array(z.object({ iso_3166_1: z.string(), rating: z.string().nullish() })),
+    })
+    .nullish(),
+  externalIds: z.object({ imdbId: z.string().nullish(), tvdbId: z.number().nullish() }).nullish(),
+}).transform((show): MediaDetails => {
+  const item = catalogItem('series', show, show.name, show.firstAirDate);
+  const creators = (show.createdBy ?? []).map((creator) => ({
+    id: creator.id,
+    name: creator.name,
+    profilePath: creator.profile_path,
+  }));
+  const rating = show.contentRatings?.results.find(
+    (entry) => entry.iso_3166_1 === RATING_REGION,
+  )?.rating;
+  return {
+    ...catalogDetails(item, show),
+    studios: names(show.networks),
+    releaseDate: show.firstAirDate || undefined,
+    endDate: show.lastAirDate || undefined,
+    originalTitle: show.originalName || undefined,
+    officialRating: rating || undefined,
+    runtimeMinutes: show.episodeRunTime?.[0] || undefined,
+    links: catalogLinks('series', show.id, show.externalIds?.imdbId, show.externalIds?.tvdbId),
+    ...catalogCredits(show.credits, creators),
+  };
+});
+
+function tmdbStill(path: string | null | undefined): string | undefined {
+  const file = path?.match(/\/t\/p\/[^/]+\/+(.+)$/)?.[1] ?? path?.replace(/^\/+/, '');
+  return file ? tmdbImage(`/${file}`, 'w300') : undefined;
+}
+
+export const SeerrSeasonEpisodes = z
+  .object({
+    episodes: z.array(
+      z.object({
+        episodeNumber: z.number().int(),
+        name: z.string().nullish(),
+        overview: z.string().nullish(),
+        airDate: z.string().nullish(),
+        stillPath: z.string().nullish(),
+      }),
+    ),
+  })
+  .transform(({ episodes }): CatalogEpisode[] =>
+    episodes.map((episode) => ({
+      number: episode.episodeNumber,
+      title: episode.name || `Episode ${episode.episodeNumber}`,
+      overview: episode.overview || undefined,
+      thumbUrl: tmdbStill(episode.stillPath),
+      airDate: episode.airDate || undefined,
+    })),
+  );

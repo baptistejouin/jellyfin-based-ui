@@ -87,3 +87,23 @@ export function formatClock(totalSeconds: number): string {
 export function formatTimeOfDay(timestamp: number): string {
   return new Date(timestamp).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
+
+const MONEY = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+export function formatMoney(amount: number | undefined): string | undefined {
+  return amount ? MONEY.format(amount) : undefined;
+}
+
+export function formatCountdown(targetMs: number, nowMs: number): string {
+  const minutes = Math.max(0, Math.ceil((targetMs - nowMs) / 60_000));
+  const days = Math.floor(minutes / 1440);
+  if (days >= 1) return `${days} ${days === 1 ? 'day' : 'days'}`;
+  const hours = Math.floor(minutes / 60);
+  if (hours >= 1) return `${hours}h ${minutes % 60}m`;
+  return `${minutes}m`;
+}

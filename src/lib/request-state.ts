@@ -6,3 +6,8 @@ export const REQUEST_BADGES: Partial<Record<RequestState, string>> = {
   available: 'Available',
   failed: 'Failed',
 };
+
+export const SEASON_STATES: Partial<Record<RequestState, string>> = {
+  ...REQUEST_BADGES,
+  blocked: 'Unavailable',
+};

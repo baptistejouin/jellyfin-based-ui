@@ -24,6 +24,15 @@ export const SeasonAvailability = z.object({
 });
 export type SeasonAvailability = z.infer<typeof SeasonAvailability>;
 
+export const CatalogEpisode = z.object({
+  number: z.number(),
+  title: z.string(),
+  overview: z.string().optional(),
+  thumbUrl: z.string().optional(),
+  airDate: z.string().optional(),
+});
+export type CatalogEpisode = z.infer<typeof CatalogEpisode>;
+
 export const RequestAccount = z.object({
   canRequestMovies: z.boolean(),
   canRequestSeries: z.boolean(),

@@ -4,7 +4,8 @@ import type { CrewGroup } from '@/domain/media';
 import { personHref } from '@/lib/routes';
 import FactList, { Fact } from './ui/FactList';
 import FullCreditsLink from './FullCreditsLink';
-import PersonPhoto from './PersonPhoto';
+import Avatar from './ui/Avatar';
+import MaybeLink from './ui/MaybeLink';
 
 const PLURALS: Record<string, string> = { Music: 'Music' };
 
@@ -18,22 +19,23 @@ export default function CrewPanel(props: { crew: CrewGroup[]; moreHref?: string 
       <For each={props.crew} keyed={(group) => group.role}>
         {(group) => (
           <Fact label={label(group())}>
-            <ul class="flex flex-wrap gap-x-5 gap-y-2 sm:-mt-1">
+            <ul class="flex flex-wrap gap-x-6 gap-y-3 text-base sm:-mt-2.5">
               <For each={group().people} keyed={(person) => person.id}>
                 {(person) => (
                   <li>
-                    <a href={personHref(person().id)} class="group flex items-center gap-2">
-                      <PersonPhoto
-                        person={person()}
-                        class="size-7 transition group-hover:ring-white/40"
+                    <MaybeLink href={personHref(person())} class="group flex items-center gap-3">
+                      <Avatar
+                        src={person().imageUrl}
+                        name={person().name}
+                        class="size-10 rounded-md text-base text-neutral-400 ring-1 ring-white/5 transition group-[a:hover]:ring-white/40"
                       />
                       <span>
-                        <span class="group-hover:underline">{person().name}</span>
+                        <span class="group-[a:hover]:underline">{person().name}</span>
                         <Show when={person().role}>
                           {(role) => <span class="text-neutral-500"> ({role()})</span>}
                         </Show>
                       </span>
-                    </a>
+                    </MaybeLink>
                   </li>
                 )}
               </For>
@@ -44,7 +46,9 @@ export default function CrewPanel(props: { crew: CrewGroup[]; moreHref?: string 
       <Show when={props.moreHref}>
         {(href) => (
           <Fact label="More">
-            <FullCreditsLink href={href()} compact />
+            <div class="sm:-mt-2.5">
+              <FullCreditsLink href={href()} compact />
+            </div>
           </Fact>
         )}
       </Show>

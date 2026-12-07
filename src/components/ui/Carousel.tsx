@@ -1,6 +1,6 @@
 import ChevronLeft from '@lucide/solid/icons/chevron-left';
 import ChevronRight from '@lucide/solid/icons/chevron-right';
-import { createSignal, onSettled, Show, type ParentProps } from 'solid-js';
+import { createEffect, createSignal, onSettled, Show, type ParentProps } from 'solid-js';
 
 import Button from './Button';
 
@@ -10,19 +10,35 @@ const arrowClass =
 const LANDSCAPE_COLUMNS =
   'auto-cols-[78%] sm:auto-cols-[calc((100%-2rem)/3)] lg:auto-cols-[calc((100%-3rem)/4)] 2xl:auto-cols-[calc((100%-4rem)/5)]';
 
-export const POSTER_COLUMNS =
-  'auto-cols-[30%] sm:auto-cols-[calc((100%-4rem)/5)] lg:auto-cols-[calc((100%-6rem)/7)] 2xl:auto-cols-[calc((100%-8rem)/9)]';
-
-export default function Carousel(props: ParentProps<{ label: string; columns?: string }>) {
+export default function Carousel(
+  props: ParentProps<{
+    label: string;
+    columns?: string;
+    start?: { key: unknown; index: number };
+  }>,
+) {
   const [canPrev, setCanPrev] = createSignal(false);
   const [canNext, setCanNext] = createSignal(false);
   let track: HTMLDivElement | undefined;
+  let startedKey: unknown;
 
   const updateEdges = () => {
     if (!track) return;
     setCanPrev(track.scrollLeft > 4);
     setCanNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
   };
+
+  createEffect(
+    () => props.start,
+    (start) => {
+      if (!track || !start || start.key === startedKey) return;
+      startedKey = start.key;
+      const first = track.children[0] as HTMLElement | undefined;
+      const target = track.children[start.index] as HTMLElement | undefined;
+      track.scrollTo({ left: first && target ? target.offsetLeft - first.offsetLeft : 0 });
+      updateEdges();
+    },
+  );
 
   onSettled(() => {
     updateEdges();

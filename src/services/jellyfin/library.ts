@@ -273,6 +273,26 @@ export function getSeasons(seriesId: string): Promise<Season[]> {
   });
 }
 
+const NextEpisode = z.object({ Id: z.string(), SeasonId: z.string().nullish() });
+
+export function getNextEpisode(
+  seriesId: string,
+): Promise<{ id: string; seasonId?: string } | undefined> {
+  return call(async () => {
+    const { data } = await getShowApi(getApi()).getNextUp({
+      seriesId,
+      limit: 1,
+      enableResumable: true,
+      enableImages: false,
+      enableTotalRecordCount: false,
+    });
+    const item = data.Items?.[0];
+    if (!item) return undefined;
+    const next = NextEpisode.parse(item);
+    return { id: next.Id, seasonId: next.SeasonId ?? undefined };
+  });
+}
+
 export function getEpisodes(seriesId: string, seasonId: string): Promise<Episode[]> {
   return call(async () => {
     const { data } = await getShowApi(getApi()).getEpisodes({

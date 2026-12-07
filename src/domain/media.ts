@@ -22,6 +22,7 @@ export const MediaItem = z.object({
   year: z.number().optional(),
   posterUrl: z.string().optional(),
   backdropUrl: z.string().optional(),
+  thumbUrl: z.string().optional(),
   logoUrl: z.string().optional(),
   played: z.boolean(),
   request: RequestStatus.optional(),
@@ -53,6 +54,7 @@ export type WatchItem = z.infer<typeof WatchItem>;
 
 export const Person = z.object({
   id: z.string(),
+  source: MediaSource,
   name: z.string(),
   role: z.string().optional(),
   imageUrl: z.string().optional(),
@@ -86,6 +88,7 @@ export const TechnicalInfo = z.object({
 export type TechnicalInfo = z.infer<typeof TechnicalInfo>;
 
 export const MediaDetails = MediaItem.extend({
+  tmdbId: z.string().optional(),
   overview: z.string().optional(),
   tagline: z.string().optional(),
   heroUrl: z.string().optional(),
@@ -93,6 +96,8 @@ export const MediaDetails = MediaItem.extend({
   genres: z.array(z.string()),
   tags: z.array(z.string()),
   studios: z.array(z.string()),
+  countries: z.array(z.string()),
+  budget: z.number().optional(),
   releaseDate: z.string().optional(),
   endDate: z.string().optional(),
   status: z.string().optional(),
