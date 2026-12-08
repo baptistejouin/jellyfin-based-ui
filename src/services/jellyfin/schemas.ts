@@ -48,7 +48,7 @@ const JellyfinUserData = z
   .nullish();
 
 function userState(
-  data: z.infer<typeof JellyfinUserData>,
+  data: z.output<typeof JellyfinUserData>,
   runTimeTicks: number | null | undefined,
 ): UserState {
   const position = data?.PlaybackPositionTicks ?? 0;
@@ -69,7 +69,7 @@ const JellyfinItem = z.object({
   UserData: JellyfinUserData,
 });
 
-function mediaItem(item: z.infer<typeof JellyfinItem>): MediaItem {
+function mediaItem(item: z.output<typeof JellyfinItem>): MediaItem {
   return {
     id: item.Id,
     source: 'library',
@@ -87,7 +87,7 @@ function mediaItem(item: z.infer<typeof JellyfinItem>): MediaItem {
 export const JellyfinMedia = JellyfinItem.transform(mediaItem);
 
 const JellyfinTrailer = z.object({ Name: z.string().nullish(), Url: z.string() });
-type JellyfinTrailer = z.infer<typeof JellyfinTrailer>;
+type JellyfinTrailer = z.output<typeof JellyfinTrailer>;
 
 function youtubeEmbed(url: string): string | undefined {
   try {
@@ -126,7 +126,7 @@ const JellyfinStream = z.object({
   DisplayTitle: z.string().nullish(),
   IsDefault: z.boolean().nullish(),
 });
-type JellyfinStream = z.infer<typeof JellyfinStream>;
+type JellyfinStream = z.output<typeof JellyfinStream>;
 
 const JellyfinMediaSource = z.object({
   Container: z.string().nullish(),
@@ -144,7 +144,7 @@ function tracks(streams: JellyfinStream[], type: string): MediaTrack[] {
     }));
 }
 
-function technicalInfo(source: z.infer<typeof JellyfinMediaSource> | undefined) {
+function technicalInfo(source: z.output<typeof JellyfinMediaSource> | undefined) {
   if (!source) return undefined;
   const streams = source.MediaStreams ?? [];
   return {
@@ -418,4 +418,4 @@ export const JellyfinPlaybackInfo = z.object({
     )
     .nullish(),
 });
-export type JellyfinPlaybackInfo = z.infer<typeof JellyfinPlaybackInfo>;
+export type JellyfinPlaybackInfo = z.output<typeof JellyfinPlaybackInfo>;

@@ -8,13 +8,13 @@ export const RequestState = z.enum([
   'failed',
   'blocked',
 ]);
-export type RequestState = z.infer<typeof RequestState>;
+export type RequestState = z.output<typeof RequestState>;
 
 export const RequestStatus = z.object({
   state: RequestState,
   libraryId: z.string().optional(),
 });
-export type RequestStatus = z.infer<typeof RequestStatus>;
+export type RequestStatus = z.output<typeof RequestStatus>;
 
 export const SeasonAvailability = z.object({
   number: z.number(),
@@ -22,7 +22,7 @@ export const SeasonAvailability = z.object({
   episodeCount: z.number(),
   state: RequestState,
 });
-export type SeasonAvailability = z.infer<typeof SeasonAvailability>;
+export type SeasonAvailability = z.output<typeof SeasonAvailability>;
 
 export const CatalogEpisode = z.object({
   number: z.number(),
@@ -31,7 +31,7 @@ export const CatalogEpisode = z.object({
   thumbUrl: z.string().optional(),
   airDate: z.string().optional(),
 });
-export type CatalogEpisode = z.infer<typeof CatalogEpisode>;
+export type CatalogEpisode = z.output<typeof CatalogEpisode>;
 
 export const RequestAccount = z.object({
   canRequestMovies: z.boolean(),
@@ -39,4 +39,4 @@ export const RequestAccount = z.object({
   autoApproveMovies: z.boolean(),
   autoApproveSeries: z.boolean(),
 });
-export type RequestAccount = z.infer<typeof RequestAccount>;
+export type RequestAccount = z.output<typeof RequestAccount>;

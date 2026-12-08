@@ -80,7 +80,7 @@ const SeerrMediaInfo = z.object({
     .array(z.object({ seasonNumber: z.number().int(), status: z.number().int() }))
     .nullish(),
 });
-type SeerrMediaInfo = z.infer<typeof SeerrMediaInfo>;
+type SeerrMediaInfo = z.output<typeof SeerrMediaInfo>;
 
 function mediaState(status: number | undefined): RequestState {
   return (status !== undefined && MEDIA_STATES[status]) || 'requestable';
@@ -116,7 +116,7 @@ const SeerrResultBase = z.object({
   backdropPath: z.string().nullish(),
   mediaInfo: SeerrMediaInfo.nullish(),
 });
-type SeerrResultBase = z.infer<typeof SeerrResultBase>;
+type SeerrResultBase = z.output<typeof SeerrResultBase>;
 
 function catalogItem(
   kind: MediaKind,
@@ -234,13 +234,13 @@ const SeerrPerson = z.object({
   name: z.string(),
   profilePath: z.string().nullish(),
 });
-type SeerrPerson = z.infer<typeof SeerrPerson>;
+type SeerrPerson = z.output<typeof SeerrPerson>;
 
 const SeerrCredits = z.object({
   cast: z.array(SeerrPerson.extend({ character: z.string().nullish() })),
   crew: z.array(SeerrPerson.extend({ job: z.string() })),
 });
-type SeerrCredits = z.infer<typeof SeerrCredits>;
+type SeerrCredits = z.output<typeof SeerrCredits>;
 
 const SeerrNamed = z.object({ name: z.string() });
 
@@ -285,7 +285,7 @@ function catalogCredits(credits: SeerrCredits | null | undefined, creators: Seer
 }
 
 function catalogTrailer(
-  videos: z.infer<typeof SeerrVideo>[] | null | undefined,
+  videos: z.output<typeof SeerrVideo>[] | null | undefined,
 ): Trailer | undefined {
   const video = videos?.find(
     (entry) => entry.site === 'YouTube' && entry.type === 'Trailer' && entry.key,
@@ -329,7 +329,7 @@ const SeerrDetailsBase = SeerrResultBase.extend({
   relatedVideos: z.array(SeerrVideo).nullish(),
   productionCountries: z.array(SeerrNamed).nullish(),
 });
-type SeerrDetailsBase = z.infer<typeof SeerrDetailsBase>;
+type SeerrDetailsBase = z.output<typeof SeerrDetailsBase>;
 
 function catalogDetails(
   item: MediaItem,
@@ -513,7 +513,7 @@ const SeerrCredit = SeerrResultBase.extend({
   character: z.string().nullish(),
   genreIds: z.array(z.number()).nullish(),
 });
-type SeerrCredit = z.infer<typeof SeerrCredit>;
+type SeerrCredit = z.output<typeof SeerrCredit>;
 
 function isAppearance(credit: SeerrCredit): boolean {
   return (

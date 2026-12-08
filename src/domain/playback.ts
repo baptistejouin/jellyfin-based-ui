@@ -11,16 +11,16 @@ export const PlaybackItem = z.object({
   durationSeconds: z.number().optional(),
   backdropUrl: z.string().optional(),
 });
-export type PlaybackItem = z.infer<typeof PlaybackItem>;
+export type PlaybackItem = z.output<typeof PlaybackItem>;
 
 export const PlayMethod = z.enum(['DirectPlay', 'DirectStream', 'Transcode']);
-export type PlayMethod = z.infer<typeof PlayMethod>;
+export type PlayMethod = z.output<typeof PlayMethod>;
 
 export const AudioTrack = z.object({
   index: z.number(),
   label: z.string(),
 });
-export type AudioTrack = z.infer<typeof AudioTrack>;
+export type AudioTrack = z.output<typeof AudioTrack>;
 
 export const SubtitleTrack = z.object({
   index: z.number(),
@@ -28,7 +28,7 @@ export const SubtitleTrack = z.object({
   language: z.string().optional(),
   url: z.string().optional(),
 });
-export type SubtitleTrack = z.infer<typeof SubtitleTrack>;
+export type SubtitleTrack = z.output<typeof SubtitleTrack>;
 
 export const SUBTITLES_OFF = -1;
 
@@ -38,7 +38,7 @@ export const PlaybackOptions = z.object({
   maxBitrate: z.number().optional(),
   startSeconds: z.number().optional(),
 });
-export type PlaybackOptions = z.infer<typeof PlaybackOptions>;
+export type PlaybackOptions = z.output<typeof PlaybackOptions>;
 
 export const PlaybackSession = z.object({
   itemId: z.string(),
@@ -46,7 +46,7 @@ export const PlaybackSession = z.object({
   playSessionId: z.string(),
   method: PlayMethod,
 });
-export type PlaybackSession = z.infer<typeof PlaybackSession>;
+export type PlaybackSession = z.output<typeof PlaybackSession>;
 
 export const PlaybackSource = z.object({
   session: PlaybackSession,
@@ -61,7 +61,7 @@ export const PlaybackSource = z.object({
   videoHeight: z.number().optional(),
   maxBitrate: z.number().optional(),
 });
-export type PlaybackSource = z.infer<typeof PlaybackSource>;
+export type PlaybackSource = z.output<typeof PlaybackSource>;
 
 export const PlaybackState = z.object({
   positionSeconds: z.number(),
@@ -71,4 +71,4 @@ export const PlaybackState = z.object({
   audioStreamIndex: z.number().optional(),
   subtitleStreamIndex: z.number().optional(),
 });
-export type PlaybackState = z.infer<typeof PlaybackState>;
+export type PlaybackState = z.output<typeof PlaybackState>;

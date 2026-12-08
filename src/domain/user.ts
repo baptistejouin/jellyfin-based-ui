@@ -6,4 +6,4 @@ export const User = z.object({
   avatarUrl: z.string().optional(),
   isAdmin: z.boolean(),
 });
-export type User = z.infer<typeof User>;
+export type User = z.output<typeof User>;

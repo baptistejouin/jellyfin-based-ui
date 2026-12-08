@@ -3,16 +3,16 @@ import { z } from 'zod';
 import { RequestStatus } from './request';
 
 export const MediaKind = z.enum(['movie', 'series']);
-export type MediaKind = z.infer<typeof MediaKind>;
+export type MediaKind = z.output<typeof MediaKind>;
 
 export const LibrarySort = z.enum(['name', 'released', 'added', 'runtime', 'random']);
-export type LibrarySort = z.infer<typeof LibrarySort>;
+export type LibrarySort = z.output<typeof LibrarySort>;
 
 export const SortOrder = z.enum(['asc', 'desc']);
-export type SortOrder = z.infer<typeof SortOrder>;
+export type SortOrder = z.output<typeof SortOrder>;
 
 export const MediaSource = z.enum(['library', 'catalog']);
-export type MediaSource = z.infer<typeof MediaSource>;
+export type MediaSource = z.output<typeof MediaSource>;
 
 export const MediaItem = z.object({
   id: z.string(),
@@ -27,14 +27,14 @@ export const MediaItem = z.object({
   played: z.boolean(),
   request: RequestStatus.optional(),
 });
-export type MediaItem = z.infer<typeof MediaItem>;
+export type MediaItem = z.output<typeof MediaItem>;
 
 export const UserState = z.object({
   played: z.boolean(),
   favorite: z.boolean(),
   progress: z.number().min(0).max(1),
 });
-export type UserState = z.infer<typeof UserState>;
+export type UserState = z.output<typeof UserState>;
 
 export const WatchItem = z.object({
   id: z.string(),
@@ -50,7 +50,7 @@ export const WatchItem = z.object({
   remainingMinutes: z.number().optional(),
   lastPlayedAt: z.string().optional(),
 });
-export type WatchItem = z.infer<typeof WatchItem>;
+export type WatchItem = z.output<typeof WatchItem>;
 
 export const Person = z.object({
   id: z.string(),
@@ -58,23 +58,23 @@ export const Person = z.object({
   role: z.string().optional(),
   imageUrl: z.string().optional(),
 });
-export type Person = z.infer<typeof Person>;
+export type Person = z.output<typeof Person>;
 
 export const CrewGroup = z.object({ role: z.string(), people: z.array(Person) });
-export type CrewGroup = z.infer<typeof CrewGroup>;
+export type CrewGroup = z.output<typeof CrewGroup>;
 
 export const ExternalLink = z.object({ name: z.string(), url: z.string() });
-export type ExternalLink = z.infer<typeof ExternalLink>;
+export type ExternalLink = z.output<typeof ExternalLink>;
 
 export const Trailer = z.object({
   title: z.string(),
   url: z.string(),
   embedUrl: z.string().optional(),
 });
-export type Trailer = z.infer<typeof Trailer>;
+export type Trailer = z.output<typeof Trailer>;
 
 export const MediaTrack = z.object({ title: z.string(), isDefault: z.boolean() });
-export type MediaTrack = z.infer<typeof MediaTrack>;
+export type MediaTrack = z.output<typeof MediaTrack>;
 
 export const TechnicalInfo = z.object({
   container: z.string().optional(),
@@ -84,7 +84,7 @@ export const TechnicalInfo = z.object({
   audio: z.array(MediaTrack),
   subtitles: z.array(MediaTrack),
 });
-export type TechnicalInfo = z.infer<typeof TechnicalInfo>;
+export type TechnicalInfo = z.output<typeof TechnicalInfo>;
 
 export const MediaDetails = MediaItem.extend({
   tmdbId: z.string().optional(),
@@ -112,7 +112,7 @@ export const MediaDetails = MediaItem.extend({
   crew: z.array(CrewGroup),
   userState: UserState,
 });
-export type MediaDetails = z.infer<typeof MediaDetails>;
+export type MediaDetails = z.output<typeof MediaDetails>;
 
 export type CatalogExtras = Pick<MediaDetails, 'cast' | 'crew' | 'fullCreditsUrl' | 'budget'>;
 
@@ -124,7 +124,7 @@ export const Season = z.object({
   name: z.string(),
   unplayedCount: z.number(),
 });
-export type Season = z.infer<typeof Season>;
+export type Season = z.output<typeof Season>;
 
 export const Episode = z.object({
   id: z.string(),
@@ -135,7 +135,7 @@ export const Episode = z.object({
   thumbUrl: z.string().optional(),
   userState: UserState,
 });
-export type Episode = z.infer<typeof Episode>;
+export type Episode = z.output<typeof Episode>;
 
 export const PersonDetails = z.object({
   id: z.string(),
@@ -148,7 +148,7 @@ export const PersonDetails = z.object({
   birthPlace: z.string().optional(),
   links: z.array(ExternalLink),
 });
-export type PersonDetails = z.infer<typeof PersonDetails>;
+export type PersonDetails = z.output<typeof PersonDetails>;
 
 export type LibraryPage = { items: MediaItem[]; total: number };
 

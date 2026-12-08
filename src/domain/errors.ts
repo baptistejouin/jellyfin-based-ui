@@ -8,7 +8,7 @@ export const ServiceErrorCode = z.enum([
   'requests-unavailable',
   'unknown',
 ]);
-export type ServiceErrorCode = z.infer<typeof ServiceErrorCode>;
+export type ServiceErrorCode = z.output<typeof ServiceErrorCode>;
 
 export class ServiceError extends Error {
   constructor(
