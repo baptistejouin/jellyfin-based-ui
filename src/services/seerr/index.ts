@@ -7,6 +7,7 @@ import type {
   PersonDetails,
 } from '@/domain/media';
 import type { CatalogEpisode, RequestAccount, SeasonAvailability } from '@/domain/request';
+import { getAccessToken } from '@/services/jellyfin';
 import * as api from './api';
 
 function fromWire(error: unknown): ServiceError {
@@ -15,55 +16,45 @@ function fromWire(error: unknown): ServiceError {
   return new ServiceError(code.success ? code.data : 'unknown', { cause: error });
 }
 
-async function call<T>(request: () => Promise<T>): Promise<T> {
+async function call<T>(request: (token: string) => Promise<T>): Promise<T> {
   try {
-    return await request();
+    return await request(getAccessToken());
   } catch (error) {
     throw fromWire(error);
   }
 }
 
-export function getRequestAccount(token: string): Promise<RequestAccount> {
-  return call(() => api.getRequestAccount(token));
+export function getRequestAccount(): Promise<RequestAccount> {
+  return call((token) => api.getRequestAccount(token));
 }
 
-export function searchCatalog(token: string, term: string, page: number): Promise<CatalogPage> {
-  return call(() => api.searchCatalog(token, term, page));
+export function requestMedia(kind: MediaKind, tmdbId: string, seasons: number[]): Promise<void> {
+  return call((token) => api.requestMedia(token, kind, tmdbId, seasons));
 }
 
-export function getCatalogDetails(
-  token: string,
-  kind: MediaKind,
-  tmdbId: string,
-): Promise<MediaDetails> {
-  return call(() => api.getCatalogDetails(token, kind, tmdbId));
+export function searchCatalog(term: string, page: number): Promise<CatalogPage> {
+  return call((token) => api.searchCatalog(token, term, page));
 }
 
-export function getCatalogSeasons(token: string, tmdbId: string): Promise<SeasonAvailability[]> {
-  return call(() => api.getCatalogSeasons(token, tmdbId));
+export function getCatalogDetails(kind: MediaKind, tmdbId: string): Promise<MediaDetails> {
+  return call((token) => api.getCatalogDetails(token, kind, tmdbId));
 }
 
-export function requestMedia(
-  token: string,
-  kind: MediaKind,
-  tmdbId: string,
-  seasons: number[],
-): Promise<void> {
-  return call(() => api.requestMedia(token, kind, tmdbId, seasons));
+export function getCatalogSeasons(tmdbId: string): Promise<SeasonAvailability[]> {
+  return call((token) => api.getCatalogSeasons(token, tmdbId));
 }
 
 export function getCatalogEpisodes(
-  token: string,
   tmdbId: string,
   seasonNumber: number,
 ): Promise<CatalogEpisode[]> {
-  return call(() => api.getCatalogEpisodes(token, tmdbId, seasonNumber));
+  return call((token) => api.getCatalogEpisodes(token, tmdbId, seasonNumber));
 }
 
-export function getCatalogPerson(token: string, tmdbId: string): Promise<PersonDetails> {
-  return call(() => api.getCatalogPerson(token, tmdbId));
+export function getCatalogPerson(tmdbId: string): Promise<PersonDetails> {
+  return call((token) => api.getCatalogPerson(token, tmdbId));
 }
 
-export function getCatalogFilmography(token: string, tmdbId: string): Promise<MediaItem[]> {
-  return call(() => api.getCatalogFilmography(token, tmdbId));
+export function getCatalogFilmography(tmdbId: string): Promise<MediaItem[]> {
+  return call((token) => api.getCatalogFilmography(token, tmdbId));
 }
