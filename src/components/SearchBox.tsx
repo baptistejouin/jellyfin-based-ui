@@ -19,6 +19,7 @@ import type { MediaItem } from '@/domain/media';
 import { errorMessage, useReportError } from '@/lib/errors';
 import { searchCatalog, searchLibrary } from '@/lib/queries';
 import SearchResultRow from './SearchResultRow';
+import GroupLabel from './ui/GroupLabel';
 
 const LIBRARY_LIMIT = 5;
 const CATALOG_LIMIT = 6;
@@ -30,9 +31,7 @@ const notInLibrary = (items: MediaItem[]) => items.filter((item) => !item.reques
 function Group(props: ParentProps<{ title: string }>) {
   return (
     <div class="space-y-1">
-      <p class="px-2 pt-2 text-xs font-semibold tracking-widest text-neutral-500 uppercase">
-        {props.title}
-      </p>
+      <GroupLabel class="px-2 pt-2">{props.title}</GroupLabel>
       {props.children}
     </div>
   );

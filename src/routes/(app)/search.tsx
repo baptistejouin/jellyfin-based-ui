@@ -14,6 +14,7 @@ import MediaSections from '@/components/MediaSections';
 import Page from '@/components/Page';
 import PosterCard, { PosterCardSkeleton } from '@/components/PosterCard';
 import SectionError from '@/components/SectionError';
+import GroupLabel from '@/components/ui/GroupLabel';
 import ResultsState from '@/components/ui/ResultsState';
 import type { MediaItem } from '@/domain/media';
 import { searchCatalog, searchLibrary } from '@/lib/queries';
@@ -27,9 +28,7 @@ const notInLibrary = (items: MediaItem[]) => items.filter((item) => !item.reques
 function ResultGroup(props: ParentProps<{ title: string }>) {
   return (
     <section class="space-y-6">
-      <h2 class="text-xs font-semibold tracking-widest text-neutral-500 uppercase">
-        {props.title}
-      </h2>
+      <GroupLabel>{props.title}</GroupLabel>
       {props.children}
     </section>
   );
