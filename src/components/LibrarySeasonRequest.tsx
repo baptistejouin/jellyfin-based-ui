@@ -1,18 +1,17 @@
-import { createMemo, Errored, Loading, Show } from 'solid-js';
+import { createMemo, Loading, Show } from 'solid-js';
 
 import type { SeasonAvailability } from '@/domain/request';
-import { useReportError } from '@/lib/errors';
+import { optional } from '@/lib/errors';
 import { getCatalogSeasons, getSeasons } from '@/lib/queries';
 import SeasonRequestButton from './SeasonRequestButton';
 
-function QuietError(props: { error: unknown }) {
-  useReportError('season-request', () => props.error);
-  return null;
-}
-
 function MissingSeasons(props: { tmdbId: string; seriesId: string; title: string }) {
-  const catalogSeasons = createMemo(() => getCatalogSeasons(props.tmdbId));
-  const librarySeasons = createMemo(() => getSeasons(props.seriesId));
+  const catalogSeasons = createMemo(
+    async () => (await optional(getCatalogSeasons(props.tmdbId), 'season-request')) ?? [],
+  );
+  const librarySeasons = createMemo(
+    async () => (await optional(getSeasons(props.seriesId), 'season-request')) ?? [],
+  );
 
   const seasons = createMemo((): SeasonAvailability[] => {
     const owned = new Set(librarySeasons().map((season) => season.number));
@@ -42,10 +41,8 @@ export default function LibrarySeasonRequest(props: {
   title: string;
 }) {
   return (
-    <Errored fallback={(error) => <QuietError error={error()} />}>
-      <Loading fallback={null}>
-        <MissingSeasons tmdbId={props.tmdbId} seriesId={props.seriesId} title={props.title} />
-      </Loading>
-    </Errored>
+    <Loading fallback={null}>
+      <MissingSeasons tmdbId={props.tmdbId} seriesId={props.seriesId} title={props.title} />
+    </Loading>
   );
 }

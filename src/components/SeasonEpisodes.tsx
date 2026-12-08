@@ -1,7 +1,8 @@
 import { useSearchParams } from '@solidjs/router';
 import { createMemo, For, isPending, Loading, Show } from 'solid-js';
 
-import { mergeEpisodes, mergeSeasons, optional } from '@/lib/episodes';
+import { mergeEpisodes, mergeSeasons } from '@/lib/episodes';
+import { optional } from '@/lib/errors';
 import { formatDuration } from '@/lib/format';
 import {
   getCatalogEpisodes,

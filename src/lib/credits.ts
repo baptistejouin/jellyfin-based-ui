@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 
 import type { CatalogExtras, CrewGroup, LibraryDetails, MediaDetails } from '@/domain/media';
-import { optional } from './episodes';
+import { optional } from './errors';
 import { getCatalogDetails } from './queries';
 
 const NO_EXTRAS: CatalogExtras = { cast: [], crew: [] };

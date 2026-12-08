@@ -50,12 +50,3 @@ export function mergeEpisodes(
   }));
   return [...slots, ...extras];
 }
-
-export async function optional<T>(request: Promise<T>, scope: string): Promise<T | undefined> {
-  try {
-    return await request;
-  } catch (error) {
-    console.error(`[${scope}]`, error);
-    return undefined;
-  }
-}
