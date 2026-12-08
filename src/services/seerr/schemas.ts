@@ -14,6 +14,7 @@ import type {
 import type {
   CatalogEpisode,
   RequestAccount,
+  RequestQuota,
   RequestState,
   RequestStatus,
   SeasonAvailability,
@@ -22,9 +23,6 @@ import type {
 const Permission = {
   ADMIN: 2,
   REQUEST: 32,
-  AUTO_APPROVE: 128,
-  AUTO_APPROVE_MOVIE: 256,
-  AUTO_APPROVE_TV: 512,
   REQUEST_MOVIE: 262144,
   REQUEST_TV: 524288,
 } as const;
@@ -35,17 +33,38 @@ export const SeerrUserId = z
 
 export const SeerrUserIds = z.array(SeerrUserId);
 
-export const SeerrAccount = z
+export const SeerrRequestPermissions = z
   .object({ permissions: z.number().int() })
-  .transform(({ permissions }): RequestAccount => {
+  .transform(({ permissions }) => {
     const has = (flag: number) => (permissions & (flag | Permission.ADMIN)) !== 0;
     return {
-      canRequestMovies: has(Permission.REQUEST) || has(Permission.REQUEST_MOVIE),
-      canRequestSeries: has(Permission.REQUEST) || has(Permission.REQUEST_TV),
-      autoApproveMovies: has(Permission.AUTO_APPROVE) || has(Permission.AUTO_APPROVE_MOVIE),
-      autoApproveSeries: has(Permission.AUTO_APPROVE) || has(Permission.AUTO_APPROVE_TV),
+      movies: has(Permission.REQUEST) || has(Permission.REQUEST_MOVIE),
+      series: has(Permission.REQUEST) || has(Permission.REQUEST_TV),
     };
   });
+
+const SeerrQuotaEntry = z
+  .object({
+    limit: z.number().int().nullish(),
+    remaining: z.number().int().nullish(),
+    days: z.number().int().nullish(),
+  })
+  .transform(({ limit, remaining, days }): RequestQuota | undefined => {
+    if (!limit) return undefined;
+    return { limit, remaining: Math.max(0, remaining ?? limit), days: days || undefined };
+  });
+
+export const SeerrQuota = z.object({ movie: SeerrQuotaEntry, tv: SeerrQuotaEntry });
+
+export function toRequestAccount(
+  permissions: z.output<typeof SeerrRequestPermissions>,
+  quota: z.output<typeof SeerrQuota>,
+): RequestAccount {
+  return {
+    movie: { allowed: permissions.movies, quota: quota.movie },
+    series: { allowed: permissions.series, quota: quota.tv },
+  };
+}
 
 const MEDIA_STATES: Record<number, RequestState> = {
   1: 'requestable',
@@ -137,17 +156,57 @@ function catalogItem(
   };
 }
 
-const SeerrMovieResult = SeerrResultBase.extend({
-  mediaType: z.literal('movie'),
+const SeerrMovieTitle = SeerrResultBase.extend({
   title: z.string(),
   releaseDate: z.string().nullish(),
-}).transform((movie) => catalogItem('movie', movie, movie.title, movie.releaseDate));
+});
 
-const SeerrTvResult = SeerrResultBase.extend({
-  mediaType: z.literal('tv'),
+const SeerrTvTitle = SeerrResultBase.extend({
   name: z.string(),
   firstAirDate: z.string().nullish(),
-}).transform((show) => catalogItem('series', show, show.name, show.firstAirDate));
+});
+
+function movieItem(movie: z.output<typeof SeerrMovieTitle>): MediaItem {
+  return catalogItem('movie', movie, movie.title, movie.releaseDate);
+}
+
+function seriesItem(show: z.output<typeof SeerrTvTitle>): MediaItem {
+  return catalogItem('series', show, show.name, show.firstAirDate);
+}
+
+const SeerrMovieResult = SeerrMovieTitle.extend({ mediaType: z.literal('movie') }).transform(
+  movieItem,
+);
+
+const SeerrTvResult = SeerrTvTitle.extend({ mediaType: z.literal('tv') }).transform(seriesItem);
+
+export const SeerrRequestedMovie = SeerrMovieTitle.transform(movieItem);
+export const SeerrRequestedSeries = SeerrTvTitle.transform(seriesItem);
+
+const REQUEST_KINDS: Record<'movie' | 'tv', MediaKind> = { movie: 'movie', tv: 'series' };
+
+export const SeerrUserRequests = z
+  .object({
+    results: z.array(
+      z.object({
+        is4k: z.boolean().nullish(),
+        media: z.object({
+          tmdbId: z.number().int().positive(),
+          mediaType: z.enum(['movie', 'tv']),
+        }),
+      }),
+    ),
+  })
+  .transform(({ results }) => {
+    const seen = new Map<string, { kind: MediaKind; tmdbId: number }>();
+    for (const { is4k, media } of results) {
+      const key = `${media.mediaType}:${media.tmdbId}`;
+      if (!is4k && !seen.has(key)) {
+        seen.set(key, { kind: REQUEST_KINDS[media.mediaType], tmdbId: media.tmdbId });
+      }
+    }
+    return [...seen.values()];
+  });
 
 const SeerrOtherResult = z.object({ mediaType: z.string() }).transform(() => null);
 

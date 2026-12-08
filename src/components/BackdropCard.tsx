@@ -1,5 +1,6 @@
 import { Show } from 'solid-js';
 
+import Badge from './ui/Badge';
 import ImageFrame from './ui/ImageFrame';
 import ProgressBar from './ui/ProgressBar';
 
@@ -11,6 +12,7 @@ export default function BackdropCard(props: {
   logoUrl?: string;
   subtitle?: string;
   progress?: number;
+  badge?: string;
 }) {
   return (
     <a href={props.href} class="group block">
@@ -35,6 +37,9 @@ export default function BackdropCard(props: {
               )}
             </Show>
           </div>
+        </Show>
+        <Show when={props.badge}>
+          {(badge) => <Badge class="absolute top-2 right-2">{badge()}</Badge>}
         </Show>
         <Show when={props.progress}>{(progress) => <ProgressBar value={progress()} />}</Show>
       </ImageFrame>

@@ -11,7 +11,7 @@ import type { MediaDetails } from '@/domain/media';
 import type { RequestState, SeasonAvailability } from '@/domain/request';
 import { formatCountdown, formatDate } from '@/lib/format';
 import { useNow } from '@/lib/now';
-import { useRequestMedia } from '@/lib/request';
+import { useRequestAllowance, useRequestMedia } from '@/lib/request';
 import { mediaHref } from '@/lib/routes';
 import SeasonRequestButton from './SeasonRequestButton';
 import Button, { LinkButton } from './ui/Button';
@@ -29,6 +29,7 @@ export default function RequestActions(props: {
   seasons?: SeasonAvailability[];
 }) {
   const request = useRequestMedia();
+  const allowance = useRequestAllowance(() => props.details.kind);
   const now = useNow();
 
   const releaseMs = () => {
@@ -73,7 +74,7 @@ export default function RequestActions(props: {
           <Button
             variant={requestVariant()}
             size="lg"
-            disabled={request.pending() || upcoming()}
+            disabled={request.pending() || upcoming() || Boolean(allowance.blockedReason())}
             onClick={() => void request.submit('movie', props.details.id)}
           >
             <Plus class="size-5" aria-hidden="true" />
@@ -114,6 +115,9 @@ export default function RequestActions(props: {
         </Show>
       </div>
 
+      <Show when={(canRequestMovie() || requestableSeasons()) && allowance.blockedReason()}>
+        {(reason) => <p class="text-sm text-neutral-400">{reason()}</p>}
+      </Show>
       <Show when={request.error()}>
         {(message) => <p class="text-sm text-red-400">{message()}</p>}
       </Show>

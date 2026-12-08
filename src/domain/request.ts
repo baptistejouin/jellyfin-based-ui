@@ -33,10 +33,21 @@ export const CatalogEpisode = z.object({
 });
 export type CatalogEpisode = z.output<typeof CatalogEpisode>;
 
+export const RequestQuota = z.object({
+  limit: z.number(),
+  remaining: z.number(),
+  days: z.number().optional(),
+});
+export type RequestQuota = z.output<typeof RequestQuota>;
+
+export const RequestAllowance = z.object({
+  allowed: z.boolean(),
+  quota: RequestQuota.optional(),
+});
+export type RequestAllowance = z.output<typeof RequestAllowance>;
+
 export const RequestAccount = z.object({
-  canRequestMovies: z.boolean(),
-  canRequestSeries: z.boolean(),
-  autoApproveMovies: z.boolean(),
-  autoApproveSeries: z.boolean(),
+  movie: RequestAllowance,
+  series: RequestAllowance,
 });
 export type RequestAccount = z.output<typeof RequestAccount>;

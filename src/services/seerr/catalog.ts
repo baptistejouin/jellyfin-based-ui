@@ -12,11 +12,16 @@ import {
   SeerrFilmography,
   SeerrMovieDetails,
   SeerrPersonDetails,
+  SeerrRequestedMovie,
+  SeerrRequestedSeries,
   SeerrRequestId,
   SeerrSeasonAvailability,
   SeerrSeasonEpisodes,
   SeerrSeriesDetails,
+  SeerrUserRequests,
 } from './schemas';
+
+const RECENT_REQUESTS = 12;
 
 export function encodeQuery(value: string): string {
   return encodeURIComponent(value).replace(
@@ -71,4 +76,22 @@ export function fetchCatalogPerson(userId: number, tmdbId: number): Promise<Pers
 
 export function fetchCatalogFilmography(userId: number, tmdbId: number): Promise<MediaItem[]> {
   return seerrRequest(`/person/${tmdbId}/combined_credits`, SeerrFilmography, { userId });
+}
+
+export async function fetchRecentRequests(userId: number): Promise<MediaItem[]> {
+  const requested = await seerrRequest(
+    `/user/${userId}/requests?take=${RECENT_REQUESTS * 2}&skip=0`,
+    SeerrUserRequests,
+    { userId },
+  );
+  const titles = await Promise.allSettled(
+    requested
+      .slice(0, RECENT_REQUESTS)
+      .map(({ kind, tmdbId }) =>
+        kind === 'series'
+          ? seerrRequest(`/tv/${tmdbId}`, SeerrRequestedSeries, { userId })
+          : seerrRequest(`/movie/${tmdbId}`, SeerrRequestedMovie, { userId }),
+      ),
+  );
+  return titles.flatMap((title) => (title.status === 'fulfilled' ? [title.value] : []));
 }

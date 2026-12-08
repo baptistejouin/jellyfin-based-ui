@@ -2,7 +2,7 @@ import Plus from '@lucide/solid/icons/plus';
 import { createSignal } from 'solid-js';
 
 import type { SeasonAvailability } from '@/domain/request';
-import { useRequestMedia } from '@/lib/request';
+import { useRequestAllowance, useRequestMedia } from '@/lib/request';
 import SeasonRequestDialog from './SeasonRequestDialog';
 import Button from './ui/Button';
 import Modal from './ui/Modal';
@@ -17,6 +17,7 @@ export default function SeasonRequestButton(props: {
 }) {
   const [open, setOpen] = createSignal(false);
   const request = useRequestMedia();
+  const allowance = useRequestAllowance(() => 'series');
 
   const openDialog = () => {
     request.clearError();
@@ -29,7 +30,13 @@ export default function SeasonRequestButton(props: {
 
   return (
     <>
-      <Button variant={props.variant} size="lg" disabled={props.disabled} onClick={openDialog}>
+      <Button
+        variant={props.variant}
+        size="lg"
+        disabled={props.disabled || Boolean(allowance.blockedReason())}
+        title={allowance.blockedReason()}
+        onClick={openDialog}
+      >
         <Plus class="size-5" aria-hidden="true" />
         {props.label}
       </Button>
@@ -37,6 +44,7 @@ export default function SeasonRequestButton(props: {
         <SeasonRequestDialog
           title={props.title}
           seasons={props.seasons}
+          maxSeasons={allowance.remaining()}
           pending={request.pending()}
           error={request.error()}
           onSubmit={(seasons) => void submit(seasons)}

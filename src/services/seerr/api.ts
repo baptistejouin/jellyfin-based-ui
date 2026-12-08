@@ -18,11 +18,12 @@ import {
   fetchCatalogFilmography,
   fetchCatalogPerson,
   fetchCatalogSeasons,
+  fetchRecentRequests,
   fetchSearchPage,
 } from './catalog';
 import { seerrRequest } from './client';
 import { guard } from './errors';
-import { SeerrAccount } from './schemas';
+import { SeerrQuota, SeerrRequestPermissions, toRequestAccount } from './schemas';
 import { asSeerrUser } from './users';
 
 const PageNumber = z.number().int().min(1).max(500);
@@ -35,7 +36,13 @@ const SeasonNumbers = z.array(z.number().int().min(1).max(1000)).max(200);
 
 export async function getRequestAccount(token: string): Promise<RequestAccount> {
   return guard(() =>
-    asSeerrUser(token, (userId) => seerrRequest('/auth/me', SeerrAccount, { userId })),
+    asSeerrUser(token, async (userId) => {
+      const [permissions, quota] = await Promise.all([
+        seerrRequest('/auth/me', SeerrRequestPermissions, { userId }),
+        seerrRequest(`/user/${userId}/quota`, SeerrQuota, { userId }),
+      ]);
+      return toRequestAccount(permissions, quota);
+    }),
   );
 }
 
@@ -116,4 +123,8 @@ export async function getCatalogFilmography(token: string, tmdbId: string): Prom
   return guard(() =>
     asSeerrUser(token, (userId) => fetchCatalogFilmography(userId, TmdbId.parse(tmdbId))),
   );
+}
+
+export async function getRecentRequests(token: string): Promise<MediaItem[]> {
+  return guard(() => asSeerrUser(token, (userId) => fetchRecentRequests(userId)));
 }

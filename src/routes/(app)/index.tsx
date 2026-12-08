@@ -8,7 +8,14 @@ import Section from '@/components/ui/Section';
 import PlayableCard from '@/components/PlayableCard';
 import type { MediaItem } from '@/domain/media';
 import { watchSubtitle, watchTimeLabel } from '@/lib/format';
-import { getContinueWatching, getFeaturedMovies, getLatestItems } from '@/lib/queries';
+import { optional } from '@/lib/errors';
+import {
+  getContinueWatching,
+  getFeaturedMovies,
+  getLatestItems,
+  getRecentRequests,
+} from '@/lib/queries';
+import { REQUEST_BADGES } from '@/lib/request-state';
 import { detailHref, mediaHref } from '@/lib/routes';
 
 const WIDE_COLUMNS =
@@ -30,6 +37,22 @@ function HomeRow(
   );
 }
 
+function requestHref(item: MediaItem): string {
+  const libraryId = item.request?.libraryId;
+  return libraryId ? mediaHref({ ...item, id: libraryId, source: 'library' }) : mediaHref(item);
+}
+
+function RequestCard(props: { item: MediaItem }) {
+  return (
+    <BackdropCard
+      href={requestHref(props.item)}
+      title={props.item.title}
+      imageUrl={props.item.backdropUrl ?? props.item.posterUrl}
+      badge={props.item.request && REQUEST_BADGES[props.item.request.state]}
+    />
+  );
+}
+
 function MediaCard(props: { item: MediaItem }) {
   return (
     <BackdropCard
@@ -47,6 +70,9 @@ export default function Home() {
   const continueWatching = createMemo(() => getContinueWatching());
   const latestMovies = createMemo(() => getLatestItems('movie'));
   const latestShows = createMemo(() => getLatestItems('series'));
+  const recentRequests = createMemo(
+    async () => (await optional(getRecentRequests(), 'recent-requests')) ?? [],
+  );
 
   return (
     <Page
@@ -91,6 +117,11 @@ export default function Home() {
       <HomeRow title="Latest Shows" href="/shows" count={latestShows().length}>
         <For each={latestShows()} keyed={(item) => item.id}>
           {(item) => <MediaCard item={item()} />}
+        </For>
+      </HomeRow>
+      <HomeRow title="My Requests" count={recentRequests().length}>
+        <For each={recentRequests()} keyed={(item) => `${item.kind}:${item.id}`}>
+          {(item) => <RequestCard item={item()} />}
         </For>
       </HomeRow>
     </Page>

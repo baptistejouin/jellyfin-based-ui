@@ -57,3 +57,7 @@ export function getCatalogPerson(tmdbId: string): Promise<PersonDetails> {
 export function getCatalogFilmography(tmdbId: string): Promise<MediaItem[]> {
   return call((token) => api.getCatalogFilmography(token, tmdbId));
 }
+
+export function getRecentRequests(): Promise<MediaItem[]> {
+  return call((token) => api.getRecentRequests(token));
+}

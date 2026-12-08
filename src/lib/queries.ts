@@ -25,6 +25,7 @@ export const getFeaturedMovies = query(async () => {
 }, 'featured-movies');
 
 export const getRequestAccount = query(seerr.getRequestAccount, 'request-account');
+export const getRecentRequests = query(seerr.getRecentRequests, 'recent-requests');
 export const searchCatalog = query(seerr.searchCatalog, 'catalog-search');
 export const getCatalogDetails = query(seerr.getCatalogDetails, 'catalog-details');
 export const getCatalogSeasons = query(seerr.getCatalogSeasons, 'catalog-seasons');

@@ -8,6 +8,7 @@ import Button from './ui/Button';
 export default function SeasonRequestDialog(props: {
   title: string;
   seasons: SeasonAvailability[];
+  maxSeasons?: number;
   pending: boolean;
   error?: string;
   onSubmit: (seasons: number[]) => void;
@@ -15,8 +16,11 @@ export default function SeasonRequestDialog(props: {
 }) {
   const requestable = () =>
     props.seasons.filter((season) => season.state === 'requestable').map((season) => season.number);
-  const [selected, setSelected] = createSignal(() => new Set(requestable()));
-  const allSelected = () => selected().size === requestable().length;
+  const selectable = () => requestable().slice(0, props.maxSeasons);
+  const [selected, setSelected] = createSignal(() => new Set(selectable()));
+  const allSelected = () => selected().size === selectable().length;
+  const canSelect = (number: number) =>
+    selected().has(number) || props.maxSeasons === undefined || selected().size < props.maxSeasons;
 
   const toggle = (number: number) =>
     setSelected((current) => {
@@ -26,7 +30,7 @@ export default function SeasonRequestDialog(props: {
       return next;
     });
 
-  const toggleAll = () => setSelected(allSelected() ? new Set<number>() : new Set(requestable()));
+  const toggleAll = () => setSelected(allSelected() ? new Set<number>() : new Set(selectable()));
 
   const submitLabel = () => {
     const count = selected().size;
@@ -62,7 +66,9 @@ export default function SeasonRequestDialog(props: {
                 <input
                   type="checkbox"
                   class="size-4 accent-white"
-                  disabled={season().state !== 'requestable' || props.pending}
+                  disabled={
+                    season().state !== 'requestable' || !canSelect(season().number) || props.pending
+                  }
                   checked={
                     season().state === 'requestable'
                       ? selected().has(season().number)
@@ -92,6 +98,13 @@ export default function SeasonRequestDialog(props: {
         <p class="text-xs text-neutral-500">
           Partial seasons are already in your library. Their missing episodes can't be requested
           separately.
+        </p>
+      </Show>
+
+      <Show when={props.maxSeasons !== undefined && props.maxSeasons < requestable().length}>
+        <p class="text-xs text-neutral-500">
+          You can request {props.maxSeasons} more {props.maxSeasons === 1 ? 'season' : 'seasons'}{' '}
+          for now.
         </p>
       </Show>
 
