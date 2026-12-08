@@ -2,6 +2,7 @@ import { markSafeError } from '@solidjs/web';
 import { ZodError } from 'zod';
 
 import { ServiceError, type ServiceErrorCode } from '@/domain/errors';
+import { serviceCall } from '@/services/errors';
 
 export class SeerrHttpError extends Error {
   constructor(
@@ -23,12 +24,8 @@ function errorCode(error: unknown): ServiceErrorCode {
   return 'requests-unavailable';
 }
 
-export async function guard<T>(run: () => Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (error) {
-    const code = errorCode(error);
-    if (code !== 'unauthorized') console.error('[seerr]', error);
-    throw markSafeError(new ServiceError(code));
-  }
-}
+export const guard = serviceCall((error) => {
+  const code = errorCode(error);
+  if (code !== 'unauthorized') console.error('[seerr]', error);
+  return markSafeError(new ServiceError(code));
+});

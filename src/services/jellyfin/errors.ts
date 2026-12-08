@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 import { ServiceError } from '@/domain/errors';
+import { serviceCall } from '@/services/errors';
 
 function toServiceError(error: unknown): ServiceError {
   if (error instanceof ServiceError) return error;
@@ -11,10 +12,4 @@ function toServiceError(error: unknown): ServiceError {
   return new ServiceError('unknown', { cause: error });
 }
 
-export async function call<T>(request: () => Promise<T>): Promise<T> {
-  try {
-    return await request();
-  } catch (error) {
-    throw toServiceError(error);
-  }
-}
+export const call = serviceCall(toServiceError);

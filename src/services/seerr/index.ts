@@ -8,6 +8,7 @@ import type {
 } from '@/domain/media';
 import type { CatalogEpisode, RequestAccount, SeasonAvailability } from '@/domain/request';
 import { getAccessToken } from '@/services/jellyfin';
+import { serviceCall } from '@/services/errors';
 import * as api from './api';
 
 function fromWire(error: unknown): ServiceError {
@@ -16,12 +17,10 @@ function fromWire(error: unknown): ServiceError {
   return new ServiceError(code.success ? code.data : 'unknown', { cause: error });
 }
 
-async function call<T>(request: (token: string) => Promise<T>): Promise<T> {
-  try {
-    return await request(getAccessToken());
-  } catch (error) {
-    throw fromWire(error);
-  }
+const wireCall = serviceCall(fromWire);
+
+function call<T>(request: (token: string) => Promise<T>): Promise<T> {
+  return wireCall(() => request(getAccessToken()));
 }
 
 export function getRequestAccount(): Promise<RequestAccount> {
