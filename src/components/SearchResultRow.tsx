@@ -8,13 +8,19 @@ import Badge from './ui/Badge';
 
 const KIND_LABELS = { movie: 'Movie', series: 'Show' } as const;
 
-export default function SearchResultRow(props: { item: MediaItem }) {
+export function optionId(item: MediaItem): string {
+  return `search-option-${item.source}-${item.kind}-${item.id}`;
+}
+
+export default function SearchResultRow(props: { item: MediaItem; active: boolean }) {
   return (
     <a
       href={mediaHref(props.item)}
+      id={optionId(props.item)}
       role="option"
+      aria-selected={props.active ? 'true' : 'false'}
       tabindex="-1"
-      class="flex items-center gap-3 rounded-lg px-2 py-1.5 transition outline-none hover:bg-white/10 data-active:bg-white/10"
+      class="flex items-center gap-3 rounded-lg px-2 py-1.5 transition outline-none hover:bg-white/10 aria-selected:bg-white/10"
     >
       <div class="aspect-2/3 w-9 shrink-0 overflow-hidden rounded bg-neutral-800">
         <Show when={props.item.posterUrl}>

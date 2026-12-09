@@ -1,6 +1,6 @@
 import { For, Show } from 'solid-js';
 
-import type { ExternalLink, LibraryDetails } from '@/domain/media';
+import type { ExternalLink, DetailsCore } from '@/domain/media';
 import { formatDate, formatDuration, formatLanguage, formatMoney } from '@/lib/format';
 import Chips from './ui/Chips';
 import FactList, { Fact } from './ui/FactList';
@@ -27,7 +27,7 @@ export function LinkList(props: { links: ExternalLink[] }) {
   );
 }
 
-export default function DetailsPanel(props: { details: LibraryDetails; budget?: number }) {
+export default function DetailsPanel(props: { details: DetailsCore; budget?: number }) {
   const originalTitle = () =>
     props.details.originalTitle !== props.details.title ? props.details.originalTitle : undefined;
 

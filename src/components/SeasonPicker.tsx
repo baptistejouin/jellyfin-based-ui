@@ -1,22 +1,22 @@
 import { For } from 'solid-js';
 
 export default function SeasonPicker(props: {
-  seasons: { number: number; name: string; available: boolean }[];
-  selected: number | undefined;
-  hrefFor: (number: number) => string;
+  seasons: { param: string; name: string; available: boolean }[];
+  selected: string | undefined;
+  hrefFor: (param: string) => string;
 }) {
   return (
     <nav
       aria-label="Seasons"
       class="no-scrollbar -mx-px flex gap-2 overflow-x-auto overflow-y-hidden px-px py-px"
     >
-      <For each={props.seasons} keyed={(season) => season.number}>
+      <For each={props.seasons} keyed={(season) => season.param}>
         {(season) => (
           <a
-            href={props.hrefFor(season().number)}
+            href={props.hrefFor(season().param)}
             replace
             noscroll
-            aria-current={season().number === props.selected ? 'true' : undefined}
+            aria-current={season().param === props.selected ? 'true' : undefined}
             title={season().available ? undefined : 'Not in your library'}
             class={[
               'shrink-0 rounded-lg px-4 py-1.5 ring-1 ring-neutral-800',

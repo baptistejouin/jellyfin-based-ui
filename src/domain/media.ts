@@ -54,6 +54,7 @@ export type WatchItem = z.output<typeof WatchItem>;
 
 export const Person = z.object({
   id: z.string(),
+  source: MediaSource,
   name: z.string(),
   role: z.string().optional(),
   imageUrl: z.string().optional(),
@@ -116,7 +117,11 @@ export type MediaDetails = z.output<typeof MediaDetails>;
 
 export type CatalogExtras = Pick<MediaDetails, 'cast' | 'crew' | 'fullCreditsUrl' | 'budget'>;
 
-export type LibraryDetails = Omit<MediaDetails, keyof CatalogExtras>;
+export type Credits = Pick<MediaDetails, 'cast' | 'crew'>;
+
+export type DetailsCore = Omit<MediaDetails, keyof CatalogExtras>;
+
+export type LibraryDetails = DetailsCore & { credits: Credits };
 
 export const Season = z.object({
   id: z.string(),

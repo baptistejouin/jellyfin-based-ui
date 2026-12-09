@@ -46,12 +46,15 @@ export const SeerrRequestPermissions = z
 const SeerrQuotaEntry = z
   .object({
     limit: z.number().int().nullish(),
+    used: z.number().int().nullish(),
     remaining: z.number().int().nullish(),
+    restricted: z.boolean().nullish(),
     days: z.number().int().nullish(),
   })
-  .transform(({ limit, remaining, days }): RequestQuota | undefined => {
+  .transform(({ limit, used, remaining, restricted, days }): RequestQuota | undefined => {
     if (!limit) return undefined;
-    return { limit, remaining: Math.max(0, remaining ?? limit), days: days || undefined };
+    const left = restricted ? 0 : (remaining ?? limit - (used ?? 0));
+    return { limit, remaining: Math.max(0, left), days: days || undefined };
   });
 
 export const SeerrQuota = z.object({ movie: SeerrQuotaEntry, tv: SeerrQuotaEntry });
@@ -106,8 +109,9 @@ function mediaState(status: number | undefined): RequestState {
 }
 
 function latestRequestFailed(requests: SeerrMediaInfo['requests']): boolean {
-  if (!requests?.length) return false;
-  const latest = requests.reduce((last, request) => (request.id > last.id ? request : last));
+  const standard = requests?.filter((request) => !request.is4k) ?? [];
+  if (standard.length === 0) return false;
+  const latest = standard.reduce((last, request) => (request.id > last.id ? request : last));
   return latest.status === REQUEST_FAILED;
 }
 
@@ -313,6 +317,7 @@ const SeerrVideo = z.object({
 function tmdbPerson(person: SeerrPerson, role?: string | null): Person {
   return {
     id: String(person.id),
+    source: 'catalog',
     name: person.name,
     role: role || undefined,
     imageUrl: tmdbImage(person.profilePath, 'w185'),

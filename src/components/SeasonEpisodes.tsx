@@ -29,7 +29,7 @@ function Episodes(props: { seriesId: string; tmdbId?: string }) {
   const selected = createMemo(() => {
     const all = tabs();
     return (
-      all.find((tab) => String(tab.number) === searchParams.season) ??
+      all.find((tab) => tab.param === searchParams.season) ??
       all.find((tab) => tab.library && tab.library.id === nextEpisode()?.seasonId) ??
       all.find((tab) => tab.library && tab.library.unplayedCount > 0) ??
       all.find((tab) => tab.library) ??
@@ -42,15 +42,16 @@ function Episodes(props: { seriesId: string; tmdbId?: string }) {
     return season ? getEpisodes(props.seriesId, season.id) : [];
   });
   const catalogEpisodes = createMemo(() => {
-    const number = selected()?.number;
-    if (!props.tmdbId || !number) return undefined;
+    const tab = selected();
+    const number = tab?.number;
+    if (!props.tmdbId || !number || tab.param !== String(number)) return undefined;
     return optional(getCatalogEpisodes(props.tmdbId, number), 'catalog-episodes');
   });
   const slots = createMemo(() => mergeEpisodes(libraryEpisodes(), catalogEpisodes()));
   const start = createMemo(() => {
     const nextId = nextEpisode()?.id;
     return {
-      key: selected()?.number,
+      key: `${props.seriesId}:${selected()?.param}`,
       index: Math.max(
         0,
         slots().findIndex((slot) => slot.episode?.id === nextId),
@@ -62,12 +63,12 @@ function Episodes(props: { seriesId: string; tmdbId?: string }) {
     <>
       <SeasonPicker
         seasons={tabs().map((tab) => ({
-          number: tab.number,
+          param: tab.param,
           name: tab.name,
           available: tab.library !== undefined,
         }))}
-        selected={selected()?.number}
-        hrefFor={(number) => `?season=${number}`}
+        selected={selected()?.param}
+        hrefFor={(param) => `?season=${encodeURIComponent(param)}`}
       />
       <Loading fallback={<div class="skeleton aspect-5/1" />}>
         <div class={['transition-opacity', { 'opacity-50': isPending(() => slots()) }]}>

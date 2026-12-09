@@ -3,6 +3,8 @@ import type { z } from 'zod';
 
 import { SeerrHttpError } from './errors';
 
+const TIMEOUT_MS = 8000;
+
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
@@ -22,6 +24,7 @@ export async function seerrRequest<S extends z.ZodType>(
     method: options.method ?? 'GET',
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
   if (!response.ok) throw new SeerrHttpError(response.status, path);

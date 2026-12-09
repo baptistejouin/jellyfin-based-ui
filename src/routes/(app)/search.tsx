@@ -48,13 +48,14 @@ function CatalogResults(props: { term: string }) {
   const first = createMemo(() => searchCatalog(props.term, 1));
   const [pageCount, setPageCount] = createSignal(() => (props.term, 1));
   const hasMore = () => pageCount() < first().totalPages;
+  const candidates = () => (first().totalPages > 1 ? first().items : notInLibrary(first().items));
 
   const loadMore = () => {
     if (hasMore()) setPageCount((count) => count + 1);
   };
 
   return (
-    <ResultsState items={notInLibrary(first().items)} empty="No other movies or shows found.">
+    <ResultsState items={candidates()} empty="No other movies or shows found.">
       <div class="poster-grid">
         <Repeat count={pageCount()}>
           {(index) => {

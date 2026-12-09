@@ -1,6 +1,6 @@
 import { Loading, Show, type ParentProps } from 'solid-js';
 
-import type { CrewGroup, LibraryDetails } from '@/domain/media';
+import type { CrewGroup, DetailsCore } from '@/domain/media';
 import { primaryCredit } from '@/lib/credits';
 import CreditLinks from './CreditLinks';
 import HeroBackdrop from './HeroBackdrop';
@@ -8,7 +8,7 @@ import PosterViewer from './PosterViewer';
 import TitleLogo from './TitleLogo';
 
 export default function DetailHero(
-  props: ParentProps<{ details: LibraryDetails; crew: CrewGroup[] }>,
+  props: ParentProps<{ details: DetailsCore; crew: CrewGroup[] }>,
 ) {
   const credit = () => primaryCredit(props.crew);
 
@@ -51,7 +51,7 @@ export default function DetailHero(
 
           <p class="dot-list text-sm text-neutral-500">
             <Show when={props.details.year}>{(year) => <span>{year()}</span>}</Show>
-            <Loading fallback={null}>
+            <Loading fallback={null} on={props.details.id}>
               <Show when={credit()}>
                 {(credit) => (
                   <span>

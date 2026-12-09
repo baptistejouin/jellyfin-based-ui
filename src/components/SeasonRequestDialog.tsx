@@ -1,9 +1,15 @@
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
-import type { SeasonAvailability } from '@/domain/request';
+import type { RequestState, SeasonAvailability } from '@/domain/request';
 import { SEASON_STATES } from '@/lib/request-state';
 import Badge from './ui/Badge';
 import Button from './ui/Button';
+
+const HELD_STATES = new Set<RequestState>(['processing', 'partial', 'available']);
+
+function sameNumbers(a: number[], b: number[]) {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
 
 export default function SeasonRequestDialog(props: {
   title: string;
@@ -16,7 +22,9 @@ export default function SeasonRequestDialog(props: {
 }) {
   const requestable = () =>
     props.seasons.filter((season) => season.state === 'requestable').map((season) => season.number);
-  const selectable = () => requestable().slice(0, props.maxSeasons);
+  const selectable = createMemo(() => requestable().slice(0, props.maxSeasons), {
+    equals: sameNumbers,
+  });
   const [selected, setSelected] = createSignal(() => new Set(selectable()));
   const allSelected = () => selected().size === selectable().length;
   const canSelect = (number: number) =>
@@ -72,7 +80,7 @@ export default function SeasonRequestDialog(props: {
                   checked={
                     season().state === 'requestable'
                       ? selected().has(season().number)
-                      : season().state !== 'blocked'
+                      : HELD_STATES.has(season().state)
                   }
                   onChange={() => toggle(season().number)}
                 />

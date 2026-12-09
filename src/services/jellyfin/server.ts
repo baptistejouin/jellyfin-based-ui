@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { ServiceError } from '@/domain/errors';
 
+const TIMEOUT_MS = 8000;
 const AccessToken = z.string().regex(/^[A-Za-z0-9-]{16,128}$/);
 const CurrentUser = z.object({ Id: z.string().min(1) });
 
@@ -15,6 +16,7 @@ export async function verifyAccessToken(token: unknown): Promise<string> {
   try {
     response = await fetch(`${base}/Users/Me`, {
       headers: { Authorization: `MediaBrowser Token="${parsed.data}"` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (cause) {
     throw new ServiceError('unreachable', { cause });

@@ -46,11 +46,14 @@ export async function asSeerrUser<T>(
   run: (userId: number) => Promise<T>,
 ): Promise<T> {
   const jellyfinUserId = await verifyAccessToken(token);
+  const userId = await seerrUserId(jellyfinUserId);
   try {
-    return await run(await seerrUserId(jellyfinUserId));
+    return await run(userId);
   } catch (error) {
     if (!isSeerrStatus(error, 403)) throw error;
     linkedUsers.delete(jellyfinUserId);
-    return run(await seerrUserId(jellyfinUserId));
+    const relinked = await seerrUserId(jellyfinUserId);
+    if (relinked === userId) throw error;
+    return run(relinked);
   }
 }

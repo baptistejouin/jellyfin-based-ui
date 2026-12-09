@@ -6,6 +6,8 @@ export const ServiceErrorCode = z.enum([
   'unreachable',
   'playback-unavailable',
   'requests-unavailable',
+  'request-not-allowed',
+  'already-requested',
   'unknown',
 ]);
 export type ServiceErrorCode = z.output<typeof ServiceErrorCode>;

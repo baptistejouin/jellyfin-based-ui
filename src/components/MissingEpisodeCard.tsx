@@ -1,12 +1,13 @@
 import { Show } from 'solid-js';
 
 import type { CatalogEpisode } from '@/domain/request';
-import { formatDate } from '@/lib/format';
+import { formatDate, localDateMs } from '@/lib/format';
 import Badge from './ui/Badge';
 import ImageFrame from './ui/ImageFrame';
 
 function hasAired(airDate: string | undefined): boolean {
-  return !airDate || new Date(airDate).getTime() <= Date.now();
+  const ms = localDateMs(airDate);
+  return ms === undefined || ms <= Date.now();
 }
 
 export default function MissingEpisodeCard(props: { episode: CatalogEpisode }) {

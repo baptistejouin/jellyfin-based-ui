@@ -8,6 +8,8 @@ const ERROR_MESSAGES: Record<ServiceErrorCode, string> = {
   unreachable: "Can't reach the server.",
   'playback-unavailable': "This item can't be played right now.",
   'requests-unavailable': "Requests aren't available right now.",
+  'request-not-allowed': "You can't request this. You may have reached your request limit.",
+  'already-requested': 'This has already been requested.',
   unknown: 'Something went wrong. Please try again.',
 };
 

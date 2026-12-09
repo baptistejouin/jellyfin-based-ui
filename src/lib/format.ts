@@ -10,6 +10,13 @@ export function formatDate(iso: string | undefined): string | undefined {
   });
 }
 
+export function localDateMs(iso: string | undefined): number | undefined {
+  if (!iso) return undefined;
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const ms = day ? new Date(+day[1], +day[2] - 1, +day[3]).getTime() : Date.parse(iso);
+  return Number.isNaN(ms) ? undefined : ms;
+}
+
 export function yearsBetween(fromIso: string, toIso?: string): number {
   const from = new Date(fromIso);
   const to = toIso ? new Date(toIso) : new Date();

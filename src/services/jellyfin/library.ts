@@ -163,7 +163,7 @@ export function getFeaturedItems(ids: string[]): Promise<LibraryDetails[]> {
     const { data } = await getLibraryApi(getApi()).getItems({
       ...CARD_QUERY,
       ids,
-      fields: ['Overview', 'Genres'],
+      fields: ['Overview', 'Genres', 'People'],
     });
     const items = z.array(JellyfinDetails).parse(data.Items ?? []);
     return ids.flatMap((id) => items.find((item) => item.id === id) ?? []);

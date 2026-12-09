@@ -1,11 +1,14 @@
 import { z } from 'zod';
 
 import type {
+  Credits,
+  CrewGroup,
   Episode,
   LibraryDetails,
   MediaItem,
   MediaKind,
   MediaTrack,
+  Person,
   Season,
   Trailer,
   UserState,
@@ -85,6 +88,66 @@ function mediaItem(item: z.output<typeof JellyfinItem>): MediaItem {
 }
 
 export const JellyfinMedia = JellyfinItem.transform(mediaItem);
+
+const JellyfinPerson = z.object({
+  Id: z.string(),
+  Name: z.string().nullish(),
+  Role: z.string().nullish(),
+  Type: z.string().nullish(),
+  PrimaryImageTag: z.string().nullish(),
+});
+type JellyfinPerson = z.output<typeof JellyfinPerson>;
+
+const ON_SCREEN = new Set(['Actor', 'GuestStar']);
+
+const CREW_ROLES: Record<string, string> = {
+  Creator: 'Creator',
+  Director: 'Director',
+  Writer: 'Writer',
+  Producer: 'Producer',
+  Composer: 'Music',
+};
+const CREW_ORDER = Object.values(CREW_ROLES);
+
+function libraryPerson(person: JellyfinPerson, role: string | undefined): Person {
+  return {
+    id: person.Id,
+    source: 'library',
+    name: person.Name ?? 'Unknown',
+    role,
+    imageUrl: itemImage(person.Id, 'Primary', person.PrimaryImageTag, {
+      fillWidth: 120,
+      fillHeight: 120,
+    }),
+  };
+}
+
+function credits(people: JellyfinPerson[]): Credits {
+  const cast: Person[] = [];
+  const groups = new Map<string, Map<string, Person>>();
+  for (const person of people) {
+    const type = person.Type ?? 'Other';
+    if (ON_SCREEN.has(type)) {
+      cast.push(libraryPerson(person, person.Role || undefined));
+      continue;
+    }
+    const role = CREW_ROLES[type] ?? type;
+    const group = groups.get(role) ?? new Map<string, Person>();
+    groups.set(role, group);
+    if (!group.has(person.Id)) {
+      const detail = person.Role && person.Role !== type ? person.Role : undefined;
+      group.set(person.Id, libraryPerson(person, detail));
+    }
+  }
+  const rank = (role: string) => {
+    const index = CREW_ORDER.indexOf(role);
+    return index < 0 ? CREW_ORDER.length : index;
+  };
+  const crew: CrewGroup[] = [...groups]
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .map(([role, members]) => ({ role, people: [...members.values()] }));
+  return { cast, crew };
+}
 
 const JellyfinTrailer = z.object({ Name: z.string().nullish(), Url: z.string() });
 type JellyfinTrailer = z.output<typeof JellyfinTrailer>;
@@ -175,6 +238,7 @@ export const JellyfinDetails = JellyfinItem.extend({
   RemoteTrailers: z.array(JellyfinTrailer).nullish(),
   ProviderIds: z.record(z.string(), z.string().nullish()).nullish(),
   RunTimeTicks: z.number().nullish(),
+  People: z.array(JellyfinPerson).nullish(),
 }).transform(
   (item): LibraryDetails => ({
     ...mediaItem(item),
@@ -197,6 +261,7 @@ export const JellyfinDetails = JellyfinItem.extend({
     technical: technicalInfo(item.MediaSources?.[0]),
     trailer: trailer(item.RemoteTrailers ?? []),
     tmdbId: item.ProviderIds?.Tmdb ?? undefined,
+    credits: credits(item.People ?? []),
     userState: userState(item.UserData, item.RunTimeTicks),
   }),
 );

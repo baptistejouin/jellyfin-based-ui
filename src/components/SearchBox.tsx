@@ -18,7 +18,7 @@ import {
 import type { MediaItem } from '@/domain/media';
 import { errorMessage, useReportError } from '@/lib/errors';
 import { searchCatalog, searchLibrary } from '@/lib/queries';
-import SearchResultRow from './SearchResultRow';
+import SearchResultRow, { optionId } from './SearchResultRow';
 import GroupLabel from './ui/GroupLabel';
 
 const LIBRARY_LIMIT = 5;
@@ -28,10 +28,12 @@ const LISTBOX_ID = 'search-results';
 
 const notInLibrary = (items: MediaItem[]) => items.filter((item) => !item.request?.libraryId);
 
-function Group(props: ParentProps<{ title: string }>) {
+function Group(props: ParentProps<{ id: string; title: string }>) {
   return (
-    <div class="space-y-1">
-      <GroupLabel class="px-2 pt-2">{props.title}</GroupLabel>
+    <div role="group" aria-labelledby={props.id} class="space-y-1">
+      <GroupLabel id={props.id} class="px-2 pt-2">
+        {props.title}
+      </GroupLabel>
       {props.children}
     </div>
   );
@@ -49,40 +51,61 @@ function Empty(props: { text: string }) {
   return <p class="px-2 py-1.5 text-sm text-neutral-500">{props.text}</p>;
 }
 
-function CatalogError(props: { error: unknown }) {
+function GroupError(props: { error: unknown }) {
   useReportError('search', () => props.error);
   return <Empty text={errorMessage(props.error)} />;
 }
 
-function Results(props: { term: string }) {
+type ResultsProps = { term: string; activeId: string | undefined };
+
+function LibraryResults(props: ResultsProps) {
   const library = createMemo(() => searchLibrary(props.term));
+
+  return (
+    <div class={['transition-opacity', { 'opacity-60': isPending(() => library()) }]}>
+      <Show when={library().length > 0} fallback={<Empty text="No matches in your library." />}>
+        <For each={library().slice(0, LIBRARY_LIMIT)} keyed={(item) => item.id}>
+          {(item) => <SearchResultRow item={item()} active={optionId(item()) === props.activeId} />}
+        </For>
+      </Show>
+    </div>
+  );
+}
+
+function CatalogResults(props: ResultsProps) {
   const catalog = createMemo(() => searchCatalog(props.term, 1));
 
   return (
-    <div class={['space-y-2 transition-opacity', { 'opacity-60': isPending(() => library()) }]}>
-      <Group title="In your library">
-        <Loading fallback={<RowsSkeleton count={2} />}>
-          <Show when={library().length > 0} fallback={<Empty text="No matches in your library." />}>
-            <For each={library().slice(0, LIBRARY_LIMIT)} keyed={(item) => item.id}>
-              {(item) => <SearchResultRow item={item()} />}
-            </For>
-          </Show>
-        </Loading>
+    <div class={['transition-opacity', { 'opacity-60': isPending(() => catalog()) }]}>
+      <Show
+        when={notInLibrary(catalog().items).length > 0}
+        fallback={<Empty text="No other movies or shows found." />}
+      >
+        <For
+          each={notInLibrary(catalog().items).slice(0, CATALOG_LIMIT)}
+          keyed={(item) => `${item.kind}-${item.id}`}
+        >
+          {(item) => <SearchResultRow item={item()} active={optionId(item()) === props.activeId} />}
+        </For>
+      </Show>
+    </div>
+  );
+}
+
+function Results(props: ResultsProps) {
+  return (
+    <div class="space-y-2">
+      <Group id="search-group-library" title="In your library">
+        <Errored fallback={(error) => <GroupError error={error()} />}>
+          <Loading fallback={<RowsSkeleton count={2} />}>
+            <LibraryResults term={props.term} activeId={props.activeId} />
+          </Loading>
+        </Errored>
       </Group>
-      <Group title="Add to your library">
-        <Errored fallback={(error) => <CatalogError error={error()} />}>
+      <Group id="search-group-catalog" title="Add to your library">
+        <Errored fallback={(error) => <GroupError error={error()} />}>
           <Loading fallback={<RowsSkeleton count={3} />}>
-            <Show
-              when={notInLibrary(catalog().items).length > 0}
-              fallback={<Empty text="No other movies or shows found." />}
-            >
-              <For
-                each={notInLibrary(catalog().items).slice(0, CATALOG_LIMIT)}
-                keyed={(item) => `${item.kind}-${item.id}`}
-              >
-                {(item) => <SearchResultRow item={item()} />}
-              </For>
-            </Show>
+            <CatalogResults term={props.term} activeId={props.activeId} />
           </Loading>
         </Errored>
       </Group>
@@ -95,46 +118,58 @@ export default function SearchBox(props: { class?: string }) {
   const [input, setInput] = createSignal('');
   const [term, setTerm] = createSignal('');
   const [focused, setFocused] = createSignal(false);
-  const [active, setActive] = createSignal(-1);
+  const [activeId, setActiveId] = createSignal<string>();
+  const [dismissed, setDismissed] = createSignal(false);
   let root: HTMLDivElement | undefined;
   let field: HTMLInputElement | undefined;
   let listbox: HTMLDivElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const open = () => focused() && term() !== '';
+  const open = () => focused() && term() !== '' && !dismissed();
   const options = () => Array.from(listbox?.querySelectorAll<HTMLElement>('[role="option"]') ?? []);
+  const activeOption = () => {
+    const id = activeId();
+    return id ? options().find((option) => option.id === id) : undefined;
+  };
 
   createEffect(
-    () => active(),
-    (index) => {
-      options().forEach((option, i) => {
-        option.toggleAttribute('data-active', i === index);
-        if (i === index) option.scrollIntoView({ block: 'nearest' });
-      });
-    },
+    () => activeId(),
+    () => activeOption()?.scrollIntoView({ block: 'nearest' }),
   );
 
   onSettled(() => () => clearTimeout(timer));
 
   const close = () => {
     setFocused(false);
-    setActive(-1);
+    setActiveId(undefined);
     field?.blur();
   };
 
   const updateInput = (value: string) => {
     setInput(value);
-    setActive(-1);
+    setActiveId(undefined);
+    setDismissed(false);
     clearTimeout(timer);
-    timer = setTimeout(() => setTerm(value.trim()), DEBOUNCE_MS);
+    timer = setTimeout(() => {
+      setTerm(value.trim());
+      setActiveId(undefined);
+    }, DEBOUNCE_MS);
   };
 
   const clear = () => {
     clearTimeout(timer);
     setInput('');
     setTerm('');
-    setActive(-1);
+    setActiveId(undefined);
     field?.focus();
+  };
+
+  const moveActive = (step: 1 | -1) => {
+    const all = options();
+    if (all.length === 0) return;
+    const index = all.findIndex((option) => option.id === activeId());
+    const start = index < 0 && step < 0 ? 0 : index;
+    setActiveId(all[(start + step + all.length) % all.length].id);
   };
 
   const seeAll = () => {
@@ -145,20 +180,20 @@ export default function SearchBox(props: { class?: string }) {
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const count = options().length;
-    if (event.key === 'ArrowDown' && count > 0) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      setActive((index) => (index + 1) % count);
-    } else if (event.key === 'ArrowUp' && count > 0) {
-      event.preventDefault();
-      setActive((index) => (index <= 0 ? count - 1 : index - 1));
+      setDismissed(false);
+      moveActive(event.key === 'ArrowDown' ? 1 : -1);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      const option = options()[active()];
+      const option = open() ? activeOption() : undefined;
       if (option) option.click();
       else seeAll();
     } else if (event.key === 'Escape') {
-      close();
+      event.preventDefault();
+      if (!open()) return close();
+      setDismissed(true);
+      setActiveId(undefined);
     }
   };
 
@@ -195,6 +230,8 @@ export default function SearchBox(props: { class?: string }) {
             aria-label="Search movies and shows"
             aria-expanded={open() ? 'true' : 'false'}
             aria-controls={LISTBOX_ID}
+            aria-autocomplete="list"
+            aria-activedescendant={open() ? activeId() : undefined}
             class={[
               'h-10 w-full rounded-lg bg-white/15 pr-10 pl-10 text-sm text-white',
               '[&::-webkit-search-cancel-button]:appearance-none',
@@ -230,10 +267,6 @@ export default function SearchBox(props: { class?: string }) {
 
       <Show when={open()}>
         <div
-          ref={listbox}
-          id={LISTBOX_ID}
-          role="listbox"
-          aria-label="Search results"
           onClick={(event) => {
             if (event.target instanceof Element && event.target.closest('a')) close();
           }}
@@ -244,10 +277,13 @@ export default function SearchBox(props: { class?: string }) {
             'md:rounded-lg md:border md:border-neutral-800 md:bg-neutral-900 md:shadow-xl',
           ]}
         >
-          <Results term={term()} />
+          <div ref={listbox} id={LISTBOX_ID} role="listbox" aria-label="Search results">
+            <Results term={term()} activeId={activeId()} />
+          </div>
           <button
             type="button"
             class="mt-2 flex w-full items-center justify-between rounded-lg px-2 py-2 text-sm text-neutral-300 transition hover:bg-white/10 hover:text-white"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={seeAll}
           >
             See all results

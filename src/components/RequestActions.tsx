@@ -9,7 +9,7 @@ import { Show } from 'solid-js';
 
 import type { MediaDetails } from '@/domain/media';
 import type { RequestState, SeasonAvailability } from '@/domain/request';
-import { formatCountdown, formatDate } from '@/lib/format';
+import { formatCountdown, formatDate, localDateMs } from '@/lib/format';
 import { useNow } from '@/lib/now';
 import { useRequestAllowance, useRequestMedia } from '@/lib/request';
 import { mediaHref } from '@/lib/routes';
@@ -32,11 +32,7 @@ export default function RequestActions(props: {
   const allowance = useRequestAllowance(() => props.details.kind);
   const now = useNow();
 
-  const releaseMs = () => {
-    const date = props.details.releaseDate;
-    const ms = date ? Date.parse(date) : Number.NaN;
-    return Number.isNaN(ms) ? undefined : ms;
-  };
+  const releaseMs = () => localDateMs(props.details.releaseDate);
   const upcoming = () => {
     const ms = releaseMs();
     return ms !== undefined && ms > now();
@@ -91,14 +87,14 @@ export default function RequestActions(props: {
             disabled={upcoming()}
           />
         </Show>
-        <Show when={STATUS[state()]}>
+        <Show when={!canRequestMovie() && !requestableSeasons() && STATUS[state()]}>
           {(status) => {
             const Icon = dynamic(() => status().icon);
             return (
-              <span class="inline-flex items-center gap-2 text-sm text-neutral-400">
-                <Icon class="size-4" aria-hidden="true" />
+              <Button variant={requestVariant()} size="lg" disabled>
+                <Icon class="size-5" aria-hidden="true" />
                 {status().label}
-              </span>
+              </Button>
             );
           }}
         </Show>

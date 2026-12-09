@@ -21,7 +21,7 @@ export default function DetailPage(
       </DetailHero>
       <div class="page-x mt-12 space-y-16 sm:mt-8">
         {props.children}
-        <DetailTabs extras={extras()} technical={props.details.technical}>
+        <DetailTabs itemId={props.details.id} extras={extras()} technical={props.details.technical}>
           <DetailsPanel details={props.details} budget={extras().budget} />
         </DetailTabs>
       </div>
