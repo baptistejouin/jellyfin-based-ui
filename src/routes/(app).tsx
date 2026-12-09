@@ -1,9 +1,9 @@
 import { revalidate } from '@solidjs/router';
 import { Errored, Loading, type ParentProps } from 'solid-js';
 
-import NavBar, { TabBar } from '@/components/NavBar';
-import PageError from '@/components/PageError';
-import RequireAuth from '@/components/RequireAuth';
+import NavBar, { TabBar } from '@/components/layout/NavBar';
+import PageError from '@/components/layout/PageError';
+import RequireAuth from '@/components/layout/RequireAuth';
 import { useRevalidateOnFocus } from '@/lib/revalidate-on-focus';
 
 export default function AppLayout(props: ParentProps) {

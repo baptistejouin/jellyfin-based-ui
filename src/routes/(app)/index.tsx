@@ -1,11 +1,11 @@
 import { createMemo, For, Loading, Show, type ParentProps } from 'solid-js';
 
-import BackdropCard from '@/components/BackdropCard';
-import FeaturedHero, { heroHeight } from '@/components/FeaturedHero';
-import Page from '@/components/Page';
+import BackdropCard from '@/components/cards/BackdropCard';
+import FeaturedHero, { heroHeight } from '@/components/library/FeaturedHero';
+import Page from '@/components/layout/Page';
 import Carousel from '@/components/ui/Carousel';
 import Section from '@/components/ui/Section';
-import PlayableCard from '@/components/PlayableCard';
+import PlayableCard from '@/components/cards/PlayableCard';
 import type { MediaItem } from '@/domain/media';
 import { watchSubtitle, watchTimeLabel } from '@/lib/format';
 import { optional } from '@/lib/errors';

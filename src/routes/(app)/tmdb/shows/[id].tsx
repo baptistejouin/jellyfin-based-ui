@@ -1,8 +1,8 @@
 import { useParams } from '@solidjs/router';
 import { createMemo } from 'solid-js';
 
-import DetailPage from '@/components/DetailPage';
-import RequestActions from '@/components/RequestActions';
+import DetailPage from '@/components/detail/DetailPage';
+import RequestActions from '@/components/request/RequestActions';
 import { getCatalogDetails, getCatalogSeasons } from '@/lib/queries';
 
 export default function CatalogShow() {

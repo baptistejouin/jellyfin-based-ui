@@ -1,10 +1,10 @@
 import { useParams } from '@solidjs/router';
 import { createMemo, Show } from 'solid-js';
 
-import DetailPage from '@/components/DetailPage';
-import ItemActions from '@/components/ItemActions';
-import LibrarySeasonRequest from '@/components/LibrarySeasonRequest';
-import SeasonEpisodes from '@/components/SeasonEpisodes';
+import DetailPage from '@/components/detail/DetailPage';
+import ItemActions from '@/components/detail/ItemActions';
+import LibrarySeasonRequest from '@/components/request/LibrarySeasonRequest';
+import SeasonEpisodes from '@/components/episodes/SeasonEpisodes';
 import { getItemDetails } from '@/lib/queries';
 
 export default function ShowDetail() {

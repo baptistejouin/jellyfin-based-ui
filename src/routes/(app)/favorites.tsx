@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 
-import MediaSections from '@/components/MediaSections';
-import Page from '@/components/Page';
+import MediaSections from '@/components/library/MediaSections';
+import Page from '@/components/layout/Page';
 import ResultsState from '@/components/ui/ResultsState';
 import { getFavorites } from '@/lib/queries';
 

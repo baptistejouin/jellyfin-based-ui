@@ -3,7 +3,7 @@ import { createMemo, createSignal, Errored, isPending, Loading } from 'solid-js'
 
 import PlayerMessage from '@/components/player/PlayerMessage';
 import PlayerSpinner from '@/components/player/PlayerSpinner';
-import RequireAuth from '@/components/RequireAuth';
+import RequireAuth from '@/components/layout/RequireAuth';
 import VideoPlayer from '@/components/player/VideoPlayer';
 import type { PlaybackItem, PlaybackOptions } from '@/domain/playback';
 import { errorMessage } from '@/lib/errors';

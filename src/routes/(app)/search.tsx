@@ -10,10 +10,10 @@ import {
   type ParentProps,
 } from 'solid-js';
 
-import MediaSections from '@/components/MediaSections';
-import Page from '@/components/Page';
-import PosterCard, { PosterCardSkeleton } from '@/components/PosterCard';
-import SectionError from '@/components/SectionError';
+import MediaSections from '@/components/library/MediaSections';
+import Page from '@/components/layout/Page';
+import PosterCard, { PosterCardSkeleton } from '@/components/cards/PosterCard';
+import SectionError from '@/components/layout/SectionError';
 import GroupLabel from '@/components/ui/GroupLabel';
 import ResultsState from '@/components/ui/ResultsState';
 import type { MediaItem } from '@/domain/media';

@@ -1,8 +1,8 @@
 import { useParams } from '@solidjs/router';
 import { createMemo } from 'solid-js';
 
-import DetailPage from '@/components/DetailPage';
-import ItemActions from '@/components/ItemActions';
+import DetailPage from '@/components/detail/DetailPage';
+import ItemActions from '@/components/detail/ItemActions';
 import { getItemDetails } from '@/lib/queries';
 
 export default function MovieDetail() {
