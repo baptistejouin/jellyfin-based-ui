@@ -1,9 +1,16 @@
+import { defineFileRoute } from '@solidjs/router/fs';
 import { useParams } from '@solidjs/router';
 import { createMemo } from 'solid-js';
 
 import DetailPage from '@/components/detail/DetailPage';
 import RequestActions from '@/components/request/RequestActions';
 import { getCatalogDetails } from '@/lib/queries';
+
+export const route = defineFileRoute('/tmdb/movies/:id', {
+  preload: ({ params }) => {
+    void getCatalogDetails('movie', params.id);
+  },
+});
 
 export default function CatalogMovie() {
   const params = useParams<{ id: string }>();

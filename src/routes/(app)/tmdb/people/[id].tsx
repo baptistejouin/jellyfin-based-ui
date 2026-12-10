@@ -1,3 +1,4 @@
+import { defineFileRoute } from '@solidjs/router/fs';
 import { Title } from '@solidjs/meta';
 import { useParams } from '@solidjs/router';
 import { createMemo } from 'solid-js';
@@ -6,6 +7,13 @@ import MediaSections from '@/components/library/MediaSections';
 import PersonHeader from '@/components/credits/PersonHeader';
 import ResultsState from '@/components/ui/ResultsState';
 import { getCatalogFilmography, getCatalogPerson } from '@/lib/queries';
+
+export const route = defineFileRoute('/tmdb/people/:id', {
+  preload: ({ params }) => {
+    void getCatalogPerson(params.id);
+    void getCatalogFilmography(params.id);
+  },
+});
 
 export default function CatalogPersonDetail() {
   const params = useParams<{ id: string }>();

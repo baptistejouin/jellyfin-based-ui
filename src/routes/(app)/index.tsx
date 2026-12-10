@@ -1,3 +1,4 @@
+import { defineFileRoute } from '@solidjs/router/fs';
 import { createMemo, For, Loading, Show, type ParentProps } from 'solid-js';
 
 import BackdropCard from '@/components/cards/BackdropCard';
@@ -64,6 +65,15 @@ function MediaCard(props: { item: MediaItem }) {
     />
   );
 }
+
+export const route = defineFileRoute('/', {
+  preload: () => {
+    void getFeaturedMovies();
+    void getContinueWatching();
+    void getLatestItems('movie');
+    void getLatestItems('series');
+  },
+});
 
 export default function Home() {
   const featured = createMemo(() => getFeaturedMovies());
