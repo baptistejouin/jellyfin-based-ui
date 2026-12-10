@@ -11,6 +11,42 @@ function sameNumbers(a: number[], b: number[]) {
   return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
+function SeasonOption(props: {
+  season: SeasonAvailability;
+  selected: boolean;
+  selectable: boolean;
+  onToggle: () => void;
+}) {
+  const requestable = () => props.season.state === 'requestable';
+  const checked = () => (requestable() ? props.selected : HELD_STATES.has(props.season.state));
+
+  return (
+    <li>
+      <label
+        class={[
+          'flex items-center gap-3 rounded-lg px-3 py-2',
+          requestable() ? 'cursor-pointer hover:bg-white/5' : 'text-neutral-500',
+        ]}
+      >
+        <input
+          type="checkbox"
+          class="size-4 accent-white"
+          disabled={!requestable() || !props.selectable}
+          checked={checked()}
+          onChange={() => props.onToggle()}
+        />
+        <span class="flex-1">
+          <span class="text-sm font-medium">{props.season.name}</span>
+          <Show when={props.season.episodeCount > 0}>
+            <span class="text-xs text-neutral-500"> · {props.season.episodeCount} episodes</span>
+          </Show>
+        </span>
+        <Show when={SEASON_STATES[props.season.state]}>{(label) => <Badge>{label()}</Badge>}</Show>
+      </label>
+    </li>
+  );
+}
+
 export default function SeasonRequestDialog(props: {
   title: string;
   seasons: SeasonAvailability[];
@@ -62,42 +98,12 @@ export default function SeasonRequestDialog(props: {
       <ul class="max-h-[50vh] space-y-1 overflow-y-auto">
         <For each={props.seasons} keyed={(season) => season.number}>
           {(season) => (
-            <li>
-              <label
-                class={[
-                  'flex items-center gap-3 rounded-lg px-3 py-2',
-                  season().state === 'requestable'
-                    ? 'cursor-pointer hover:bg-white/5'
-                    : 'text-neutral-500',
-                ]}
-              >
-                <input
-                  type="checkbox"
-                  class="size-4 accent-white"
-                  disabled={
-                    season().state !== 'requestable' || !canSelect(season().number) || props.pending
-                  }
-                  checked={
-                    season().state === 'requestable'
-                      ? selected().has(season().number)
-                      : HELD_STATES.has(season().state)
-                  }
-                  onChange={() => toggle(season().number)}
-                />
-                <span class="flex-1">
-                  <span class="text-sm font-medium">{season().name}</span>
-                  <Show when={season().episodeCount > 0}>
-                    <span class="text-xs text-neutral-500">
-                      {' '}
-                      · {season().episodeCount} episodes
-                    </span>
-                  </Show>
-                </span>
-                <Show when={SEASON_STATES[season().state]}>
-                  {(label) => <Badge>{label()}</Badge>}
-                </Show>
-              </label>
-            </li>
+            <SeasonOption
+              season={season()}
+              selected={selected().has(season().number)}
+              selectable={canSelect(season().number) && !props.pending}
+              onToggle={() => toggle(season().number)}
+            />
           )}
         </For>
       </ul>
