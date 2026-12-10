@@ -3,6 +3,16 @@
 
 @theme {
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --animate-route-progress: route-progress 1.2s ease-in-out infinite;
+
+  @keyframes route-progress {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 }
 
 @utility no-scrollbar {
