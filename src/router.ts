@@ -4,5 +4,5 @@ import { fileRoutes } from '@solidjs/router/fs';
 
 export const Router = createRouter({
   routes: fileRoutes(pageRoutes),
-  preloadLinks: intentPreload(),
+  preloadLinks: intentPreload({ delay: 100 }),
 });
