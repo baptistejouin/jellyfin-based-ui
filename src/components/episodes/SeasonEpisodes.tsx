@@ -1,63 +1,18 @@
-import { useSearchParams } from '@solidjs/router';
-import { createMemo, For, isPending, Loading, Show } from 'solid-js';
+import { For, isPending, Loading, Show } from 'solid-js';
 
-import { mergeEpisodes, mergeSeasons } from '@/lib/episodes';
-import { optional } from '@/lib/errors';
 import { formatDuration } from '@/lib/format';
-import {
-  getCatalogEpisodes,
-  getCatalogSeasons,
-  getEpisodes,
-  getNextEpisode,
-  getSeasons,
-} from '@/lib/queries';
 import MissingEpisodeCard from '@/components/cards/MissingEpisodeCard';
 import PlayableCard from '@/components/cards/PlayableCard';
 import SeasonPicker from './SeasonPicker';
+import { useSeasonEpisodes } from './use-season-episodes';
 import Carousel from '@/components/ui/Carousel';
 import Section from '@/components/ui/Section';
 
 function Episodes(props: { seriesId: string; tmdbId?: string }) {
-  const [searchParams] = useSearchParams<{ season?: string }>();
-  const librarySeasons = createMemo(() => getSeasons(props.seriesId));
-  const catalogSeasons = createMemo(() =>
-    props.tmdbId ? optional(getCatalogSeasons(props.tmdbId), 'catalog-seasons') : undefined,
+  const { tabs, selected, slots, start } = useSeasonEpisodes(
+    () => props.seriesId,
+    () => props.tmdbId,
   );
-  const nextEpisode = createMemo(() => optional(getNextEpisode(props.seriesId), 'next-episode'));
-  const tabs = createMemo(() => mergeSeasons(librarySeasons(), catalogSeasons()));
-
-  const selected = createMemo(() => {
-    const all = tabs();
-    return (
-      all.find((tab) => tab.param === searchParams.season) ??
-      all.find((tab) => tab.library && tab.library.id === nextEpisode()?.seasonId) ??
-      all.find((tab) => tab.library && tab.library.unplayedCount > 0) ??
-      all.find((tab) => tab.library) ??
-      all[0]
-    );
-  });
-
-  const libraryEpisodes = createMemo(() => {
-    const season = selected()?.library;
-    return season ? getEpisodes(props.seriesId, season.id) : [];
-  });
-  const catalogEpisodes = createMemo(() => {
-    const tab = selected();
-    const number = tab?.number;
-    if (!props.tmdbId || !number || tab.param !== String(number)) return undefined;
-    return optional(getCatalogEpisodes(props.tmdbId, number), 'catalog-episodes');
-  });
-  const slots = createMemo(() => mergeEpisodes(libraryEpisodes(), catalogEpisodes()));
-  const start = createMemo(() => {
-    const nextId = nextEpisode()?.id;
-    return {
-      key: `${props.seriesId}:${selected()?.param}`,
-      index: Math.max(
-        0,
-        slots().findIndex((slot) => slot.episode?.id === nextId),
-      ),
-    };
-  });
 
   return (
     <>

@@ -9,11 +9,10 @@ import { Show } from 'solid-js';
 
 import type { MediaDetails } from '@/domain/media';
 import type { RequestState, SeasonAvailability } from '@/domain/request';
-import { formatCountdown, formatDate, localDateMs } from '@/lib/format';
-import { useNow } from '@/lib/now';
 import { useRequestAllowance, useRequestMedia } from '@/lib/request';
 import { mediaHref } from '@/lib/routes';
 import SeasonRequestButton from './SeasonRequestButton';
+import { useReleaseCountdown } from './use-release-countdown';
 import Button, { LinkButton } from '@/components/ui/Button';
 import TrailerButton from '@/components/detail/TrailerButton';
 
@@ -30,19 +29,10 @@ export default function RequestActions(props: {
 }) {
   const request = useRequestMedia();
   const allowance = useRequestAllowance(() => props.details.kind);
-  const now = useNow();
-
-  const releaseMs = () => localDateMs(props.details.releaseDate);
-  const upcoming = () => {
-    const ms = releaseMs();
-    return ms !== undefined && ms > now();
-  };
-  const countdown = () => {
-    const ms = releaseMs();
-    if (ms === undefined || !upcoming()) return undefined;
-    const verb = props.details.kind === 'series' ? 'Premieres' : 'Releases';
-    return `${verb} in ${formatCountdown(ms, now())} · ${formatDate(props.details.releaseDate)}`;
-  };
+  const { upcoming, countdown } = useReleaseCountdown(
+    () => props.details.kind,
+    () => props.details.releaseDate,
+  );
 
   const state = () => props.details.request?.state ?? 'requestable';
   const libraryHref = () => {

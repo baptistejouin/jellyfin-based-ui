@@ -2,9 +2,10 @@ import Film from '@lucide/solid/icons/film';
 import Heart from '@lucide/solid/icons/heart';
 import House from '@lucide/solid/icons/house';
 import Tv from '@lucide/solid/icons/tv';
-import { For, onSettled } from 'solid-js';
+import { For } from 'solid-js';
 
 import SearchBox from '@/components/search/SearchBox';
+import { useHeaderHeight } from './use-header-height';
 import UserMenu from './UserMenu';
 
 const NAV_LINKS = [
@@ -17,16 +18,7 @@ const NAV_LINKS = [
 export default function NavBar() {
   let header: HTMLElement | undefined;
 
-  onSettled(() => {
-    const observer = new ResizeObserver(([entry]) => {
-      document.documentElement.style.setProperty(
-        '--header-height',
-        `${entry.borderBoxSize[0].blockSize}px`,
-      );
-    });
-    if (header) observer.observe(header);
-    return () => observer.disconnect();
-  });
+  useHeaderHeight(() => header);
 
   return (
     <header ref={header} class="relative z-50 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">

@@ -1,25 +1,16 @@
 import { revalidate } from '@solidjs/router';
-import { createMemo, createSignal, Errored, Loading, Show, useContext } from 'solid-js';
+import { createMemo, Errored, Loading, Show, useContext } from 'solid-js';
 
 import type { RequestAllowance } from '@/domain/request';
 import type { User } from '@/domain/user';
 import { optional, useReportError } from '@/lib/errors';
-import { refreshLibrary } from '@/lib/mutations';
 import { getCurrentUser, getRequestAccount } from '@/lib/queries';
 import { dashboardUrl } from '@/lib/routes';
 import { SessionContext } from '@/lib/session';
 import Avatar from '@/components/ui/Avatar';
 import Menu, { MenuItem, menuItemClass, MenuLabel, MenuSeparator } from '@/components/ui/Menu';
 import OutboundLink from '@/components/ui/OutboundLink';
-
-const REFRESH_LABELS = {
-  idle: 'Refresh library',
-  pending: 'Starting scan…',
-  started: 'Library scan started',
-  failed: "Couldn't start the scan",
-};
-
-type RefreshState = keyof typeof REFRESH_LABELS;
+import { REFRESH_LABELS, useLibraryRefresh } from './use-library-refresh';
 
 function allowanceLabel(allowance: RequestAllowance, unit: string): string {
   if (!allowance.allowed) return 'Not allowed';
@@ -74,18 +65,7 @@ function RequestAllowances() {
 
 function AccountMenu(props: { user?: User | null; onRetry?: () => void }) {
   const session = useContext(SessionContext);
-  const [refresh, setRefresh] = createSignal<RefreshState>('idle');
-
-  const startRefresh = async () => {
-    setRefresh('pending');
-    try {
-      await refreshLibrary();
-      setRefresh('started');
-    } catch {
-      setRefresh('failed');
-    }
-    setTimeout(() => setRefresh('idle'), 3000);
-  };
+  const refresh = useLibraryRefresh();
 
   return (
     <Menu
@@ -114,8 +94,8 @@ function AccountMenu(props: { user?: User | null; onRetry?: () => void }) {
       <RequestAllowances />
 
       <Show when={props.user?.isAdmin}>
-        <MenuItem disabled={refresh() !== 'idle'} onClick={startRefresh}>
-          {REFRESH_LABELS[refresh()]}
+        <MenuItem disabled={refresh.state() !== 'idle'} onClick={refresh.start}>
+          {REFRESH_LABELS[refresh.state()]}
         </MenuItem>
         <OutboundLink role="menuitem" class={menuItemClass} href={dashboardUrl()}>
           Jellyfin dashboard

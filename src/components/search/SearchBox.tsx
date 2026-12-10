@@ -1,14 +1,11 @@
 import SearchIcon from '@lucide/solid/icons/search';
 import X from '@lucide/solid/icons/x';
-import { useNavigate } from '@solidjs/router';
 import {
   createMemo,
-  createSignal,
   Errored,
   For,
   isPending,
   Loading,
-  onSettled,
   Repeat,
   Show,
   type ParentProps,
@@ -18,11 +15,11 @@ import type { MediaItem } from '@/domain/media';
 import { errorMessage, useReportError } from '@/lib/errors';
 import { searchCatalog, searchLibrary } from '@/lib/queries';
 import SearchResultRow from './SearchResultRow';
+import { useSearchBox } from './use-search-box';
 import GroupLabel from '@/components/ui/GroupLabel';
 
 const LIBRARY_LIMIT = 5;
 const CATALOG_LIMIT = 6;
-const DEBOUNCE_MS = 250;
 const RESULTS_ID = 'search-results';
 
 const notInLibrary = (items: MediaItem[]) => items.filter((item) => !item.request?.libraryId);
@@ -113,84 +110,18 @@ function Results(props: ResultsProps) {
 }
 
 export default function SearchBox(props: { class?: string }) {
-  const navigate = useNavigate();
-  const [input, setInput] = createSignal('');
-  const [term, setTerm] = createSignal('');
-  const [focused, setFocused] = createSignal(false);
-  const [dismissed, setDismissed] = createSignal(false);
   let root: HTMLDivElement | undefined;
   let field: HTMLInputElement | undefined;
   let panel: HTMLDivElement | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  const open = () => focused() && term() !== '' && !dismissed();
-  const items = () => Array.from(panel?.querySelectorAll<HTMLElement>('a[href], button') ?? []);
-
-  onSettled(() => () => clearTimeout(timer));
-
-  const close = () => {
-    setFocused(false);
-    field?.blur();
-  };
-
-  const updateInput = (value: string) => {
-    setInput(value);
-    setDismissed(false);
-    clearTimeout(timer);
-    timer = setTimeout(() => setTerm(value.trim()), DEBOUNCE_MS);
-  };
-
-  const clear = () => {
-    clearTimeout(timer);
-    setInput('');
-    setTerm('');
-    field?.focus();
-  };
-
-  const moveFocus = (step: 1 | -1) => {
-    const all = items();
-    const index = all.findIndex((item) => item === document.activeElement);
-    const next = index + step;
-    if (next < 0) field?.focus();
-    else all[Math.min(next, all.length - 1)]?.focus();
-  };
-
-  const seeAll = () => {
-    const q = input().trim();
-    if (!q) return;
-    close();
-    navigate(`/search?q=${encodeURIComponent(q)}`);
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    const inField = event.target === field;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      setDismissed(false);
-      moveFocus(event.key === 'ArrowDown' ? 1 : -1);
-    } else if (event.key === 'Enter' && inField) {
-      event.preventDefault();
-      seeAll();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      if (inField && !open()) return close();
-      setDismissed(true);
-      field?.focus();
-    }
-  };
-
-  const onFocusOut = (event: FocusEvent) => {
-    const next = event.relatedTarget;
-    if (!(next instanceof Node) || !root?.contains(next)) setFocused(false);
-  };
+  const search = useSearchBox({ root: () => root, field: () => field, panel: () => panel });
 
   return (
     <div
       ref={root}
-      data-open={focused() ? '' : undefined}
-      onFocusIn={() => setFocused(true)}
-      onFocusOut={onFocusOut}
-      onKeyDown={onKeyDown}
+      data-open={search.focused() ? '' : undefined}
+      onFocusIn={search.onFocusIn}
+      onFocusOut={search.onFocusOut}
+      onKeyDown={search.onKeyDown}
       class={[
         'relative',
         'max-md:data-open:fixed max-md:data-open:inset-0 max-md:data-open:flex max-md:data-open:flex-col',
@@ -217,40 +148,40 @@ export default function SearchBox(props: { class?: string }) {
               'transition outline-none placeholder:text-neutral-300',
               'hover:bg-white/25 focus:bg-white/25 focus:ring-2 focus:ring-white',
             ]}
-            value={input()}
-            onInput={(e) => updateInput(e.currentTarget.value)}
+            value={search.input()}
+            onInput={(e) => search.updateInput(e.currentTarget.value)}
           />
-          <Show when={input()}>
+          <Show when={search.input()}>
             <button
               type="button"
               aria-label="Clear search"
               class="absolute top-1/2 right-2.5 grid size-6 -translate-y-1/2 place-items-center rounded-full text-neutral-300 transition hover:text-white"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={clear}
+              onClick={search.clear}
             >
               <X class="size-4" aria-hidden="true" />
             </button>
           </Show>
         </div>
-        <Show when={focused()}>
+        <Show when={search.focused()}>
           <button
             type="button"
             class="text-sm font-semibold text-neutral-300 transition hover:text-white md:hidden"
-            onClick={close}
+            onClick={search.close}
           >
             Cancel
           </button>
         </Show>
       </div>
 
-      <Show when={open()}>
+      <Show when={search.open()}>
         <div
           ref={panel}
           id={RESULTS_ID}
           role="region"
           aria-label="Search results"
           onClick={(event) => {
-            if (event.target instanceof Element && event.target.closest('a')) close();
+            if (event.target instanceof Element && event.target.closest('a')) search.close();
           }}
           class={[
             'overflow-y-auto overscroll-contain p-2 [text-shadow:none]',
@@ -259,12 +190,12 @@ export default function SearchBox(props: { class?: string }) {
             'md:rounded-lg md:border md:border-neutral-800 md:bg-neutral-900 md:shadow-xl',
           ]}
         >
-          <Results term={term()} />
+          <Results term={search.term()} />
           <button
             type="button"
             class="mt-2 flex w-full items-center justify-between rounded-lg px-2 py-2 text-sm text-neutral-300 transition outline-none hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"
             onMouseDown={(e) => e.preventDefault()}
-            onClick={seeAll}
+            onClick={search.seeAll}
           >
             See all results
             <kbd class="text-xs text-neutral-500">↵</kbd>

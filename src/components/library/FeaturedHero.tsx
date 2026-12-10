@@ -1,6 +1,6 @@
 import Heart from '@lucide/solid/icons/heart';
 import Play from '@lucide/solid/icons/play';
-import { createSignal, For, Loading, onSettled, Show } from 'solid-js';
+import { For, Loading, Show } from 'solid-js';
 
 import type { LibraryDetails } from '@/domain/media';
 import { primaryCredit, useCatalogExtras } from '@/lib/credits';
@@ -13,6 +13,7 @@ import { LinkButton } from '@/components/ui/Button';
 import HeroBackdrop from '@/components/detail/HeroBackdrop';
 import TitleLogo from '@/components/detail/TitleLogo';
 import ToggleButton from '@/components/ui/ToggleButton';
+import { useAutoplaySlides } from './use-autoplay-slides';
 
 const AUTOPLAY_MS = 8000;
 
@@ -124,43 +125,26 @@ function Slide(props: { item: LibraryDetails; index: number; total: number }) {
 }
 
 export default function FeaturedHero(props: { items: LibraryDetails[] }) {
-  const [active, setActive] = createSignal(0);
-  const [paused, setPaused] = createSignal(false);
   let track: HTMLDivElement | undefined;
-
-  const goTo = (index: number) => {
-    if (!track) return;
-    track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
-  };
-
-  const onScroll = () => {
-    if (!track) return;
-    setActive(Math.round(track.scrollLeft / track.clientWidth));
-  };
-
-  onSettled(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => {
-      const total = props.items.length;
-      if (paused() || document.hidden || total < 2) return;
-      goTo((active() + 1) % total);
-    }, AUTOPLAY_MS);
-    return () => clearInterval(timer);
-  });
+  const slides = useAutoplaySlides(
+    () => track,
+    () => props.items.length,
+    AUTOPLAY_MS,
+  );
 
   return (
     <section
       class="relative"
       aria-roledescription="carousel"
       aria-label="Featured movies"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocusIn={() => setPaused(true)}
-      onFocusOut={() => setPaused(false)}
+      onPointerEnter={slides.pause}
+      onPointerLeave={slides.resume}
+      onFocusIn={slides.pause}
+      onFocusOut={slides.resume}
     >
       <div
         ref={track}
-        onScroll={onScroll}
+        onScroll={slides.onScroll}
         class="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
       >
         <For each={props.items} keyed={(item) => item.id}>
@@ -175,9 +159,9 @@ export default function FeaturedHero(props: { items: LibraryDetails[] }) {
               <button
                 type="button"
                 aria-label={`Show ${item().title}`}
-                aria-current={active() === i() ? 'true' : undefined}
+                aria-current={slides.active() === i() ? 'true' : undefined}
                 class="h-1.5 w-1.5 rounded-full bg-white/40 transition-all hover:bg-white/70 aria-current:w-6 aria-current:bg-white"
-                onClick={() => goTo(i())}
+                onClick={() => slides.goTo(i())}
               />
             )}
           </For>
