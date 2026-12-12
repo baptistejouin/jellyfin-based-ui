@@ -4,11 +4,12 @@ import { createMemo } from 'solid-js';
 
 import DetailPage from '@/components/detail/DetailPage';
 import RequestActions from '@/components/request/RequestActions';
-import { getCatalogDetails } from '@/lib/queries';
+import { getCatalogDetails, getRequestAccount } from '@/lib/queries';
 
 export const route = defineFileRoute('/tmdb/movies/:id', {
   preload: ({ params }) => {
     void getCatalogDetails('movie', params.id);
+    void getRequestAccount();
   },
 });
 

@@ -7,10 +7,10 @@ import MediaPanel from './MediaPanel';
 import Tabs, { Tab } from '@/components/ui/Tabs';
 
 export default function DetailTabs(
-  props: ParentProps<{ itemId: string; extras: CatalogExtras; technical?: TechnicalInfo }>,
+  props: ParentProps<{ extras: CatalogExtras; technical?: TechnicalInfo }>,
 ) {
   return (
-    <Loading fallback={<div class="skeleton h-48" />} on={props.itemId}>
+    <Loading fallback={<div class="skeleton h-48" />}>
       <Tabs label="About">
         <Show when={props.extras.cast.length > 0}>
           <Tab id="cast" label="Cast">

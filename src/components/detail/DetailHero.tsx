@@ -51,7 +51,7 @@ export default function DetailHero(
 
           <p class="dot-list text-sm text-neutral-500">
             <Show when={props.details.year}>{(year) => <span>{year()}</span>}</Show>
-            <Loading fallback={null} on={props.details.id}>
+            <Loading fallback={null}>
               <Show when={credit()}>
                 {(credit) => (
                   <span>
