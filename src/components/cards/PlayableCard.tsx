@@ -53,7 +53,7 @@ export default function PlayableCard(
               <a
                 href={href()}
                 tabindex="-1"
-                aria-hidden="true"
+                aria-label={props.title}
                 class="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent outline-none"
               />
               <a
