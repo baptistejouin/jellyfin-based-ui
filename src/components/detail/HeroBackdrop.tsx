@@ -1,19 +1,24 @@
 import { Show, type ParentProps } from 'solid-js';
 
 import type { MediaDetails } from '@/domain/media';
+import { blurhashBackground } from '@/lib/blurhash';
+import FadeImage from '@/components/ui/FadeImage';
 
 export default function HeroBackdrop(
   props: ParentProps<{
-    details: Pick<MediaDetails, 'heroUrl' | 'backdropUrl'>;
+    details: Pick<MediaDetails, 'heroUrl' | 'backdropUrl' | 'backdropBlurhash'>;
     lazy?: boolean;
     class?: string;
   }>,
 ) {
   return (
     <>
+      <Show when={blurhashBackground(props.details.backdropBlurhash)}>
+        {(style) => <div class="absolute inset-0" style={style()} />}
+      </Show>
       <Show when={props.details.heroUrl}>
         {(url) => (
-          <img
+          <FadeImage
             src={url()}
             srcset={
               props.details.backdropUrl
@@ -25,7 +30,10 @@ export default function HeroBackdrop(
             loading={props.lazy ? 'lazy' : 'eager'}
             fetchpriority={props.lazy ? 'auto' : 'high'}
             decoding="async"
-            class={['absolute inset-0 size-full object-cover', props.class]}
+            class={[
+              'absolute inset-0 size-full object-cover transition-opacity duration-500',
+              props.class,
+            ]}
           />
         )}
       </Show>

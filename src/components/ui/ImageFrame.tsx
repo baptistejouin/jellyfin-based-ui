@@ -1,26 +1,33 @@
 import type { JSX } from '@solidjs/web';
 import { Show, type ParentProps } from 'solid-js';
 
+import { blurhashBackground } from '@/lib/blurhash';
+import FadeImage from './FadeImage';
+
 export default function ImageFrame(
   props: ParentProps<{
     src?: string;
+    blurhash?: string;
     class: string;
     interactive?: boolean;
     fallback?: JSX.Element;
   }>,
 ) {
   return (
-    <div class={['relative overflow-hidden rounded-lg bg-neutral-900', props.class]}>
+    <div
+      class={['relative overflow-hidden rounded-lg bg-neutral-900', props.class]}
+      style={blurhashBackground(props.blurhash)}
+    >
       <Show when={props.src} fallback={props.fallback}>
         {(url) => (
-          <img
+          <FadeImage
             src={url()}
             alt=""
             loading="lazy"
             decoding="async"
             class={[
-              'size-full object-cover',
-              { 'transition duration-300 group-hover:scale-[1.03]': props.interactive },
+              'size-full object-cover transition-[opacity,scale] duration-300',
+              { 'group-hover:scale-[1.03]': props.interactive },
             ]}
           />
         )}

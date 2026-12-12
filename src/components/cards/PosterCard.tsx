@@ -13,6 +13,7 @@ export default function PosterCard(props: { item: MediaItem }) {
     <a href={mediaHref(props.item)} class="group block">
       <ImageFrame
         src={props.item.posterUrl}
+        blurhash={props.item.posterBlurhash}
         class="aspect-2/3"
         interactive
         fallback={

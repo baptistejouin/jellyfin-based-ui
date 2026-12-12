@@ -14,6 +14,7 @@ export default function PlayableCard(
     id: string;
     title: string;
     imageUrl?: string;
+    imageBlurhash?: string;
     progress: number;
     played: boolean;
     remaining?: string;
@@ -27,7 +28,12 @@ export default function PlayableCard(
 
   return (
     <article class="group">
-      <ImageFrame src={props.imageUrl} class="aspect-video" interactive>
+      <ImageFrame
+        src={props.imageUrl}
+        blurhash={props.imageBlurhash}
+        class="aspect-video"
+        interactive
+      >
         <Show
           when={props.href}
           fallback={

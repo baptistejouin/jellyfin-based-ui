@@ -8,7 +8,9 @@ export default function BackdropCard(props: {
   href: string;
   title: string;
   imageUrl?: string;
+  imageBlurhash?: string;
   thumbUrl?: string;
+  thumbBlurhash?: string;
   logoUrl?: string;
   subtitle?: string;
   progress?: number;
@@ -16,7 +18,12 @@ export default function BackdropCard(props: {
 }) {
   return (
     <a href={props.href} class="group block">
-      <ImageFrame src={props.thumbUrl ?? props.imageUrl} class="aspect-video" interactive>
+      <ImageFrame
+        src={props.thumbUrl ?? props.imageUrl}
+        blurhash={props.thumbUrl ? props.thumbBlurhash : props.imageBlurhash}
+        class="aspect-video"
+        interactive
+      >
         <Show when={!props.thumbUrl} fallback={<span class="sr-only">{props.title}</span>}>
           <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent" />
           <div class="absolute inset-x-0 bottom-0 p-3">

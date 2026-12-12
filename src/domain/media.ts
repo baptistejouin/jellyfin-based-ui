@@ -21,8 +21,11 @@ export const MediaItem = z.object({
   title: z.string(),
   year: z.number().optional(),
   posterUrl: z.string().optional(),
+  posterBlurhash: z.string().optional(),
   backdropUrl: z.string().optional(),
+  backdropBlurhash: z.string().optional(),
   thumbUrl: z.string().optional(),
+  thumbBlurhash: z.string().optional(),
   logoUrl: z.string().optional(),
   played: z.boolean(),
   request: RequestStatus.optional(),
@@ -45,6 +48,7 @@ export const WatchItem = z.object({
   seasonNumber: z.number().optional(),
   episodeNumber: z.number().optional(),
   imageUrl: z.string().optional(),
+  imageBlurhash: z.string().optional(),
   logoUrl: z.string().optional(),
   progress: z.number().min(0).max(1),
   remainingMinutes: z.number().optional(),
@@ -138,6 +142,7 @@ export const Episode = z.object({
   overview: z.string().optional(),
   runtimeMinutes: z.number().optional(),
   thumbUrl: z.string().optional(),
+  thumbBlurhash: z.string().optional(),
   userState: UserState,
 });
 export type Episode = z.output<typeof Episode>;

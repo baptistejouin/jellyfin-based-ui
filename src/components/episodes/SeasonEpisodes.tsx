@@ -39,6 +39,7 @@ function Episodes(props: { seriesId: string; tmdbId?: string }) {
                       id={episode().id}
                       title={episode().title}
                       imageUrl={episode().thumbUrl}
+                      imageBlurhash={episode().thumbBlurhash}
                       progress={episode().userState.progress}
                       played={episode().userState.played}
                     >

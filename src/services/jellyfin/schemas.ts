@@ -37,6 +37,27 @@ function itemImage(
     : undefined;
 }
 
+const JellyfinBlurHashes = z.record(z.string(), z.record(z.string(), z.string())).nullish();
+type JellyfinBlurHashes = z.output<typeof JellyfinBlurHashes>;
+
+function blurhash(hashes: JellyfinBlurHashes, type: string, tag: string | null | undefined) {
+  return tag ? hashes?.[type]?.[tag] : undefined;
+}
+
+type ImageCandidate = [id: string | null | undefined, type: string, tag: string | null | undefined];
+
+function firstImage(
+  hashes: JellyfinBlurHashes,
+  size: Record<string, number>,
+  candidates: ImageCandidate[],
+) {
+  for (const [id, type, tag] of candidates) {
+    const url = itemImage(id, type, tag, size);
+    if (url) return { url, blurhash: blurhash(hashes, type, tag) };
+  }
+  return undefined;
+}
+
 function minutes(ticks: number | null | undefined) {
   return ticks ? Math.max(1, Math.round(ticks / TICKS_PER_MINUTE)) : undefined;
 }
@@ -69,6 +90,7 @@ const JellyfinItem = z.object({
   ProductionYear: z.number().nullish(),
   ImageTags: z.record(z.string(), z.string()).nullish(),
   BackdropImageTags: z.array(z.string()).nullish(),
+  ImageBlurHashes: JellyfinBlurHashes,
   UserData: JellyfinUserData,
 });
 
@@ -80,8 +102,11 @@ function mediaItem(item: z.output<typeof JellyfinItem>): MediaItem {
     title: item.Name ?? 'Untitled',
     year: item.ProductionYear ?? undefined,
     posterUrl: itemImage(item.Id, 'Primary', item.ImageTags?.Primary, { fillWidth: 600 }),
+    posterBlurhash: blurhash(item.ImageBlurHashes, 'Primary', item.ImageTags?.Primary),
     backdropUrl: itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], { fillWidth: 720 }),
+    backdropBlurhash: blurhash(item.ImageBlurHashes, 'Backdrop', item.BackdropImageTags?.[0]),
     thumbUrl: itemImage(item.Id, 'Thumb', item.ImageTags?.Thumb, { fillWidth: 720 }),
+    thumbBlurhash: blurhash(item.ImageBlurHashes, 'Thumb', item.ImageTags?.Thumb),
     logoUrl: itemImage(item.Id, 'Logo', item.ImageTags?.Logo, { maxWidth: 480 }),
     played: item.UserData?.Played === true,
   };
@@ -284,6 +309,7 @@ export const JellyfinWatchItem = z
     ParentThumbImageTag: z.string().nullish(),
     ParentLogoItemId: z.string().nullish(),
     ParentLogoImageTag: z.string().nullish(),
+    ImageBlurHashes: JellyfinBlurHashes,
     UserData: JellyfinUserData,
   })
   .transform((item): WatchItem => {
@@ -299,17 +325,25 @@ export const JellyfinWatchItem = z
     };
 
     if (item.Type === 'Movie') {
+      const image = firstImage(item.ImageBlurHashes, size, [
+        [item.Id, 'Backdrop', item.BackdropImageTags?.[0]],
+        [item.Id, 'Thumb', item.ImageTags?.Thumb],
+      ]);
       return {
         ...base,
         kind: 'movie',
         title: item.Name ?? 'Untitled',
-        imageUrl:
-          itemImage(item.Id, 'Backdrop', item.BackdropImageTags?.[0], size) ??
-          itemImage(item.Id, 'Thumb', item.ImageTags?.Thumb, size),
+        imageUrl: image?.url,
+        imageBlurhash: image?.blurhash,
         logoUrl: itemImage(item.Id, 'Logo', item.ImageTags?.Logo, logoSize),
       };
     }
 
+    const image = firstImage(item.ImageBlurHashes, size, [
+      [item.Id, 'Primary', item.ImageTags?.Primary],
+      [item.ParentThumbItemId, 'Thumb', item.ParentThumbImageTag],
+      [item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags?.[0]],
+    ]);
     return {
       ...base,
       kind: 'episode',
@@ -318,10 +352,8 @@ export const JellyfinWatchItem = z
       episodeTitle: item.Name ?? undefined,
       seasonNumber: item.ParentIndexNumber ?? undefined,
       episodeNumber: item.IndexNumber ?? undefined,
-      imageUrl:
-        itemImage(item.Id, 'Primary', item.ImageTags?.Primary, size) ??
-        itemImage(item.ParentThumbItemId, 'Thumb', item.ParentThumbImageTag, size) ??
-        itemImage(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags?.[0], size),
+      imageUrl: image?.url,
+      imageBlurhash: image?.blurhash,
       logoUrl: itemImage(item.ParentLogoItemId, 'Logo', item.ParentLogoImageTag, logoSize),
     };
   });
@@ -357,6 +389,7 @@ export const JellyfinEpisode = z
     Overview: z.string().nullish(),
     RunTimeTicks: z.number().nullish(),
     ImageTags: z.record(z.string(), z.string()).nullish(),
+    ImageBlurHashes: JellyfinBlurHashes,
     UserData: JellyfinUserData,
   })
   .transform(
@@ -367,6 +400,7 @@ export const JellyfinEpisode = z
       overview: episode.Overview ?? undefined,
       runtimeMinutes: minutes(episode.RunTimeTicks),
       thumbUrl: itemImage(episode.Id, 'Primary', episode.ImageTags?.Primary, { fillWidth: 480 }),
+      thumbBlurhash: blurhash(episode.ImageBlurHashes, 'Primary', episode.ImageTags?.Primary),
       userState: userState(episode.UserData, episode.RunTimeTicks),
     }),
   );

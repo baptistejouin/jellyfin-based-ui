@@ -49,6 +49,9 @@ function RequestCard(props: { item: MediaItem }) {
       href={requestHref(props.item)}
       title={props.item.title}
       imageUrl={props.item.backdropUrl ?? props.item.posterUrl}
+      imageBlurhash={
+        props.item.backdropUrl ? props.item.backdropBlurhash : props.item.posterBlurhash
+      }
       badge={props.item.request && REQUEST_BADGES[props.item.request.state]}
     />
   );
@@ -60,6 +63,7 @@ function ContinueWatchingCard(props: { item: WatchItem }) {
       id={props.item.id}
       title={props.item.title}
       imageUrl={props.item.imageUrl}
+      imageBlurhash={props.item.imageBlurhash}
       progress={props.item.progress}
       played={false}
       remaining={watchTimeLabel(props.item)}
@@ -83,7 +87,9 @@ function MediaCard(props: { item: MediaItem }) {
       href={mediaHref(props.item)}
       title={props.item.title}
       imageUrl={props.item.backdropUrl}
+      imageBlurhash={props.item.backdropBlurhash}
       thumbUrl={props.item.thumbUrl}
+      thumbBlurhash={props.item.thumbBlurhash}
       logoUrl={props.item.logoUrl}
     />
   );
