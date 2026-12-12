@@ -31,26 +31,38 @@ export function useSubtitleCues(
   createEffect(
     () => ({ index: index(), tracks: tracks(), native: nativeFullscreen() }),
     ({ index, native }) => {
+      const list = video().textTracks;
       const selectedId = `subtitle-${index}`;
+      const selectedMode: TextTrackMode = native ? 'showing' : 'hidden';
       let selected: TextTrack | undefined;
-      for (const track of Array.from(video().textTracks)) {
-        if (!track.id.startsWith('subtitle-')) continue;
-        if (track.id !== selectedId) {
-          track.mode = 'disabled';
-          continue;
+
+      const sync = () => {
+        const cues = selected && !native ? Array.from(selected.activeCues ?? [], cueElement) : [];
+        setCues(cues);
+      };
+
+      const enforce = () => {
+        const next = Array.from(list).find((track) => track.id === selectedId);
+        for (const track of Array.from(list)) {
+          const mode = track === next ? selectedMode : 'disabled';
+          if (track.mode !== mode) track.mode = mode;
         }
-        track.mode = native ? 'showing' : 'hidden';
-        selected = track;
-      }
-      if (!selected || native) {
-        setCues([]);
-        return;
-      }
-      const track = selected;
-      const sync = () => setCues(Array.from(track.activeCues ?? [], cueElement));
+        if (next === selected) return;
+        selected?.removeEventListener('cuechange', sync);
+        selected = next;
+        selected?.addEventListener('cuechange', sync);
+        sync();
+      };
+
+      enforce();
       sync();
-      track.addEventListener('cuechange', sync);
-      return () => track.removeEventListener('cuechange', sync);
+      list.addEventListener('change', enforce);
+      list.addEventListener('addtrack', enforce);
+      return () => {
+        list.removeEventListener('change', enforce);
+        list.removeEventListener('addtrack', enforce);
+        selected?.removeEventListener('cuechange', sync);
+      };
     },
   );
 

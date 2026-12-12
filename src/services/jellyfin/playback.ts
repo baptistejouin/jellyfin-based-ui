@@ -118,7 +118,6 @@ function directUrl(itemId: string, source: MediaSource, playSessionId: string): 
 async function fetchPlaybackInfo(
   itemId: string,
   options: PlaybackOptions,
-  enableDirectPlay: boolean,
 ): Promise<JellyfinPlaybackInfo> {
   const { data } = await getMediaInfoApi(getApi()).getPostedPlaybackInfo({
     itemId,
@@ -127,7 +126,6 @@ async function fetchPlaybackInfo(
       MaxStreamingBitrate: options.maxBitrate ?? MAX_STREAMING_BITRATE,
       AudioStreamIndex: options.audioStreamIndex,
       SubtitleStreamIndex: options.subtitleStreamIndex,
-      EnableDirectPlay: enableDirectPlay,
       AutoOpenLiveStream: true,
     },
   });
@@ -139,16 +137,7 @@ export function getPlaybackSource(
   options: PlaybackOptions = {},
 ): Promise<PlaybackSource> {
   return call(async () => {
-    let info = await fetchPlaybackInfo(itemId, options, true);
-    const first = info.MediaSources?.[0];
-    if (
-      first?.SupportsDirectPlay &&
-      options.audioStreamIndex !== undefined &&
-      options.audioStreamIndex !== containerDefaultAudio(first)
-    ) {
-      info = await fetchPlaybackInfo(itemId, options, false);
-    }
-
+    const info = await fetchPlaybackInfo(itemId, options);
     const source = info.MediaSources?.[0];
     const playSessionId = info.PlaySessionId;
     if (info.ErrorCode || !source || !playSessionId) {

@@ -294,6 +294,10 @@ function codecProfiles(can: Capabilities, browser: Browser): CodecProfile[] {
       ],
     },
   ];
+  profiles.push({
+    Type: 'VideoAudio',
+    Conditions: [condition('Equals', 'IsSecondaryAudio', 'false')],
+  });
   if (!can.heAac) {
     profiles.push({
       Type: 'VideoAudio',
