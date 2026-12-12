@@ -5,7 +5,8 @@
 A simple, clean web client for Jellyfin, with requests for new movies and series built in.
 
 - Jellyfin server unchanged
-- Seerr used as a headless request engine (its UI is never shown)
+- Seerr used as a headless request engine (the app never shows its UI)
+- Jellyfin and Seerr stay publicly reachable for other clients (mobile/TV apps, Seerr UI); this app is one more web client
 - Classic Jellyfin web UI kept for admin
 
 ## Scope
@@ -25,19 +26,21 @@ SolidJS 2.0 · `@solidjs/vite-plugin` start mode (Vite) · `@solidjs/router` 2.x
 ## Architecture
 
 ```
-                    Reverse proxy (single public domain)
+                    Caddy (app domain, path routing)
 Browser ──────────►   /            → app        (Solid start mode)
-                      /jellyfin/*  → jellyfin   (API, images, streams)
+                      /jellyfin/*  → jellyfin   (prefix stripped; API, images, streams)
                                          │
-              ┌──── internal Docker network ┴───────────────┐
-              │  app ──► seerr:5055      (never exposed)    │
+              ┌──── Docker network ──────┴──────────────────┐
+              │  app ──► seerr:5055      (server-side only) │
               │  app ──► jellyfin:8096   (token validation) │
               │  seerr ──► jellyfin, radarr, sonarr         │
               └─────────────────────────────────────────────┘
+
+Other clients (mobile/TV apps, Seerr UI) keep their own public proxy rules.
 ```
 
 - The browser calls Jellyfin directly, through the proxy and on the same origin. Streams never go through the Node server.
-- Seerr is reachable only through `"use server"` functions.
+- The app only reaches Seerr through `"use server"` functions; the browser never calls Seerr directly, even though Seerr is public for other clients.
 - **Security:** each Seerr server function validates the caller's Jellyfin token (`GET /Users/Me`, internal URL) and uses the user ID from that response, never one from the client. Then it calls Seerr with the API key + `X-Api-User` for the linked Seerr user. The API key stays server-side.
 - **Seerr users:** if the Jellyfin user has no linked Seerr user, the server function imports them (`POST /api/v1/user/import-from-jellyfin`) on first use.
 - **Approvals:** none in the app. Seerr's default permissions include Auto-Approve, so imported users inherit it.
@@ -61,19 +64,22 @@ src/
 ## Configuration
 
 ```
-JELLYFIN_PUBLIC_URL=/jellyfin
-JELLYFIN_INTERNAL_URL=http://jellyfin:8096
+VITE_JELLYFIN_PUBLIC_URL=/jellyfin            # build time
+JELLYFIN_INTERNAL_URL=http://host.docker.internal:8096
 SEERR_INTERNAL_URL=http://seerr:5055
 SEERR_API_KEY=
 ```
 
 ## Deployment
 
-One `docker-compose.yml` with `app`, `jellyfin` and `seerr`.
+The app joins the existing NAS compose stack (Synology), next to Jellyfin, Seerr and the *arr services.
 
-- Networks: `internal` (all three), `proxy` (external, shared with the existing reverse proxy; `app` + `jellyfin` only)
-- Seerr: not on the `proxy` network (not reachable from the internet). Port `5055` published on the host for LAN access to its UI (setup / settings). Needs outbound internet (TMDB) → don't use `internal: true` on the network
-- Jellyfin Base URL set to `/jellyfin`
+- `jellyfin-reworked`: built from this repo (`build:` on the NAS, or `docker buildx --platform linux/amd64`), on `servarrnetwork` with a static IP
+- `jellyfin-reworked-proxy`: Caddy, published on `8098`. `/jellyfin/*` → Jellyfin with the prefix stripped (`handle_path`), everything else → `app:3000`
+- Jellyfin runs with `network_mode: host`, so the app and Caddy reach it through `host.docker.internal:8096` (`extra_hosts: host-gateway`; fall back to the NAS LAN IP if the firewall blocks it)
+- Seerr is reached by container name on `servarrnetwork`
+- Jellyfin Base URL stays empty; existing clients are unaffected
+- Synology reverse proxy rules (hostname-based, WebSocket headers): Jellyfin and Seerr (kept for other clients), plus the app domain → `8098`
 
 **Local dev:** `docker-compose.dev.yml` runs Jellyfin + Seerr on `localhost:8096` / `5055`; the app runs on the host (`pnpm dev`), and Vite proxies `/jellyfin` to Jellyfin.
 
@@ -86,7 +92,7 @@ Login, Quick Connect, logout, session persistence.
 Continue Watching, Next Up, Latest for each library, my recent requests.
 
 ### 3. Libraries
-Movies and Shows. Poster grid, sort, filters, infinite scroll.
+Movies and Shows. Poster grid, sort, infinite scroll.
 
 ### 4. Detail pages
 Movie, series (seasons + episodes), person.
@@ -118,7 +124,6 @@ One search for both (no separate Request page):
   - Movie: one click. Series: season picker.
   - Uses Seerr's default Radarr/Sonarr server and profile (no picker)
   - Partially available series: "Request missing seasons" on the library detail page too
-  - "My requests" page
   - **Later (after Seerr):** "Known for" row on person pages. Jellyfin has no popularity data, so use the person's TMDB ID (`ProviderIds.Tmdb`) with Seerr's `/api/v1/person/{id}/combined_credits`, ranked by popularity / vote count. Titles not in the library get the Request action.
 
 **Shared components:** library and requestable content share the same components (`PosterCard`, `PosterGrid`, `MediaRow`, `DetailHero`, `CastList`, `SeasonPicker`, `EpisodeList`). Only `PrimaryAction` differs: Play/Resume vs Request/state. Both sources are mapped to one `MediaItem` view model.
