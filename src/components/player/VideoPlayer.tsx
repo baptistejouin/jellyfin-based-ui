@@ -1,30 +1,17 @@
-import Maximize from '@lucide/solid/icons/maximize';
-import Minimize from '@lucide/solid/icons/minimize';
-import Pause from '@lucide/solid/icons/pause';
-import Play from '@lucide/solid/icons/play';
-import RotateCcw from '@lucide/solid/icons/rotate-ccw';
-import RotateCw from '@lucide/solid/icons/rotate-cw';
 import { Title } from '@solidjs/meta';
 import { createSignal, For, Show } from 'solid-js';
 
-import {
-  SUBTITLES_OFF,
-  type PlaybackItem,
-  type PlaybackOptions,
-  type PlaybackSource,
-} from '@/domain/playback';
-import ControlButton from './ControlButton';
-import PlayerMenus from './PlayerMenus';
+import type { PlaybackItem, PlaybackOptions, PlaybackSource } from '@/domain/playback';
+import PlayerControls from './PlayerControls';
 import PlayerMessage from './PlayerMessage';
 import PlayerSpinner from './PlayerSpinner';
 import PlayerTopBar from './PlayerTopBar';
-import Timeline from './Timeline';
 import { useFullscreen } from './use-fullscreen';
 import { useIdle } from './use-idle';
 import { useMediaState } from './use-media-state';
 import { usePlaybackSession, useSubtitleTracks } from './use-playback-session';
 import { usePlayerShortcuts } from './use-player-shortcuts';
-import VolumeControl from './VolumeControl';
+import { useStreamOptions } from './use-stream-options';
 
 const SKIP_SECONDS = 10;
 const IDLE_MS = 3000;
@@ -51,16 +38,20 @@ export default function VideoPlayer(props: {
     () => video,
   );
   const [menuOpen, setMenuOpen] = createSignal(false);
-  const [subtitle, setSubtitle] = createSignal(() => props.source.subtitleStreamIndex);
+  const stream = useStreamOptions(
+    () => video,
+    () => props.source,
+    (options) => props.onChangeOptions(options),
+  );
   const error = usePlaybackSession(() => video, {
     source: () => props.source,
     startSeconds: () => props.startSeconds,
-    subtitle,
+    subtitle: stream.subtitle,
     onEnded: () => props.onExit(),
   });
   useSubtitleTracks(
     () => video,
-    subtitle,
+    stream.subtitle,
     () => props.source.subtitleTracks,
   );
 
@@ -68,32 +59,6 @@ export default function VideoPlayer(props: {
   const controlsVisible = () => media.paused() || !idle() || menuOpen() || error() !== undefined;
   const pageTitle = () =>
     [props.item.subtitle, props.item.title, 'Jellyfin'].filter(Boolean).join(' · ');
-
-  const reload = (change: PlaybackOptions) => {
-    props.onChangeOptions({
-      audioStreamIndex: props.source.audioStreamIndex,
-      subtitleStreamIndex: subtitle(),
-      maxBitrate: props.source.maxBitrate,
-      ...change,
-      startSeconds: video.currentTime,
-    });
-  };
-
-  const selectAudio = (index: number) => {
-    if (index !== props.source.audioStreamIndex) reload({ audioStreamIndex: index });
-  };
-
-  const selectSubtitle = (index: number) => {
-    if (index === subtitle()) return;
-    const track = props.source.subtitleTracks.find((candidate) => candidate.index === index);
-    const local = index === SUBTITLES_OFF || track?.url !== undefined;
-    if (local && props.source.burnedSubtitleIndex === undefined) setSubtitle(index);
-    else reload({ subtitleStreamIndex: index });
-  };
-
-  const selectQuality = (bitrate: number | undefined) => {
-    if (bitrate !== props.source.maxBitrate) reload({ maxBitrate: bitrate });
-  };
 
   const togglePlay = () => {
     if (video.paused) void video.play().catch(() => {});
@@ -201,64 +166,29 @@ export default function VideoPlayer(props: {
         />
 
         <Show when={!error()}>
-          <div class="pointer-events-auto bg-linear-to-t from-black/80 to-transparent px-4 pt-12 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
-            <Timeline
-              time={media.time()}
-              duration={duration()}
-              buffered={media.buffered()}
-              onScrub={wake}
-              onSeek={seekTo}
-            />
-
-            <div class="mt-2 flex items-center gap-1 sm:gap-2">
-              <ControlButton label={media.paused() ? 'Play' : 'Pause'} onClick={togglePlay}>
-                <Show
-                  when={media.paused()}
-                  fallback={<Pause class="size-6 fill-current" aria-hidden="true" />}
-                >
-                  <Play class="size-6 fill-current" aria-hidden="true" />
-                </Show>
-              </ControlButton>
-              <ControlButton
-                class="max-sm:hidden"
-                label={`Back ${SKIP_SECONDS} seconds`}
-                onClick={() => seekBy(-SKIP_SECONDS)}
-              >
-                <RotateCcw class="size-5" aria-hidden="true" />
-              </ControlButton>
-              <ControlButton
-                class="max-sm:hidden"
-                label={`Forward ${SKIP_SECONDS} seconds`}
-                onClick={() => seekBy(SKIP_SECONDS)}
-              >
-                <RotateCw class="size-5" aria-hidden="true" />
-              </ControlButton>
-              <VolumeControl
-                volume={media.volume()}
-                muted={media.muted()}
-                onToggleMute={toggleMute}
-                onChange={setVolume}
-              />
-              <div class="ml-auto flex items-center gap-1 sm:gap-2">
-                <PlayerMenus
-                  source={props.source}
-                  subtitle={subtitle()}
-                  onAudio={selectAudio}
-                  onSubtitle={selectSubtitle}
-                  onQuality={selectQuality}
-                  onOpenChange={setMenuOpen}
-                />
-              </div>
-              <ControlButton
-                label={fullscreen() ? 'Exit full screen' : 'Full screen'}
-                onClick={toggleFullscreen}
-              >
-                <Show when={fullscreen()} fallback={<Maximize class="size-5" aria-hidden="true" />}>
-                  <Minimize class="size-5" aria-hidden="true" />
-                </Show>
-              </ControlButton>
-            </div>
-          </div>
+          <PlayerControls
+            time={media.time()}
+            duration={duration()}
+            buffered={media.buffered()}
+            paused={media.paused()}
+            volume={media.volume()}
+            muted={media.muted()}
+            fullscreen={fullscreen()}
+            skipSeconds={SKIP_SECONDS}
+            source={props.source}
+            subtitle={stream.subtitle()}
+            onScrub={wake}
+            onSeek={seekTo}
+            onTogglePlay={togglePlay}
+            onSkip={seekBy}
+            onToggleMute={toggleMute}
+            onVolume={setVolume}
+            onAudio={stream.selectAudio}
+            onSubtitle={stream.selectSubtitle}
+            onQuality={stream.selectQuality}
+            onMenuOpenChange={setMenuOpen}
+            onToggleFullscreen={toggleFullscreen}
+          />
         </Show>
       </div>
     </div>
