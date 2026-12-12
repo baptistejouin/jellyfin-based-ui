@@ -1,8 +1,9 @@
-import { createSignal, onSettled, Show } from 'solid-js';
+import { createMemo, createSignal, onSettled, Show } from 'solid-js';
 
 import { formatClock, formatTimeOfDay } from '@/lib/format';
 
 const CLOCK_TICK_MS = 15_000;
+const END_TOLERANCE_MS = 60_000;
 
 export default function Timeline(props: {
   time: number;
@@ -17,7 +18,14 @@ export default function Timeline(props: {
   const shownTime = () => scrubTime() ?? props.time;
   const percent = (value: number) =>
     `${props.duration ? Math.min(1, value / props.duration) * 100 : 0}%`;
-  const endsAt = () => formatTimeOfDay(now() + Math.max(0, props.duration - shownTime()) * 1000);
+  const endTimestamp = createMemo<number>((previous) => {
+    now();
+    const next = Date.now() + Math.max(0, props.duration - shownTime()) * 1000;
+    const scrubbing = scrubTime() !== undefined;
+    if (previous === undefined || scrubbing) return next;
+    return Math.abs(next - previous) < END_TOLERANCE_MS ? previous : next;
+  });
+  const endsAt = () => formatTimeOfDay(endTimestamp());
 
   onSettled(() => {
     const clock = setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);

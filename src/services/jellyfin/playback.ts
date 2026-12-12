@@ -70,16 +70,24 @@ function audioTracks(source: MediaSource): AudioTrack[] {
   }));
 }
 
+function subtitleFormat(url: string | undefined): SubtitleTrack['format'] {
+  return url && /\.(ass|ssa)(\?|$)/i.test(url) ? 'ass' : 'vtt';
+}
+
 function subtitleTracks(source: MediaSource): SubtitleTrack[] {
-  return streamsOf(source, 'Subtitle').map((stream) => ({
-    index: stream.Index,
-    label: streamLabel(stream),
-    language: stream.Language ?? undefined,
-    url:
+  return streamsOf(source, 'Subtitle').map((stream) => {
+    const url =
       stream.DeliveryMethod === 'External' && stream.DeliveryUrl
         ? absolute(stream.DeliveryUrl, stream.IsExternalUrl)
-        : undefined,
-  }));
+        : undefined;
+    return {
+      index: stream.Index,
+      label: streamLabel(stream),
+      language: stream.Language ?? undefined,
+      url,
+      format: subtitleFormat(url),
+    };
+  });
 }
 
 function containerDefaultAudio(source: MediaSource): number | undefined {

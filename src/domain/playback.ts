@@ -27,6 +27,7 @@ export const SubtitleTrack = z.object({
   label: z.string(),
   language: z.string().optional(),
   url: z.string().optional(),
+  format: z.enum(['vtt', 'ass']),
 });
 export type SubtitleTrack = z.output<typeof SubtitleTrack>;
 

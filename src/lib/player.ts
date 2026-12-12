@@ -8,6 +8,7 @@ export { getPlaybackItem, getPlaybackSource } from '@/services/jellyfin';
 
 const PROGRESS_INTERVAL_MS = 10_000;
 const RECOVERY_WINDOW_MS = 3_000;
+const WATCHED_RATIO = 0.9;
 
 function playbackError(cause?: unknown) {
   return new ServiceError('playback-unavailable', { cause });
@@ -132,33 +133,46 @@ export function qualityOptions(source: PlaybackSource): QualityOption[] {
   return [{ label: 'Original' }, ...presets];
 }
 
-export function createPlaybackReporter(session: PlaybackSession, read: () => PlaybackState) {
+export function createPlaybackReporter(
+  session: PlaybackSession,
+  read: () => PlaybackState,
+  position: () => number,
+  duration: () => number,
+) {
   let started = false;
-  let stopped = false;
+  let stopping: Promise<void> | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const progress = () => {
-    if (!started || stopped) return;
+    if (!started || stopping) return;
     jellyfin.reportPlaybackProgress(session, read()).catch(() => {});
+  };
+
+  const finalize = async (positionSeconds: number) => {
+    await jellyfin.reportPlaybackStopped(session, positionSeconds);
+    const total = duration();
+    if (total > 0 && positionSeconds / total >= WATCHED_RATIO) {
+      await jellyfin.setPlayed(session.itemId, true);
+    }
   };
 
   return {
     playing() {
-      if (stopped) return;
+      if (stopping) return;
       if (started) return progress();
       started = true;
       jellyfin.reportPlaybackStart(session, read()).catch(() => {});
       timer = setInterval(progress, PROGRESS_INTERVAL_MS);
     },
     progress,
-    stop() {
-      if (stopped) return;
-      stopped = true;
-      clearInterval(timer);
-      jellyfin
-        .reportPlaybackStopped(session, read().positionSeconds)
-        .catch(() => {})
-        .finally(() => revalidate());
+    stop(): Promise<void> {
+      if (!stopping) {
+        clearInterval(timer);
+        stopping = finalize(position())
+          .catch(() => {})
+          .finally(() => revalidate());
+      }
+      return stopping;
     },
   };
 }

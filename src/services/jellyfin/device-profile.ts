@@ -325,8 +325,8 @@ export function getDeviceProfile(): DeviceProfile {
     CodecProfiles: codecProfiles(can, browser),
     SubtitleProfiles: [
       { Format: 'vtt', Method: 'External' },
-      { Format: 'ass', Method: 'Encode' },
-      { Format: 'ssa', Method: 'Encode' },
+      { Format: 'ass', Method: 'External' },
+      { Format: 'ssa', Method: 'External' },
     ],
   };
 }

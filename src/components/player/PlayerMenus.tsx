@@ -5,16 +5,22 @@ import { For, Show } from 'solid-js';
 
 import { SUBTITLES_OFF, type PlaybackSource } from '@/domain/playback';
 import { qualityOptions } from '@/lib/player';
-import Menu, { MenuLabel, MenuRadioItem } from '@/components/ui/Menu';
+import Menu, { MenuLabel, MenuRadioItem, MenuSeparator } from '@/components/ui/Menu';
 import { controlClass } from './ControlButton';
+import { SUBTITLE_COLORS, SUBTITLE_SIZES, type SubtitleStyle } from './use-subtitle-style';
 
 const panelClass = 'max-h-[60vh] w-64 overflow-y-auto';
+
+const SIZE_LABELS = { default: 'Default', small: 'Small' };
+const COLOR_LABELS = { white: 'White', yellow: 'Yellow' };
 
 export default function PlayerMenus(props: {
   source: PlaybackSource;
   subtitle: number;
+  subtitleStyle: SubtitleStyle;
   onAudio: (index: number) => void;
   onSubtitle: (index: number) => void;
+  onSubtitleStyle: (change: Partial<SubtitleStyle>) => void;
   onQuality: (bitrate: number | undefined) => void;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -68,6 +74,30 @@ export default function PlayerMenus(props: {
                 onSelect={() => props.onSubtitle(track.index)}
               >
                 {track.label}
+              </MenuRadioItem>
+            )}
+          </For>
+          <MenuSeparator />
+          <MenuLabel>Size</MenuLabel>
+          <For each={SUBTITLE_SIZES}>
+            {(size) => (
+              <MenuRadioItem
+                checked={props.subtitleStyle.size === size}
+                onSelect={() => props.onSubtitleStyle({ size })}
+              >
+                {SIZE_LABELS[size]}
+              </MenuRadioItem>
+            )}
+          </For>
+          <MenuSeparator />
+          <MenuLabel>Color</MenuLabel>
+          <For each={SUBTITLE_COLORS}>
+            {(color) => (
+              <MenuRadioItem
+                checked={props.subtitleStyle.color === color}
+                onSelect={() => props.onSubtitleStyle({ color })}
+              >
+                {COLOR_LABELS[color]}
               </MenuRadioItem>
             )}
           </For>

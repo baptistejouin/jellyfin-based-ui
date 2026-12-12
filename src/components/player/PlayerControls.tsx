@@ -10,6 +10,7 @@ import type { PlaybackSource } from '@/domain/playback';
 import ControlButton from './ControlButton';
 import PlayerMenus from './PlayerMenus';
 import Timeline from './Timeline';
+import type { SubtitleStyle } from './use-subtitle-style';
 import VolumeControl from './VolumeControl';
 
 export default function PlayerControls(props: {
@@ -23,6 +24,7 @@ export default function PlayerControls(props: {
   skipSeconds: number;
   source: PlaybackSource;
   subtitle: number;
+  subtitleStyle: SubtitleStyle;
   onScrub: () => void;
   onSeek: (seconds: number) => void;
   onTogglePlay: () => void;
@@ -31,6 +33,7 @@ export default function PlayerControls(props: {
   onVolume: (value: number) => void;
   onAudio: (index: number) => void;
   onSubtitle: (index: number) => void;
+  onSubtitleStyle: (change: Partial<SubtitleStyle>) => void;
   onQuality: (bitrate: number | undefined) => void;
   onMenuOpenChange: (open: boolean) => void;
   onToggleFullscreen: () => void;
@@ -78,8 +81,10 @@ export default function PlayerControls(props: {
           <PlayerMenus
             source={props.source}
             subtitle={props.subtitle}
+            subtitleStyle={props.subtitleStyle}
             onAudio={(index) => props.onAudio(index)}
             onSubtitle={(index) => props.onSubtitle(index)}
+            onSubtitleStyle={(change) => props.onSubtitleStyle(change)}
             onQuality={(bitrate) => props.onQuality(bitrate)}
             onOpenChange={(open) => props.onMenuOpenChange(open)}
           />

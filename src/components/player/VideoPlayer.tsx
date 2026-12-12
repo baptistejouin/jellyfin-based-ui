@@ -6,12 +6,16 @@ import PlayerControls from './PlayerControls';
 import PlayerMessage from './PlayerMessage';
 import PlayerSpinner from './PlayerSpinner';
 import PlayerTopBar from './PlayerTopBar';
+import SubtitleOverlay from './SubtitleOverlay';
 import { useFullscreen } from './use-fullscreen';
 import { useIdle } from './use-idle';
 import { useMediaState } from './use-media-state';
-import { usePlaybackSession, useSubtitleTracks } from './use-playback-session';
+import { usePlaybackSession } from './use-playback-session';
 import { usePlayerShortcuts } from './use-player-shortcuts';
 import { useStreamOptions } from './use-stream-options';
+import { useSubtitleCues } from './use-subtitle-cues';
+import { useSubtitleSources } from './use-subtitle-sources';
+import { useSubtitleStyle } from './use-subtitle-style';
 
 const SKIP_SECONDS = 10;
 const IDLE_MS = 3000;
@@ -43,19 +47,26 @@ export default function VideoPlayer(props: {
     () => props.source,
     (options) => props.onChangeOptions(options),
   );
-  const error = usePlaybackSession(() => video, {
+  const duration = () => props.item.durationSeconds || media.duration();
+  const session = usePlaybackSession(() => video, {
     source: () => props.source,
     startSeconds: () => props.startSeconds,
     subtitle: stream.subtitle,
-    onEnded: () => props.onExit(),
+    duration,
+    onEnded: () => exit(),
   });
-  useSubtitleTracks(
-    () => video,
-    stream.subtitle,
-    () => props.source.subtitleTracks,
-  );
+  const error = session.error;
+  const subtitleSources = useSubtitleSources(() => props.source.subtitleTracks, stream.subtitle);
+  const cues = useSubtitleCues(() => video, stream.subtitle, subtitleSources);
+  const subtitleStyle = useSubtitleStyle();
 
-  const duration = () => media.duration() || props.item.durationSeconds || 0;
+  let exiting = false;
+  const exit = () => {
+    if (exiting) return;
+    exiting = true;
+    void session.finish().then(() => props.onExit());
+  };
+
   const controlsVisible = () => media.paused() || !idle() || menuOpen() || error() !== undefined;
   const pageTitle = () =>
     [props.item.subtitle, props.item.title, 'Jellyfin'].filter(Boolean).join(' · ');
@@ -96,7 +107,7 @@ export default function VideoPlayer(props: {
     skipForward: () => seekBy(SKIP_SECONDS),
     toggleFullscreen,
     toggleMute,
-    exit: () => props.onExit(),
+    exit,
     onHandled: wake,
   });
 
@@ -124,18 +135,20 @@ export default function VideoPlayer(props: {
         playsinline
         onPlaying={wake}
       >
-        <For each={props.source.subtitleTracks.filter((track) => track.url)}>
+        <For each={subtitleSources()} keyed={(track) => track.src}>
           {(track) => (
             <track
-              id={`subtitle-${track.index}`}
+              id={`subtitle-${track().index}`}
               kind="subtitles"
-              src={track.url}
-              label={track.label}
-              srclang={track.language}
+              src={track().src}
+              label={track().label}
+              srclang={track().language}
             />
           )}
         </For>
       </video>
+
+      <SubtitleOverlay cues={cues()} style={subtitleStyle.style()} />
 
       <div
         class="absolute inset-0"
@@ -149,9 +162,7 @@ export default function VideoPlayer(props: {
         <PlayerSpinner />
       </Show>
 
-      <Show when={error()}>
-        {(message) => <PlayerMessage message={message()} onExit={props.onExit} />}
-      </Show>
+      <Show when={error()}>{(message) => <PlayerMessage message={message()} onExit={exit} />}</Show>
 
       <div
         class={[
@@ -159,11 +170,7 @@ export default function VideoPlayer(props: {
           controlsVisible() ? 'opacity-100' : 'opacity-0',
         ]}
       >
-        <PlayerTopBar
-          title={props.item.title}
-          subtitle={props.item.subtitle}
-          onBack={() => props.onExit()}
-        />
+        <PlayerTopBar title={props.item.title} subtitle={props.item.subtitle} onBack={exit} />
 
         <Show when={!error()}>
           <PlayerControls
@@ -177,6 +184,8 @@ export default function VideoPlayer(props: {
             skipSeconds={SKIP_SECONDS}
             source={props.source}
             subtitle={stream.subtitle()}
+            subtitleStyle={subtitleStyle.style()}
+            onSubtitleStyle={subtitleStyle.update}
             onScrub={wake}
             onSeek={seekTo}
             onTogglePlay={togglePlay}
