@@ -6,6 +6,7 @@ import DetailPage from '@/components/detail/DetailPage';
 import ItemActions from '@/components/detail/ItemActions';
 import LibrarySeasonRequest from '@/components/request/LibrarySeasonRequest';
 import SeasonEpisodes from '@/components/episodes/SeasonEpisodes';
+import { getLocalizedItemDetails } from '@/lib/localized-details';
 import {
   getCatalogSeasons,
   getItemDetails,
@@ -16,6 +17,7 @@ import {
 
 export const route = defineFileRoute('/shows/:id', {
   preload: ({ params }) => {
+    void getLocalizedItemDetails(params.id);
     void getItemDetails(params.id)
       .then((details) => (details.tmdbId ? getCatalogSeasons(details.tmdbId) : undefined))
       .catch(() => {});
@@ -27,7 +29,7 @@ export const route = defineFileRoute('/shows/:id', {
 
 export default function ShowDetail() {
   const params = useParams<{ id: string }>();
-  const details = createMemo(() => getItemDetails(params.id));
+  const details = createMemo(() => getLocalizedItemDetails(params.id));
 
   return (
     <DetailPage
