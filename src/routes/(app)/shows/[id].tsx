@@ -9,7 +9,7 @@ import SeasonEpisodes from '@/components/episodes/SeasonEpisodes';
 import {
   getCatalogSeasons,
   getItemDetails,
-  getNextEpisode,
+  getNextUp,
   getSeasons,
   getRequestAccount,
 } from '@/lib/queries';
@@ -20,7 +20,7 @@ export const route = defineFileRoute('/shows/:id', {
       .then((details) => (details.tmdbId ? getCatalogSeasons(details.tmdbId) : undefined))
       .catch(() => {});
     void getSeasons(params.id);
-    void getNextEpisode(params.id);
+    void getNextUp(params.id);
     void getRequestAccount();
   },
 });

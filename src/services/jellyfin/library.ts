@@ -231,9 +231,9 @@ export function getSeasons(seriesId: string): Promise<Season[]> {
   });
 }
 
-const NextEpisode = z.object({ Id: z.string(), SeasonId: z.string().nullish() });
+const NextUpEpisode = z.object({ Id: z.string(), SeasonId: z.string().nullish() });
 
-export function getNextEpisode(
+export function getNextUp(
   seriesId: string,
 ): Promise<{ id: string; seasonId?: string } | undefined> {
   return call(async () => {
@@ -246,7 +246,7 @@ export function getNextEpisode(
     });
     const item = data.Items?.[0];
     if (!item) return undefined;
-    const next = NextEpisode.parse(item);
+    const next = NextUpEpisode.parse(item);
     return { id: next.Id, seasonId: next.SeasonId ?? undefined };
   });
 }

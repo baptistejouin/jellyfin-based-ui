@@ -7,7 +7,7 @@ import {
   getCatalogEpisodes,
   getCatalogSeasons,
   getEpisodes,
-  getNextEpisode,
+  getNextUp,
   getSeasons,
 } from '@/lib/queries';
 
@@ -19,14 +19,14 @@ export function useSeasonEpisodes(seriesId: () => string, tmdbId: () => string |
     const id = tmdbId();
     return id ? optional(getCatalogSeasons(id), 'catalog-seasons') : undefined;
   });
-  const nextEpisode = createMemo(() => optional(getNextEpisode(seriesId()), 'next-episode'));
+  const nextUp = createMemo(() => optional(getNextUp(seriesId()), 'next-up'));
   const tabs = createMemo(() => mergeSeasons(librarySeasons(), catalogSeasons()));
 
   const selected = createMemo(() => {
     const all = tabs();
     return (
       all.find((tab) => tab.param === searchParams.season) ??
-      all.find((tab) => tab.library && tab.library.id === nextEpisode()?.seasonId) ??
+      all.find((tab) => tab.library && tab.library.id === nextUp()?.seasonId) ??
       all.find((tab) => tab.library && tab.library.unplayedCount > 0) ??
       all.find((tab) => tab.library) ??
       all[0]
@@ -47,7 +47,7 @@ export function useSeasonEpisodes(seriesId: () => string, tmdbId: () => string |
   const slots = createMemo(() => mergeEpisodes(libraryEpisodes(), catalogEpisodes()));
 
   const start = createMemo(() => {
-    const nextId = nextEpisode()?.id;
+    const nextId = nextUp()?.id;
     return {
       key: `${seriesId()}:${selected()?.param}`,
       index: Math.max(
