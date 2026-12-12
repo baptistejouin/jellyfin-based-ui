@@ -1,67 +1,16 @@
 import { revalidate } from '@solidjs/router';
-import { createMemo, Errored, Loading, Show, useContext } from 'solid-js';
+import { Errored, Loading, Show, useContext } from 'solid-js';
 
-import type { RequestAllowance } from '@/domain/request';
 import type { User } from '@/domain/user';
-import { optional, useReportError } from '@/lib/errors';
-import { getCurrentUser, getRequestAccount } from '@/lib/queries';
+import { useReportError } from '@/lib/errors';
+import { getCurrentUser } from '@/lib/queries';
 import { dashboardUrl } from '@/lib/routes';
 import { SessionContext } from '@/lib/session';
 import Avatar from '@/components/ui/Avatar';
-import Menu, { MenuItem, menuItemClass, MenuLabel, MenuSeparator } from '@/components/ui/Menu';
+import Menu, { MenuItem, menuItemClass, MenuSeparator } from '@/components/ui/Menu';
 import OutboundLink from '@/components/ui/OutboundLink';
+import RequestAllowances from './RequestAllowances';
 import { REFRESH_LABELS, useLibraryRefresh } from './use-library-refresh';
-
-function allowanceLabel(allowance: RequestAllowance, unit: string): string {
-  if (!allowance.allowed) return 'Not allowed';
-  if (!allowance.quota) return 'Unlimited';
-  return `${allowance.quota.remaining} of ${allowance.quota.limit}${unit} left`;
-}
-
-function periodLabel(days: number | undefined): string | undefined {
-  if (!days) return undefined;
-  return days === 1 ? 'per day' : `per ${days} days`;
-}
-
-function AllowanceRow(props: { label: string; allowance: RequestAllowance; unit?: string }) {
-  return (
-    <div class="flex items-baseline justify-between gap-3 px-4 py-1 text-sm">
-      <span class="text-neutral-400">{props.label}</span>
-      <span
-        class={[
-          'text-right',
-          props.allowance.quota?.remaining === 0 || !props.allowance.allowed
-            ? 'text-neutral-500'
-            : 'text-neutral-200',
-        ]}
-      >
-        {allowanceLabel(props.allowance, props.unit ?? '')}
-        <Show when={props.allowance.allowed && periodLabel(props.allowance.quota?.days)}>
-          {(period) => <span class="block text-xs text-neutral-500">{period()}</span>}
-        </Show>
-      </span>
-    </div>
-  );
-}
-
-function RequestAllowances() {
-  const account = createMemo(() => optional(getRequestAccount(), 'request-account'));
-
-  return (
-    <Loading fallback={<div class="mx-4 my-2 h-12 animate-pulse rounded bg-neutral-800" />}>
-      <Show when={account()}>
-        {(account) => (
-          <div>
-            <MenuLabel>Requests</MenuLabel>
-            <AllowanceRow label="Movies" allowance={account().movie} />
-            <AllowanceRow label="Series" allowance={account().series} unit=" seasons" />
-            <MenuSeparator />
-          </div>
-        )}
-      </Show>
-    </Loading>
-  );
-}
 
 function AccountMenu(props: { user?: User | null; onRetry?: () => void }) {
   const session = useContext(SessionContext);
