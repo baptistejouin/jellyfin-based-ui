@@ -6,7 +6,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 FROM base AS build
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build
+RUN JELLYFIN_INTERNAL_URL=http://build.invalid SEERR_INTERNAL_URL=http://build.invalid SEERR_API_KEY=build pnpm build
 
 FROM base AS prod-deps
 RUN pnpm install --frozen-lockfile --prod
