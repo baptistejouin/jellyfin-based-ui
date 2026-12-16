@@ -11,13 +11,33 @@ export function useMediaState(video: () => HTMLVideoElement, startSeconds: () =>
 
   onSettled(() => {
     const element = video();
+    const syncWaiting = () => {
+      const ready = element.paused
+        ? HTMLMediaElement.HAVE_CURRENT_DATA
+        : HTMLMediaElement.HAVE_FUTURE_DATA;
+      setWaiting(element.readyState < ready || element.seeking);
+    };
+    const syncPlayback = () => {
+      setPaused(element.paused);
+      syncWaiting();
+    };
     const listeners: Record<string, () => void> = {
-      play: () => setPaused(false),
-      pause: () => setPaused(true),
-      waiting: () => setWaiting(true),
-      playing: () => setWaiting(false),
-      canplay: () => setWaiting(false),
-      timeupdate: () => setTime(element.currentTime),
+      loadstart: syncWaiting,
+      emptied: syncWaiting,
+      loadeddata: syncWaiting,
+      canplay: syncWaiting,
+      canplaythrough: syncWaiting,
+      waiting: syncWaiting,
+      stalled: syncWaiting,
+      seeking: syncWaiting,
+      seeked: syncWaiting,
+      play: syncPlayback,
+      playing: syncPlayback,
+      pause: syncPlayback,
+      timeupdate: () => {
+        setTime(element.currentTime);
+        syncWaiting();
+      },
       durationchange: () => setDuration(Number.isFinite(element.duration) ? element.duration : 0),
       progress: () => {
         const ranges = element.buffered;
@@ -32,6 +52,7 @@ export function useMediaState(video: () => HTMLVideoElement, startSeconds: () =>
     for (const [type, listener] of Object.entries(listeners)) {
       element.addEventListener(type, listener);
     }
+    syncPlayback();
     return () => {
       for (const [type, listener] of Object.entries(listeners)) {
         element.removeEventListener(type, listener);
