@@ -1,9 +1,6 @@
-import { createMemo, createSignal, onSettled, Show } from 'solid-js';
+import { createSignal } from 'solid-js';
 
-import { formatClock, formatTimeOfDay } from '@/lib/format';
-
-const CLOCK_TICK_MS = 15_000;
-const END_TOLERANCE_MS = 60_000;
+import { formatClock } from '@/lib/format';
 
 export default function Timeline(props: {
   time: number;
@@ -13,35 +10,16 @@ export default function Timeline(props: {
   onSeek: (seconds: number) => void;
 }) {
   const [scrubTime, setScrubTime] = createSignal<number>();
-  const [now, setNow] = createSignal(Date.now());
 
   const shownTime = () => scrubTime() ?? props.time;
   const percent = (value: number) =>
     `${props.duration ? Math.min(1, value / props.duration) * 100 : 0}%`;
-  const endTimestamp = createMemo<number>((previous) => {
-    now();
-    const next = Date.now() + Math.max(0, props.duration - shownTime()) * 1000;
-    const scrubbing = scrubTime() !== undefined;
-    if (previous === undefined || scrubbing) return next;
-    return Math.abs(next - previous) < END_TOLERANCE_MS ? previous : next;
-  });
-  const endsAt = () => formatTimeOfDay(endTimestamp());
-
-  onSettled(() => {
-    const clock = setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
-    return () => clearInterval(clock);
-  });
 
   return (
     <>
-      <div class="mb-1 flex items-baseline justify-between gap-4 text-sm text-neutral-200 tabular-nums">
-        <span>
-          {formatClock(shownTime())} / {formatClock(props.duration)}
-        </span>
-        <Show when={props.duration > 0}>
-          <span>Ends at {endsAt()}</span>
-        </Show>
-      </div>
+      <p class="mb-1 text-sm text-neutral-200 tabular-nums">
+        {formatClock(shownTime())} / {formatClock(props.duration)}
+      </p>
       <div class="group/seek relative flex h-5 items-center">
         <div class="relative h-1 w-full overflow-hidden rounded-full bg-white/20 transition-[height] group-hover/seek:h-1.5">
           <div

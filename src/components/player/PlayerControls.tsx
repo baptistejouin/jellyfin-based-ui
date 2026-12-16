@@ -8,6 +8,7 @@ import { Show } from 'solid-js';
 
 import type { PlaybackSource } from '@/domain/playback';
 import ControlButton from './ControlButton';
+import EndsAt from './EndsAt';
 import PlayerMenus from './PlayerMenus';
 import Timeline from './Timeline';
 import type { SubtitleStyle } from './use-subtitle-style';
@@ -78,6 +79,9 @@ export default function PlayerControls(props: {
           onChange={(value) => props.onVolume(value)}
         />
         <div class="ml-auto flex items-center gap-1 sm:gap-2">
+          <Show when={props.duration > 0}>
+            <EndsAt time={props.time} duration={props.duration} />
+          </Show>
           <PlayerMenus
             source={props.source}
             subtitle={props.subtitle}
