@@ -48,6 +48,23 @@ export function getPlaybackItem(id: string): Promise<PlaybackItem> {
   });
 }
 
+export function getEpisodeAfter(
+  seriesId: string,
+  episodeId: string,
+): Promise<PlaybackItem | undefined> {
+  return call(async () => {
+    const { data } = await getShowApi(getApi()).getEpisodes({
+      seriesId,
+      startItemId: episodeId,
+      limit: 2,
+      isMissing: false,
+      enableImages: false,
+    });
+    const parsed = JellyfinPlaybackItem.safeParse(data.Items?.[1]);
+    return parsed.success ? parsed.data : undefined;
+  });
+}
+
 type MediaSource = NonNullable<JellyfinPlaybackInfo['MediaSources']>[number];
 type MediaStream = NonNullable<MediaSource['MediaStreams']>[number];
 

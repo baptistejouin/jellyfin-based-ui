@@ -16,6 +16,7 @@ export const getItemDetails = query(jellyfin.getItemDetails, 'item-details');
 export const getSeasons = query(jellyfin.getSeasons, 'seasons');
 export const getEpisodes = query(jellyfin.getEpisodes, 'episodes');
 export const getNextUp = query(jellyfin.getNextUp, 'next-up');
+export const getEpisodeAfter = query(jellyfin.getEpisodeAfter, 'episode-after');
 
 export const getLatestItems = query(jellyfin.getLatestItems, 'latest-items');
 export const getContinueWatching = query(jellyfin.getContinueWatching, 'continue-watching');

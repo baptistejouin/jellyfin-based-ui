@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import { createSignal, For, Show } from 'solid-js';
 
 import type { PlaybackItem, PlaybackOptions, PlaybackSource } from '@/domain/playback';
+import NextEpisodeButton from './NextEpisodeButton';
 import PlayerControls from './PlayerControls';
 import PlayerMessage from './PlayerMessage';
 import PlayerSpinner from './PlayerSpinner';
@@ -25,8 +26,10 @@ export default function VideoPlayer(props: {
   source: PlaybackSource;
   startSeconds: number;
   switching: boolean;
+  nextEpisode?: PlaybackItem;
   onChangeOptions: (options: PlaybackOptions) => void;
   onExit: () => void;
+  onNext: (id: string) => void;
 }) {
   let video!: HTMLVideoElement;
   let container!: HTMLDivElement;
@@ -60,11 +63,17 @@ export default function VideoPlayer(props: {
   const cues = useSubtitleCues(() => video, stream.subtitle, subtitleSources);
   const subtitleStyle = useSubtitleStyle();
 
-  let exiting = false;
+  let leaving = false;
   const exit = () => {
-    if (exiting) return;
-    exiting = true;
+    if (leaving) return;
+    leaving = true;
     void session.finish().then(() => props.onExit());
+  };
+  const playNext = () => {
+    const next = props.nextEpisode;
+    if (leaving || !next) return;
+    leaving = true;
+    void session.finish().then(() => props.onNext(next.id));
   };
 
   const controlsVisible = () => media.paused() || !idle() || menuOpen() || error() !== undefined;
@@ -173,31 +182,39 @@ export default function VideoPlayer(props: {
         <PlayerTopBar title={props.item.title} subtitle={props.item.subtitle} onBack={exit} />
 
         <Show when={!error()}>
-          <PlayerControls
-            time={media.time()}
-            duration={duration()}
-            buffered={media.buffered()}
-            paused={media.paused()}
-            volume={media.volume()}
-            muted={media.muted()}
-            fullscreen={fullscreen()}
-            skipSeconds={SKIP_SECONDS}
-            source={props.source}
-            subtitle={stream.subtitle()}
-            subtitleStyle={subtitleStyle.style()}
-            onSubtitleStyle={subtitleStyle.update}
-            onScrub={wake}
-            onSeek={seekTo}
-            onTogglePlay={togglePlay}
-            onSkip={seekBy}
-            onToggleMute={toggleMute}
-            onVolume={setVolume}
-            onAudio={stream.selectAudio}
-            onSubtitle={stream.selectSubtitle}
-            onQuality={stream.selectQuality}
-            onMenuOpenChange={setMenuOpen}
-            onToggleFullscreen={toggleFullscreen}
-          />
+          <div>
+            <NextEpisodeButton
+              label={props.nextEpisode?.subtitle ?? props.nextEpisode?.title}
+              time={media.time()}
+              duration={duration()}
+              onClick={playNext}
+            />
+            <PlayerControls
+              time={media.time()}
+              duration={duration()}
+              buffered={media.buffered()}
+              paused={media.paused()}
+              volume={media.volume()}
+              muted={media.muted()}
+              fullscreen={fullscreen()}
+              skipSeconds={SKIP_SECONDS}
+              source={props.source}
+              subtitle={stream.subtitle()}
+              subtitleStyle={subtitleStyle.style()}
+              onSubtitleStyle={subtitleStyle.update}
+              onScrub={wake}
+              onSeek={seekTo}
+              onTogglePlay={togglePlay}
+              onSkip={seekBy}
+              onToggleMute={toggleMute}
+              onVolume={setVolume}
+              onAudio={stream.selectAudio}
+              onSubtitle={stream.selectSubtitle}
+              onQuality={stream.selectQuality}
+              onMenuOpenChange={setMenuOpen}
+              onToggleFullscreen={toggleFullscreen}
+            />
+          </div>
         </Show>
       </div>
     </div>
