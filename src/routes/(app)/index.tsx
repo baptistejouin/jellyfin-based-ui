@@ -91,6 +91,7 @@ function MediaCard(props: { item: MediaItem }) {
       thumbUrl={props.item.thumbUrl}
       thumbBlurhash={props.item.thumbBlurhash}
       logoUrl={props.item.logoUrl}
+      played={props.item.played}
     />
   );
 }

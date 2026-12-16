@@ -1,3 +1,4 @@
+import Check from '@lucide/solid/icons/check';
 import { Show } from 'solid-js';
 
 import Badge from '@/components/ui/Badge';
@@ -15,6 +16,7 @@ export default function BackdropCard(props: {
   subtitle?: string;
   progress?: number;
   badge?: string;
+  played?: boolean;
 }) {
   return (
     <a href={props.href} class="group block">
@@ -45,7 +47,17 @@ export default function BackdropCard(props: {
             </Show>
           </div>
         </Show>
-        <Show when={props.badge}>
+        <Show
+          when={props.badge}
+          fallback={
+            <Show when={props.played}>
+              <Badge class="absolute top-2 right-2">
+                <Check class="size-3.5" stroke-width={3} aria-hidden="true" />
+                Watched
+              </Badge>
+            </Show>
+          }
+        >
           {(badge) => <Badge class="absolute top-2 right-2">{badge()}</Badge>}
         </Show>
         <Show when={props.progress}>{(progress) => <ProgressBar value={progress()} />}</Show>
