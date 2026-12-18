@@ -3,7 +3,7 @@ import { createSignal } from 'solid-js';
 import { SUBTITLES_OFF, type PlaybackOptions, type PlaybackSource } from '@/domain/playback';
 
 export function useStreamOptions(
-  video: () => HTMLVideoElement,
+  capture: () => number,
   source: () => PlaybackSource,
   onChange: (options: PlaybackOptions) => void,
 ) {
@@ -16,7 +16,7 @@ export function useStreamOptions(
       subtitleStreamIndex: subtitle(),
       maxBitrate: current.maxBitrate,
       ...change,
-      startSeconds: video().currentTime,
+      startSeconds: capture(),
     });
   };
 

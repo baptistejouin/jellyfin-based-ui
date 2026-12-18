@@ -10,8 +10,7 @@ import PlayerTopBar from './PlayerTopBar';
 import SubtitleOverlay from './SubtitleOverlay';
 import { useFullscreen } from './use-fullscreen';
 import { useIdle } from './use-idle';
-import { useMediaState } from './use-media-state';
-import { usePlaybackSession } from './use-playback-session';
+import { usePlayback } from './use-playback';
 import { usePlayerShortcuts } from './use-player-shortcuts';
 import { useStreamOptions } from './use-stream-options';
 import { useSubtitleCues } from './use-subtitle-cues';
@@ -35,10 +34,13 @@ export default function VideoPlayer(props: {
   let container!: HTMLDivElement;
   let lastPointer = 'mouse';
 
-  const media = useMediaState(
-    () => video,
-    () => props.startSeconds,
-  );
+  const media = usePlayback(() => video, {
+    source: () => props.source,
+    startSeconds: () => props.startSeconds,
+    subtitle: () => stream.subtitle(),
+    itemDuration: () => props.item.durationSeconds,
+    onEnded: () => exit(),
+  });
   const { idle, setIdle, wake } = useIdle(IDLE_MS);
   const { fullscreen, toggle: toggleFullscreen } = useFullscreen(
     () => container,
@@ -46,19 +48,11 @@ export default function VideoPlayer(props: {
   );
   const [menuOpen, setMenuOpen] = createSignal(false);
   const stream = useStreamOptions(
-    () => video,
+    media.capture,
     () => props.source,
     (options) => props.onChangeOptions(options),
   );
-  const duration = () => props.item.durationSeconds || media.duration();
-  const session = usePlaybackSession(() => video, {
-    source: () => props.source,
-    startSeconds: () => props.startSeconds,
-    subtitle: stream.subtitle,
-    duration,
-    onEnded: () => exit(),
-  });
-  const error = session.error;
+  const error = media.error;
   const subtitleSources = useSubtitleSources(() => props.source.subtitleTracks, stream.subtitle);
   const cues = useSubtitleCues(() => video, stream.subtitle, subtitleSources);
   const subtitleStyle = useSubtitleStyle();
@@ -67,55 +61,36 @@ export default function VideoPlayer(props: {
   const exit = () => {
     if (leaving) return;
     leaving = true;
-    void session.finish().then(() => props.onExit());
+    void media.finish().then(() => props.onExit());
   };
   const playNext = () => {
     const next = props.nextEpisode;
     if (leaving || !next) return;
     leaving = true;
-    void session.finish().then(() => props.onNext(next.id));
+    void media.finish().then(() => props.onNext(next.id));
   };
 
   const controlsVisible = () => media.paused() || !idle() || menuOpen() || error() !== undefined;
   const pageTitle = () =>
     [props.item.subtitle, props.item.title, 'Jellyfin'].filter(Boolean).join(' · ');
 
-  const togglePlay = () => {
-    if (video.paused) void video.play().catch(() => {});
-    else video.pause();
-  };
-
-  const seekTo = (seconds: number) => {
-    video.currentTime = seconds;
-    media.setTime(seconds);
-  };
-
   const seekBy = (delta: number) => {
-    video.currentTime = Math.min(Math.max(0, video.currentTime + delta), duration() || Infinity);
+    media.skip(delta);
     wake();
   };
 
-  const toggleMute = () => {
-    video.muted = !video.muted;
-  };
-
-  const setVolume = (value: number) => {
-    video.volume = value;
-    video.muted = value === 0;
-  };
-
   const onSurfaceClick = () => {
-    if (lastPointer !== 'touch') return togglePlay();
+    if (lastPointer !== 'touch') return media.toggle();
     if (idle() && !media.paused()) wake();
     else setIdle(!idle());
   };
 
   usePlayerShortcuts({
-    togglePlay,
+    togglePlay: media.toggle,
     skipBack: () => seekBy(-SKIP_SECONDS),
     skipForward: () => seekBy(SKIP_SECONDS),
     toggleFullscreen,
-    toggleMute,
+    toggleMute: media.toggleMute,
     exit,
     onHandled: wake,
   });
@@ -140,7 +115,6 @@ export default function VideoPlayer(props: {
         ref={video}
         class="absolute inset-0 size-full object-contain"
         poster={props.item.backdropUrl}
-        autoplay
         playsinline
         onPlaying={wake}
       >
@@ -186,12 +160,12 @@ export default function VideoPlayer(props: {
             <NextEpisodeButton
               label={props.nextEpisode?.subtitle ?? props.nextEpisode?.title}
               time={media.time()}
-              duration={duration()}
+              duration={media.duration()}
               onClick={playNext}
             />
             <PlayerControls
               time={media.time()}
-              duration={duration()}
+              duration={media.duration()}
               buffered={media.buffered()}
               paused={media.paused()}
               volume={media.volume()}
@@ -203,11 +177,11 @@ export default function VideoPlayer(props: {
               subtitleStyle={subtitleStyle.style()}
               onSubtitleStyle={subtitleStyle.update}
               onScrub={wake}
-              onSeek={seekTo}
-              onTogglePlay={togglePlay}
+              onSeek={media.seek}
+              onTogglePlay={media.toggle}
               onSkip={seekBy}
-              onToggleMute={toggleMute}
-              onVolume={setVolume}
+              onToggleMute={media.toggleMute}
+              onVolume={media.setVolume}
               onAudio={stream.selectAudio}
               onSubtitle={stream.selectSubtitle}
               onQuality={stream.selectQuality}

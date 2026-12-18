@@ -97,10 +97,11 @@ export function attachSource(
 
 export function readState(
   video: HTMLVideoElement,
+  positionSeconds: number,
   tracks: Pick<PlaybackState, 'audioStreamIndex' | 'subtitleStreamIndex'>,
 ): PlaybackState {
   return {
-    positionSeconds: video.currentTime,
+    positionSeconds,
     paused: video.paused,
     muted: video.muted,
     volume: video.volume,
