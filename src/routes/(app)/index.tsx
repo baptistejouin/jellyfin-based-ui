@@ -13,6 +13,7 @@ import { optional } from '@/lib/errors';
 import {
   getContinueWatching,
   getFeaturedMovies,
+  getItemsByIds,
   getLatestItems,
   getRecentRequests,
 } from '@/lib/queries';
@@ -43,7 +44,38 @@ function requestHref(item: MediaItem): string {
   return libraryId ? mediaHref({ ...item, id: libraryId, source: 'library' }) : mediaHref(item);
 }
 
-function RequestCard(props: { item: MediaItem }) {
+type RecentRequest = { item: MediaItem; libraryItem?: MediaItem };
+
+async function recentRequestsWithLibrary(): Promise<RecentRequest[]> {
+  const requests = (await optional(getRecentRequests(), 'recent-requests')) ?? [];
+  const ids = requests.flatMap((item) => item.request?.libraryId ?? []);
+  const library = ids.length
+    ? ((await optional(getItemsByIds(ids), 'request-library-items')) ?? [])
+    : [];
+  const byId = new Map(library.map((item) => [item.id, item]));
+  return requests.map((item) => ({
+    item,
+    libraryItem: item.request?.libraryId ? byId.get(item.request.libraryId) : undefined,
+  }));
+}
+
+function RequestCard(props: { request: RecentRequest }) {
+  return (
+    <Show
+      when={props.request.libraryItem}
+      fallback={<CatalogRequestCard item={props.request.item} />}
+    >
+      {(libraryItem) => (
+        <MediaCard
+          item={libraryItem()}
+          badge={props.request.item.request && REQUEST_BADGES[props.request.item.request.state]}
+        />
+      )}
+    </Show>
+  );
+}
+
+function CatalogRequestCard(props: { item: MediaItem }) {
   return (
     <BackdropCard
       href={requestHref(props.item)}
@@ -81,7 +113,7 @@ function ContinueWatchingCard(props: { item: WatchItem }) {
   );
 }
 
-function MediaCard(props: { item: MediaItem }) {
+function MediaCard(props: { item: MediaItem; badge?: string }) {
   return (
     <BackdropCard
       href={mediaHref(props.item)}
@@ -91,6 +123,7 @@ function MediaCard(props: { item: MediaItem }) {
       thumbUrl={props.item.thumbUrl}
       thumbBlurhash={props.item.thumbBlurhash}
       logoUrl={props.item.logoUrl}
+      badge={props.badge}
       played={props.item.played}
     />
   );
@@ -110,9 +143,7 @@ export default function Home() {
   const continueWatching = createMemo(() => getContinueWatching());
   const latestMovies = createMemo(() => getLatestItems('movie'));
   const latestShows = createMemo(() => getLatestItems('series'));
-  const recentRequests = createMemo(
-    async () => (await optional(getRecentRequests(), 'recent-requests')) ?? [],
-  );
+  const recentRequests = createMemo(() => recentRequestsWithLibrary());
 
   return (
     <Page
@@ -141,8 +172,8 @@ export default function Home() {
         </For>
       </HomeRow>
       <HomeRow title="My Requests" count={recentRequests().length}>
-        <For each={recentRequests()} keyed={(item) => `${item.kind}:${item.id}`}>
-          {(item) => <RequestCard item={item()} />}
+        <For each={recentRequests()} keyed={(request) => `${request.item.kind}:${request.item.id}`}>
+          {(request) => <RequestCard request={request()} />}
         </For>
       </HomeRow>
     </Page>
