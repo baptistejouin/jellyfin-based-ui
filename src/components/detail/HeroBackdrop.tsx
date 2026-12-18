@@ -1,7 +1,7 @@
 import { Show, type ParentProps } from 'solid-js';
 
 import type { MediaDetails } from '@/domain/media';
-import { blurhashBackground } from '@/lib/blurhash';
+import { blurhashBackground } from '@/utils/blurhash';
 import FadeImage from '@/components/ui/FadeImage';
 
 export default function HeroBackdrop(

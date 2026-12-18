@@ -1,6 +1,7 @@
 import { Title } from '@solidjs/meta';
 
-import { errorMessage, useReportError } from '@/lib/errors';
+import { errorMessage } from '@/lib/errors';
+import { useReportError } from '@/utils/errors';
 import Button from '@/components/ui/Button';
 
 export default function PageError(props: { error: unknown; onRetry: () => void }) {

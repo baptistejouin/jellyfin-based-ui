@@ -1,7 +1,7 @@
 import { Show } from 'solid-js';
 
 import type { CatalogEpisode } from '@/domain/request';
-import { formatDate, localDateMs } from '@/lib/format';
+import { formatDate, localDateMs } from '@/utils/format';
 import Badge from '@/components/ui/Badge';
 import ImageFrame from '@/components/ui/ImageFrame';
 

@@ -1,7 +1,7 @@
 import { createMemo } from 'solid-js';
 
-import { formatTimeOfDay } from '@/lib/format';
-import { useNow } from '@/lib/now';
+import { formatTimeOfDay } from '@/utils/format';
+import { useNow } from '@/utils/now';
 
 const CLOCK_TICK_MS = 15_000;
 const END_TOLERANCE_MS = 60_000;

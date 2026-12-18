@@ -1,6 +1,6 @@
 import { query } from '@solidjs/router';
 
-import { optional } from './errors';
+import { optional } from '@/utils/errors';
 import { getCatalogDetails, getItemDetails } from './queries';
 
 export const getLocalizedItemDetails = query(async (id: string) => {

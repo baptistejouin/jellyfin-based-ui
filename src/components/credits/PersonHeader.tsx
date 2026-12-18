@@ -1,7 +1,7 @@
 import { createSignal, Show } from 'solid-js';
 
 import type { PersonDetails } from '@/domain/media';
-import { formatDate, yearsBetween } from '@/lib/format';
+import { formatDate, yearsBetween } from '@/utils/format';
 import { LinkList } from '@/components/detail/DetailsPanel';
 import PosterViewer from '@/components/detail/PosterViewer';
 import Avatar from '@/components/ui/Avatar';

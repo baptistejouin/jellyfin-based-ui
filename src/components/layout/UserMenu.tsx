@@ -2,7 +2,7 @@ import { revalidate } from '@solidjs/router';
 import { Errored, Loading, Show, useContext } from 'solid-js';
 
 import type { User } from '@/domain/user';
-import { useReportError } from '@/lib/errors';
+import { useReportError } from '@/utils/errors';
 import { getCurrentUser } from '@/lib/queries';
 import { dashboardUrl } from '@/lib/routes';
 import { SessionContext } from '@/lib/session';

@@ -1,5 +1,3 @@
-import { createEffect } from 'solid-js';
-
 import { ServiceError, type ServiceErrorCode } from '@/domain/errors';
 
 const ERROR_MESSAGES: Record<ServiceErrorCode, string> = {
@@ -15,21 +13,4 @@ const ERROR_MESSAGES: Record<ServiceErrorCode, string> = {
 
 export function errorMessage(error: unknown): string {
   return ERROR_MESSAGES[error instanceof ServiceError ? error.code : 'unknown'];
-}
-
-export function reportError(scope: string, error: unknown) {
-  console.error(`[${scope}]`, error);
-}
-
-export function useReportError(scope: string, error: () => unknown) {
-  createEffect(error, (value) => reportError(scope, value));
-}
-
-export async function optional<T>(request: Promise<T>, scope: string): Promise<T | undefined> {
-  try {
-    return await request;
-  } catch (error) {
-    reportError(scope, error);
-    return undefined;
-  }
 }

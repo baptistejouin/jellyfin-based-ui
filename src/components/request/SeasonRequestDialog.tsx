@@ -1,7 +1,7 @@
 import { createMemo, createSignal, For, Show } from 'solid-js';
 
 import type { RequestState, SeasonAvailability } from '@/domain/request';
-import { SEASON_STATES } from '@/lib/request-state';
+import { SEASON_STATES } from '@/lib/request';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 

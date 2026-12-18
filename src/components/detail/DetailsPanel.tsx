@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js';
 
 import type { ExternalLink, DetailsCore } from '@/domain/media';
-import { formatDate, formatDuration, formatLanguage, formatMoney } from '@/lib/format';
+import { formatDate, formatDuration, formatLanguage, formatMoney } from '@/utils/format';
 import Chips from '@/components/ui/Chips';
 import FactList, { Fact } from '@/components/ui/FactList';
 import OutboundLink from '@/components/ui/OutboundLink';

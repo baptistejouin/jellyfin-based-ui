@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { Show, type ParentProps } from 'solid-js';
 
-import { blurhashBackground } from '@/lib/blurhash';
+import { blurhashBackground } from '@/utils/blurhash';
 import FadeImage from './FadeImage';
 
 export default function ImageFrame(

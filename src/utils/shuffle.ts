@@ -13,18 +13,33 @@ function random(seed: number) {
   };
 }
 
+function swap<T>(list: T[], i: number, j: number) {
+  const a = list.slice(i, i + 1);
+  const b = list.slice(j, j + 1);
+  list.splice(i, 1, ...b);
+  list.splice(j, 1, ...a);
+}
+
 export function seededShuffle<T>(items: T[], seed: number): T[] {
   const next = random(seed);
   const pool = [...items];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(next() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    swap(pool, i, j);
   }
   return pool;
 }
 
+function pick<T>(items: T[], count: number, period: string): T[] {
+  return seededShuffle(items, hash(period)).slice(0, count);
+}
+
 export function dailyPick<T>(items: T[], count: number, date = new Date()): T[] {
-  return seededShuffle(items, hash(date.toDateString())).slice(0, count);
+  return pick(items, count, date.toDateString());
+}
+
+export function hourlyPick<T>(items: T[], count: number, date = new Date()): T[] {
+  return pick(items, count, `${date.toDateString()} ${date.getHours()}h`);
 }
 
 export function newSeed(): number {

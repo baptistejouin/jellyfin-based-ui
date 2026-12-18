@@ -5,10 +5,9 @@ export function useHeaderHeight(header: () => HTMLElement | undefined) {
     const element = header();
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
-      document.documentElement.style.setProperty(
-        '--header-height',
-        `${entry.borderBoxSize[0].blockSize}px`,
-      );
+      const size = entry?.borderBoxSize[0];
+      if (size)
+        document.documentElement.style.setProperty('--header-height', `${size.blockSize}px`);
     });
     observer.observe(element);
     return () => observer.disconnect();

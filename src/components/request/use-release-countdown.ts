@@ -1,6 +1,6 @@
 import type { MediaKind } from '@/domain/media';
-import { formatCountdown, formatDate, localDateMs } from '@/lib/format';
-import { useNow } from '@/lib/now';
+import { formatCountdown, formatDate, localDateMs } from '@/utils/format';
+import { useNow } from '@/utils/now';
 
 export function useReleaseCountdown(kind: () => MediaKind, releaseDate: () => string | undefined) {
   const now = useNow();
