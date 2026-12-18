@@ -11,6 +11,8 @@ import PosterCard, { PosterCardSkeleton } from '@/components/cards/PosterCard';
 import ResultsState from '@/components/ui/ResultsState';
 import SortControl from './SortControl';
 
+const loadedPages = new Map<string, number>();
+
 export default function LibraryPage(props: { title: string; heading: string; kind: MediaKind }) {
   const [params, setParams] = useSearchParams<{ sort?: string; order?: string; seed?: string }>();
   const sort = () => parseSort(params.sort);
@@ -20,8 +22,10 @@ export default function LibraryPage(props: { title: string; heading: string; kin
   const pageAt = (page: number) => getLibraryPage(props.kind, sort(), order(), seed(), page);
   const first = createMemo(() => pageAt(0));
   const listKey = createMemo(() => `${props.kind}|${sort()}|${order()}|${seed()}`);
-  const [pageCount, setPageCount] = createSignal(() => (listKey(), 1));
-  const hasMore = () => pageCount() * LIBRARY_PAGE_SIZE < first().total;
+  const [pageCount, setPageCount] = createSignal(() => loadedPages.get(listKey()) ?? 1);
+  const visiblePages = () =>
+    Math.max(1, Math.min(pageCount(), Math.ceil(first().total / LIBRARY_PAGE_SIZE)));
+  const hasMore = () => visiblePages() * LIBRARY_PAGE_SIZE < first().total;
 
   const changeSort = (next: LibrarySort) =>
     setParams({
@@ -36,7 +40,10 @@ export default function LibraryPage(props: { title: string; heading: string; kin
   };
 
   const loadMore = () => {
-    if (hasMore()) setPageCount((count) => count + 1);
+    if (!hasMore()) return;
+    const next = visiblePages() + 1;
+    loadedPages.set(listKey(), next);
+    setPageCount(next);
   };
 
   return (
@@ -55,7 +62,7 @@ export default function LibraryPage(props: { title: string; heading: string; kin
     >
       <ResultsState items={first().items} empty="Nothing here yet.">
         <div class="poster-grid">
-          <Repeat count={pageCount()}>
+          <Repeat count={visiblePages()}>
             {(page) => {
               const chunk = createMemo(() => pageAt(page));
               return (
