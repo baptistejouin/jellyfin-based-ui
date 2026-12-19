@@ -1,16 +1,8 @@
 import { revalidate, useSearchParams } from '@solidjs/router';
-import {
-  createMemo,
-  createSignal,
-  Errored,
-  For,
-  Loading,
-  Repeat,
-  Show,
-  type ParentProps,
-} from 'solid-js';
+import { createMemo, createSignal, Errored, For, Repeat, Show, type ParentProps } from 'solid-js';
 
 import MediaSections from '@/components/library/MediaSections';
+import PagedGrid from '@/components/library/PagedGrid';
 import Page from '@/components/layout/Page';
 import PosterCard, { PosterCardSkeleton } from '@/components/cards/PosterCard';
 import SectionError from '@/components/layout/SectionError';
@@ -18,7 +10,6 @@ import GroupLabel from '@/components/ui/GroupLabel';
 import ResultsState from '@/components/ui/ResultsState';
 import type { MediaItem } from '@/domain/media';
 import { searchCatalog, searchLibrary } from '@/lib/queries';
-import { whenVisible } from '@/lib/when-visible';
 
 const CATALOG_PAGE_SIZE = 20;
 
@@ -46,35 +37,38 @@ function LibraryResults(props: { term: string }) {
 
 function CatalogResults(props: { term: string }) {
   const first = createMemo(() => searchCatalog(props.term, 1));
-  const [pageCount, setPageCount] = createSignal(() => (props.term, 1));
+  const [loaded, setLoaded] = createSignal<{ term: string; pages: number }>();
+  const pageCount = () => {
+    const current = loaded();
+    return current?.term === props.term ? current.pages : 1;
+  };
   const hasMore = () => pageCount() < first().totalPages;
   const candidates = () => (first().totalPages > 1 ? first().items : notInLibrary(first().items));
 
   const loadMore = () => {
-    if (hasMore()) setPageCount((count) => count + 1);
+    if (hasMore()) setLoaded({ term: props.term, pages: pageCount() + 1 });
   };
 
   return (
     <ResultsState items={candidates()} empty="No other movies or shows found.">
-      <div class="poster-grid">
-        <Repeat count={pageCount()}>
-          {(index) => {
-            const chunk = createMemo(() => searchCatalog(props.term, index + 1));
-            return (
-              <Loading
-                fallback={<Repeat count={CATALOG_PAGE_SIZE}>{() => <PosterCardSkeleton />}</Repeat>}
-              >
-                <For each={notInLibrary(chunk().items)} keyed={catalogKey}>
-                  {(item) => <PosterCard item={item()} />}
-                </For>
-              </Loading>
-            );
-          }}
-        </Repeat>
-      </div>
-      <Show when={hasMore()}>
-        <div ref={whenVisible(loadMore)} />
-      </Show>
+      <PagedGrid
+        pages={pageCount()}
+        hasMore={hasMore()}
+        onLoadMore={loadMore}
+        onRetry={(index) => revalidate(searchCatalog.keyFor(props.term, index + 1))}
+        placeholder={() => (
+          <Repeat count={CATALOG_PAGE_SIZE}>{() => <PosterCardSkeleton />}</Repeat>
+        )}
+      >
+        {(index) => {
+          const chunk = createMemo(() => searchCatalog(props.term, index + 1));
+          return (
+            <For each={notInLibrary(chunk().items)} keyed={catalogKey}>
+              {(item) => <PosterCard item={item()} />}
+            </For>
+          );
+        }}
+      </PagedGrid>
     </ResultsState>
   );
 }
@@ -96,7 +90,19 @@ export default function Search() {
         {(value) => (
           <div class="space-y-12">
             <ResultGroup title="In your library">
-              <LibraryResults term={value()} />
+              <Errored
+                fallback={(error, reset) => (
+                  <SectionError
+                    error={error()}
+                    onRetry={() => {
+                      revalidate(searchLibrary.keyFor(value()));
+                      reset();
+                    }}
+                  />
+                )}
+              >
+                <LibraryResults term={value()} />
+              </Errored>
             </ResultGroup>
             <ResultGroup title="Add to your library">
               <Errored

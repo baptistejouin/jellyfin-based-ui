@@ -1,16 +1,32 @@
-import type { LibraryPage, LibrarySort, MediaKind, SortOrder } from '@/domain/media';
+import { query } from '@solidjs/router';
+
+import { LibrarySort, SortOrder, type LibraryPage, type MediaKind } from '@/domain/media';
 import { getItemsByIds, getLibraryIds, getSortedLibraryPage } from './queries';
-import { parseOrder, parseSort } from './library-sort';
-import { seededShuffle } from './shuffle';
+import { seededShuffle } from '@/utils/shuffle';
 
 export const LIBRARY_PAGE_SIZE = 60;
 
-async function getShuffledPage(kind: MediaKind, seed: number, page: number): Promise<LibraryPage> {
-  const ids = await getLibraryIds(kind);
-  const start = page * LIBRARY_PAGE_SIZE;
-  const slice = seededShuffle(ids, seed).slice(start, start + LIBRARY_PAGE_SIZE);
-  return { items: await getItemsByIds(slice), total: ids.length };
+export function parseSort(value: string | undefined): LibrarySort {
+  return LibrarySort.safeParse(value).data ?? 'name';
 }
+
+export function defaultOrder(sort: LibrarySort): SortOrder {
+  return sort === 'name' ? 'asc' : 'desc';
+}
+
+export function parseOrder(value: string | undefined, sort: LibrarySort): SortOrder {
+  return SortOrder.safeParse(value).data ?? defaultOrder(sort);
+}
+
+const getShuffledPage = query(
+  async (kind: MediaKind, seed: number, page: number): Promise<LibraryPage> => {
+    const ids = await getLibraryIds(kind);
+    const start = page * LIBRARY_PAGE_SIZE;
+    const slice = seededShuffle(ids, seed).slice(start, start + LIBRARY_PAGE_SIZE);
+    return { items: await getItemsByIds(slice), total: ids.length };
+  },
+  'shuffled-library-page',
+);
 
 export function getLibraryPage(
   kind: MediaKind,
@@ -21,6 +37,23 @@ export function getLibraryPage(
 ): Promise<LibraryPage> {
   if (sort === 'random') return getShuffledPage(kind, seed, page);
   return getSortedLibraryPage(kind, sort, order, page * LIBRARY_PAGE_SIZE, LIBRARY_PAGE_SIZE);
+}
+
+export function libraryPageKey(
+  kind: MediaKind,
+  sort: LibrarySort,
+  order: SortOrder,
+  seed: number,
+  page: number,
+): string {
+  if (sort === 'random') return getShuffledPage.keyFor(kind, seed, page);
+  return getSortedLibraryPage.keyFor(
+    kind,
+    sort,
+    order,
+    page * LIBRARY_PAGE_SIZE,
+    LIBRARY_PAGE_SIZE,
+  );
 }
 
 export function preloadLibraryPage(
