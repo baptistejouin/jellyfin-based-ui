@@ -1,17 +1,10 @@
-import {
-  createMemo,
-  Errored,
-  For,
-  isPending,
-  Loading,
-  Repeat,
-  Show,
-  type ParentProps,
-} from 'solid-js';
+import { createMemo, Errored, For, isPending, Loading, Show, type ParentProps } from 'solid-js';
 
+import SectionError from '@/components/layout/SectionError';
+import EmptyState from '@/components/ui/EmptyState';
 import GroupLabel from '@/components/ui/GroupLabel';
+import RowsSkeleton from '@/components/ui/RowsSkeleton';
 import type { MediaItem } from '@/domain/media';
-import { errorMessage, useReportError } from '@/lib/errors';
 import { searchCatalog, searchLibrary } from '@/lib/queries';
 import SearchResultRow from './SearchResultRow';
 
@@ -31,21 +24,8 @@ function Group(props: ParentProps<{ id: string; title: string }>) {
   );
 }
 
-function RowsSkeleton(props: { count: number }) {
-  return (
-    <div class="space-y-1 px-2" aria-hidden="true">
-      <Repeat count={props.count}>{() => <div class="skeleton h-12" />}</Repeat>
-    </div>
-  );
-}
-
 function Empty(props: { text: string }) {
-  return <p class="px-2 py-1.5 text-sm text-neutral-500">{props.text}</p>;
-}
-
-function GroupError(props: { error: unknown }) {
-  useReportError('search', () => props.error);
-  return <Empty text={errorMessage(props.error)} />;
+  return <EmptyState text={props.text} class="px-2 py-1.5" />;
 }
 
 type ResultsProps = { term: string };
@@ -88,15 +68,15 @@ export default function SearchResults(props: ResultsProps) {
   return (
     <div class="space-y-2">
       <Group id="search-group-library" title="In your library">
-        <Errored fallback={(error) => <GroupError error={error()} />}>
-          <Loading fallback={<RowsSkeleton count={2} />}>
+        <Errored fallback={(error) => <SectionError error={error()} class="px-2 py-1.5" />}>
+          <Loading fallback={<RowsSkeleton count={2} class="px-2" />}>
             <LibraryResults term={props.term} />
           </Loading>
         </Errored>
       </Group>
       <Group id="search-group-catalog" title="Add to your library">
-        <Errored fallback={(error) => <GroupError error={error()} />}>
-          <Loading fallback={<RowsSkeleton count={3} />}>
+        <Errored fallback={(error) => <SectionError error={error()} class="px-2 py-1.5" />}>
+          <Loading fallback={<RowsSkeleton count={3} class="px-2" />}>
             <CatalogResults term={props.term} />
           </Loading>
         </Errored>

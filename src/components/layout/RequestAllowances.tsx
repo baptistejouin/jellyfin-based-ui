@@ -1,8 +1,9 @@
-import { createMemo, Loading, Show } from 'solid-js';
+import { revalidate } from '@solidjs/router';
+import { createMemo, Errored, Loading, Show } from 'solid-js';
 
-import { MenuLabel, MenuSeparator } from '@/components/ui/Menu';
+import { MenuItem, MenuLabel, MenuSeparator } from '@/components/ui/Menu';
 import type { RequestAllowance } from '@/domain/request';
-import { optional } from '@/lib/errors';
+import { useReportError } from '@/utils/errors';
 import { getRequestAccount } from '@/lib/queries';
 
 function allowanceLabel(allowance: RequestAllowance, unit: string): string {
@@ -37,21 +38,48 @@ function AllowanceRow(props: { label: string; allowance: RequestAllowance; unit?
   );
 }
 
-export default function RequestAllowances() {
-  const account = createMemo(() => optional(getRequestAccount(), 'request-account'));
+function Allowances() {
+  const account = createMemo(() => getRequestAccount());
 
   return (
-    <Loading fallback={<div class="mx-4 my-2 h-12 animate-pulse rounded bg-neutral-800" />}>
-      <Show when={account()}>
-        {(account) => (
-          <div>
-            <MenuLabel>Requests</MenuLabel>
-            <AllowanceRow label="Movies" allowance={account().movie} />
-            <AllowanceRow label="Series" allowance={account().series} unit=" seasons" />
-            <MenuSeparator />
-          </div>
+    <>
+      <AllowanceRow label="Movies" allowance={account().movie} />
+      <AllowanceRow label="Series" allowance={account().series} unit=" seasons" />
+    </>
+  );
+}
+
+function AllowancesError(props: { error: unknown; onRetry: () => void }) {
+  useReportError('request-account', () => props.error);
+
+  return (
+    <>
+      <p class="px-4 py-1 text-sm text-neutral-400">Couldn't load requests.</p>
+      <MenuItem onClick={() => props.onRetry()}>Try again</MenuItem>
+    </>
+  );
+}
+
+export default function RequestAllowances() {
+  return (
+    <div>
+      <MenuLabel>Requests</MenuLabel>
+      <Errored
+        fallback={(error, reset) => (
+          <AllowancesError
+            error={error()}
+            onRetry={() => {
+              revalidate(getRequestAccount.key);
+              reset();
+            }}
+          />
         )}
-      </Show>
-    </Loading>
+      >
+        <Loading fallback={<div class="mx-4 my-2 h-12 animate-pulse rounded bg-neutral-800" />}>
+          <Allowances />
+        </Loading>
+      </Errored>
+      <MenuSeparator />
+    </div>
   );
 }

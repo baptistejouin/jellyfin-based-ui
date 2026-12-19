@@ -60,7 +60,8 @@ export default function RequestActions(props: {
           <Button
             variant={requestVariant()}
             size="lg"
-            disabled={request.pending() || upcoming() || Boolean(allowance.blockedReason())}
+            disabled={request.pending() || upcoming() || allowance.blocked()}
+            title={allowance.blockedReason()}
             onClick={() => void request.submit('movie', props.details.id)}
           >
             <Plus class="size-5" aria-hidden="true" />

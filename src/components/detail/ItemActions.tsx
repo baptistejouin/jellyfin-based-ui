@@ -23,10 +23,12 @@ export default function ItemActions(
   const played = useOptimisticToggle(
     () => state().played,
     (next) => setPlayed(props.details.id, next),
+    "Couldn't update watched status",
   );
   const favorite = useOptimisticToggle(
     () => state().favorite,
     (next) => setFavorite(props.details.id, next),
+    "Couldn't update favorites",
   );
 
   return (

@@ -1,15 +1,21 @@
-import { errorMessage, useReportError } from '@/lib/errors';
-import Button from '@/components/ui/Button';
+import { errorMessage } from '@/lib/errors';
+import { useReportError } from '@/utils/errors';
+import InlineError, { type InlineErrorProps } from '@/components/ui/InlineError';
 
-export default function SectionError(props: { error: unknown; onRetry: () => void }) {
+export type SectionErrorProps = Omit<InlineErrorProps, 'message'> & {
+  error: unknown;
+  message?: string;
+};
+
+export default function SectionError(props: SectionErrorProps) {
   useReportError('section', () => props.error);
 
   return (
-    <div class="flex flex-wrap items-center gap-3 text-sm text-neutral-400">
-      <p>{errorMessage(props.error)}</p>
-      <Button size="sm" onClick={() => props.onRetry()}>
-        Try again
-      </Button>
-    </div>
+    <InlineError
+      message={props.message ?? errorMessage(props.error)}
+      onRetry={props.onRetry}
+      retryLabel={props.retryLabel}
+      class={props.class}
+    />
   );
 }

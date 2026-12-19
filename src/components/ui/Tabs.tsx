@@ -1,15 +1,10 @@
-import { children, createSignal, For, Show, type ParentProps } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
-type TabProps = ParentProps<{ id: string; label: string }>;
+export type TabItem = { id: string; label: string; content: () => JSX.Element };
 
-export function Tab(props: TabProps) {
-  return props as unknown as JSX.Element;
-}
-
-export default function Tabs(props: ParentProps<{ label: string }>) {
-  const resolved = children(() => props.children);
-  const tabs = () => resolved.toArray().filter(Boolean) as unknown as TabProps[];
+export default function Tabs(props: { label: string; tabs: (TabItem | false | undefined)[] }) {
+  const tabs = () => props.tabs.filter((tab): tab is TabItem => Boolean(tab));
   const [selectedId, setSelectedId] = createSignal<string>();
   const selected = () => tabs().find((tab) => tab.id === selectedId()) ?? tabs()[0];
 
@@ -52,7 +47,7 @@ export default function Tabs(props: ParentProps<{ label: string }>) {
                   inert={tab().id !== current().id}
                   class={['[grid-area:1/1]', { invisible: tab().id !== current().id }]}
                 >
-                  {tab().children}
+                  {tab().content()}
                 </div>
               )}
             </For>

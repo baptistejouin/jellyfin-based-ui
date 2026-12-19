@@ -1,14 +1,14 @@
-import { createMemo, Loading, Show } from 'solid-js';
+import { revalidate } from '@solidjs/router';
+import { createMemo, Errored, Loading, Show } from 'solid-js';
 
+import SectionError from '@/components/layout/SectionError';
 import type { SeasonAvailability } from '@/domain/request';
-import { optional } from '@/lib/errors';
+import { optional } from '@/utils/errors';
 import { getCatalogSeasons, getSeasons } from '@/lib/queries';
 import SeasonRequestButton from './SeasonRequestButton';
 
 function MissingSeasons(props: { tmdbId: string; seriesId: string; title: string }) {
-  const catalogSeasons = createMemo(
-    async () => (await optional(getCatalogSeasons(props.tmdbId), 'season-request')) ?? [],
-  );
+  const catalogSeasons = createMemo(() => getCatalogSeasons(props.tmdbId));
   const librarySeasons = createMemo(
     async () => (await optional(getSeasons(props.seriesId), 'season-request')) ?? [],
   );
@@ -41,8 +41,21 @@ export default function LibrarySeasonRequest(props: {
   title: string;
 }) {
   return (
-    <Loading fallback={null}>
-      <MissingSeasons tmdbId={props.tmdbId} seriesId={props.seriesId} title={props.title} />
-    </Loading>
+    <Errored
+      fallback={(error, reset) => (
+        <SectionError
+          error={error()}
+          message="Couldn't load requests."
+          onRetry={() => {
+            revalidate(getCatalogSeasons.key);
+            reset();
+          }}
+        />
+      )}
+    >
+      <Loading fallback={null}>
+        <MissingSeasons tmdbId={props.tmdbId} seriesId={props.seriesId} title={props.title} />
+      </Loading>
+    </Errored>
   );
 }

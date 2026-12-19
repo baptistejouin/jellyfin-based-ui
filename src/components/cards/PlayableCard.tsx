@@ -24,6 +24,7 @@ export default function PlayableCard(
   const played = useOptimisticToggle(
     () => props.played,
     (next) => setPlayed(props.id, next),
+    "Couldn't update watched status",
   );
 
   return (
@@ -40,9 +41,9 @@ export default function PlayableCard(
             <a
               href={playHref(props)}
               aria-label={`Play ${props.title}`}
-              class="absolute inset-0 grid place-items-center bg-black/40 opacity-0 transition outline-none group-hover:opacity-100 focus-visible:opacity-100"
+              class="absolute inset-0 grid place-items-center bg-black/40 opacity-0 transition outline-none group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:bg-transparent pointer-coarse:opacity-100"
             >
-              <span class="grid size-12 place-items-center rounded-full bg-white text-neutral-950">
+              <span class="grid size-12 place-items-center rounded-full bg-white text-neutral-950 pointer-coarse:size-10 pointer-coarse:bg-white/90 pointer-coarse:shadow-lg">
                 <Play class="size-5 translate-x-px fill-current" aria-hidden="true" />
               </span>
             </a>

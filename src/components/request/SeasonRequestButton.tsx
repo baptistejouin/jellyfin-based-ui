@@ -33,7 +33,7 @@ export default function SeasonRequestButton(props: {
       <Button
         variant={props.variant}
         size="lg"
-        disabled={props.disabled || Boolean(allowance.blockedReason())}
+        disabled={props.disabled || allowance.blocked()}
         title={allowance.blockedReason()}
         onClick={openDialog}
       >
