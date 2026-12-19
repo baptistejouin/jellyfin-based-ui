@@ -3,10 +3,11 @@ import Plus from '@lucide/solid/icons/plus';
 import { Show } from 'solid-js';
 
 import type { MediaItem } from '@/domain/media';
-import { REQUEST_BADGES } from '@/lib/request-state';
+import { canRequest, requestBadge } from '@/lib/request';
 import { mediaHref } from '@/lib/routes';
 import Badge from '@/components/ui/Badge';
 import ImageFrame from '@/components/ui/ImageFrame';
+import ProgressBar from '@/components/ui/ProgressBar';
 
 export default function PosterCard(props: { item: MediaItem }) {
   return (
@@ -28,14 +29,17 @@ export default function PosterCard(props: { item: MediaItem }) {
             Watched
           </Badge>
         </Show>
-        <Show when={props.item.request?.state === 'requestable'}>
+        <Show when={canRequest(props.item.request)}>
           <Badge class="absolute top-2 right-2">
             <Plus class="size-3.5" stroke-width={3} aria-hidden="true" />
             <span class="sr-only">Requestable</span>
           </Badge>
         </Show>
-        <Show when={props.item.request && REQUEST_BADGES[props.item.request.state]}>
+        <Show when={requestBadge(props.item.request)}>
           {(label) => <Badge class="absolute top-2 right-2">{label()}</Badge>}
+        </Show>
+        <Show when={props.item.request?.download}>
+          {(download) => <ProgressBar value={download()} />}
         </Show>
       </ImageFrame>
       <p class="mt-3 truncate text-center text-sm font-semibold text-neutral-100 sm:text-base">

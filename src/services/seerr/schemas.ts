@@ -16,6 +16,7 @@ import type {
   RequestAccount,
   RequestQuota,
   RequestState,
+  RequestApproval,
   RequestStatus,
   SeasonAvailability,
 } from '@/domain/request';
@@ -79,6 +80,7 @@ const MEDIA_STATES: Record<number, RequestState> = {
   7: 'requestable',
 };
 
+const REQUEST_PENDING = 1;
 const REQUEST_DECLINED = 3;
 const REQUEST_FAILED = 4;
 const REQUEST_COMPLETED = 5;
@@ -101,6 +103,7 @@ const SeerrMediaInfo = z.object({
   seasons: z
     .array(z.object({ seasonNumber: z.number().int(), status: z.number().int() }))
     .nullish(),
+  downloadStatus: z.array(z.object({ size: z.number(), sizeLeft: z.number() })).nullish(),
 });
 type SeerrMediaInfo = z.output<typeof SeerrMediaInfo>;
 
@@ -108,20 +111,33 @@ function mediaState(status: number | undefined): RequestState {
   return (status !== undefined && MEDIA_STATES[status]) || 'requestable';
 }
 
-function latestRequestFailed(requests: SeerrMediaInfo['requests']): boolean {
+function latestRequestStatus(requests: SeerrMediaInfo['requests']): number | undefined {
   const standard = requests?.filter((request) => !request.is4k) ?? [];
-  if (standard.length === 0) return false;
-  const latest = standard.reduce((last, request) => (request.id > last.id ? request : last));
-  return latest.status === REQUEST_FAILED;
+  if (standard.length === 0) return undefined;
+  return standard.reduce((last, request) => (request.id > last.id ? request : last)).status;
+}
+
+const APPROVALS: Record<number, RequestApproval> = {
+  [REQUEST_PENDING]: 'pending',
+  [REQUEST_DECLINED]: 'declined',
+};
+
+function downloadProgress(downloads: SeerrMediaInfo['downloadStatus']): number | undefined {
+  if (!downloads?.length) return undefined;
+  const size = downloads.reduce((total, download) => total + download.size, 0);
+  const left = downloads.reduce((total, download) => total + download.sizeLeft, 0);
+  return size > 0 ? Math.min(1, Math.max(0, 1 - left / size)) : 0;
 }
 
 export function requestStatus(info: SeerrMediaInfo | null | undefined): RequestStatus {
   const state = mediaState(info?.status);
+  const download = downloadProgress(info?.downloadStatus);
   if (state === 'available' || state === 'partial') {
-    return { state, libraryId: info?.jellyfinMediaId ?? undefined };
+    return { state, libraryId: info?.jellyfinMediaId ?? undefined, download };
   }
-  if (latestRequestFailed(info?.requests)) return { state: 'failed' };
-  return { state };
+  const latest = latestRequestStatus(info?.requests);
+  if (latest === REQUEST_FAILED) return { state: 'failed' };
+  return { state, approval: latest === undefined ? undefined : APPROVALS[latest], download };
 }
 
 function tmdbImage(path: string | null | undefined, size: string): string | undefined {
@@ -189,7 +205,7 @@ export const SeerrRequestedSeries = SeerrTvTitle.transform(seriesItem);
 
 const REQUEST_KINDS: Record<'movie' | 'tv', MediaKind> = { movie: 'movie', tv: 'series' };
 
-export const SeerrUserRequests = z
+export const SeerrRequests = z
   .object({
     results: z.array(
       z.object({

@@ -10,9 +10,14 @@ export const RequestState = z.enum([
 ]);
 export type RequestState = z.output<typeof RequestState>;
 
+export const RequestApproval = z.enum(['pending', 'declined']);
+export type RequestApproval = z.output<typeof RequestApproval>;
+
 export const RequestStatus = z.object({
   state: RequestState,
   libraryId: z.string().optional(),
+  approval: RequestApproval.optional(),
+  download: z.number().min(0).max(1).optional(),
 });
 export type RequestStatus = z.output<typeof RequestStatus>;
 

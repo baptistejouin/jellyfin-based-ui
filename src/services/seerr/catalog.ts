@@ -18,7 +18,7 @@ import {
   SeerrSeasonAvailability,
   SeerrSeasonEpisodes,
   SeerrSeriesDetails,
-  SeerrUserRequests,
+  SeerrRequests,
 } from './schemas';
 
 const RECENT_REQUESTS = 12;
@@ -80,9 +80,8 @@ export function fetchCatalogFilmography(userId: number, tmdbId: number): Promise
 
 export async function fetchRecentRequests(userId: number): Promise<MediaItem[]> {
   const requested = await seerrRequest(
-    `/user/${userId}/requests?take=${RECENT_REQUESTS * 2}&skip=0`,
-    SeerrUserRequests,
-    { userId },
+    `/request?take=${RECENT_REQUESTS * 2}&skip=0&sort=added`,
+    SeerrRequests,
   );
   const titles = await Promise.allSettled(
     requested
