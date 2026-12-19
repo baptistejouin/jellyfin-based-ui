@@ -9,7 +9,8 @@ import { LinkButton } from '@/components/ui/Button';
 import ToggleButton from '@/components/ui/ToggleButton';
 import type { LibraryDetails } from '@/domain/media';
 import { primaryCredit, useCatalogExtras } from '@/lib/credits';
-import { formatDuration, playLabel } from '@/lib/format';
+import { playLabel } from '@/lib/format';
+import { formatDuration } from '@/utils/format';
 import { setFavorite } from '@/lib/mutations';
 import { useOptimisticToggle } from '@/lib/optimistic-toggle';
 import { mediaHref, playHref } from '@/lib/routes';
@@ -24,14 +25,11 @@ export default function FeaturedSlide(props: {
   const favorite = useOptimisticToggle(
     () => props.item.userState.favorite,
     (next) => setFavorite(props.item.id, next),
+    "Couldn't update favorites",
   );
   const extras = useCatalogExtras(() => props.item);
   const credit = () => primaryCredit(extras().crew, 2);
-  const cast = () =>
-    extras()
-      .cast.slice(0, 3)
-      .map((person) => person.name)
-      .join(', ');
+  const cast = () => extras().cast.slice(0, 3);
   const lazy = () => props.index > 0;
   const play = () => playLabel(props.item.runtimeMinutes, props.item.userState);
 
@@ -111,12 +109,10 @@ export default function FeaturedSlide(props: {
           </div>
 
           <Loading fallback={null}>
-            <Show when={cast()}>
-              {(names) => (
-                <p class="hidden max-w-56 shrink-0 text-right text-sm text-neutral-400 md:block">
-                  Cast: <span class="text-neutral-200">{names()}</span>
-                </p>
-              )}
+            <Show when={cast().length > 0}>
+              <p class="hidden max-w-56 shrink-0 text-right text-sm text-neutral-400 md:block">
+                Cast: <CreditLinks people={cast()} class="text-neutral-200" />
+              </p>
             </Show>
           </Loading>
         </div>

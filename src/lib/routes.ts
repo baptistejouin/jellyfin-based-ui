@@ -1,13 +1,16 @@
-import type { MediaItem, Person, WatchItem } from '@/domain/media';
+import type { MediaItem, MediaSource, Person, WatchItem } from '@/domain/media';
+
+function sourceQuery(source: MediaSource): string {
+  return source === 'catalog' ? '?source=catalog' : '';
+}
 
 export function mediaHref(item: Pick<MediaItem, 'id' | 'kind' | 'source'>): string {
   const section = item.kind === 'series' ? 'shows' : 'movies';
-  const prefix = item.source === 'catalog' ? '/tmdb' : '';
-  return `${prefix}/${section}/${item.id}`;
+  return `/${section}/${item.id}${sourceQuery(item.source)}`;
 }
 
-export function personHref(person: Pick<Person, 'id' | 'source'>): string | undefined {
-  return person.source === 'catalog' ? `/tmdb/people/${person.id}` : undefined;
+export function personHref(person: Pick<Person, 'id' | 'source'>): string {
+  return `/people/${person.id}${sourceQuery(person.source)}`;
 }
 
 export function seriesHref(seriesId: string, seasonNumber?: number): string {
