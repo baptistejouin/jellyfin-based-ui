@@ -25,6 +25,7 @@ export default function CrewPanel(props: { crew: CrewGroup[]; moreHref?: string 
                     <a href={personHref(person())} class="group flex items-center gap-3">
                       <Avatar
                         src={person().imageUrl}
+                        blurhash={person().imageBlurhash}
                         name={person().name}
                         class="size-10 rounded-md text-base text-neutral-400 ring-1 ring-white/5 transition group-hover:ring-white/40"
                       />

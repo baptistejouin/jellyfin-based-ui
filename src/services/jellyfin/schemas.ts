@@ -114,12 +114,17 @@ function mediaItem(item: z.output<typeof JellyfinItem>): MediaItem {
 
 export const JellyfinMedia = JellyfinItem.transform(mediaItem);
 
+export const JellyfinTmdbId = z
+  .object({ ProviderIds: z.record(z.string(), z.string().nullish()).nullish() })
+  .transform((item) => item.ProviderIds?.Tmdb ?? undefined);
+
 const JellyfinPerson = z.object({
   Id: z.string(),
   Name: z.string().nullish(),
   Role: z.string().nullish(),
   Type: z.string().nullish(),
   PrimaryImageTag: z.string().nullish(),
+  ImageBlurHashes: JellyfinBlurHashes,
 });
 type JellyfinPerson = z.output<typeof JellyfinPerson>;
 
@@ -144,6 +149,7 @@ function libraryPerson(person: JellyfinPerson, role: string | undefined): Person
       fillWidth: 120,
       fillHeight: 120,
     }),
+    imageBlurhash: blurhash(person.ImageBlurHashes, 'Primary', person.PrimaryImageTag),
   };
 }
 
@@ -224,12 +230,16 @@ const JellyfinMediaSource = z.object({
 });
 
 function tracks(streams: JellyfinStream[], type: string): MediaTrack[] {
-  return streams
-    .filter((stream) => stream.Type === type && stream.DisplayTitle)
-    .map((stream) => ({
-      title: stream.DisplayTitle!.replace(/ - Default\b/, ''),
-      isDefault: stream.IsDefault === true,
-    }));
+  return streams.flatMap((stream) =>
+    stream.Type === type && stream.DisplayTitle
+      ? [
+          {
+            title: stream.DisplayTitle.replace(/ - Default\b/, ''),
+            isDefault: stream.IsDefault === true,
+          },
+        ]
+      : [],
+  );
 }
 
 function technicalInfo(source: z.output<typeof JellyfinMediaSource> | undefined) {

@@ -26,6 +26,7 @@ export default function DetailHero(
             <PosterViewer
               posterUrl={url()}
               largeUrl={props.details.posterLargeUrl}
+              blurhash={props.details.posterBlurhash}
               title={props.details.title}
               class="-mt-24 w-32 sm:mt-0 sm:w-full"
             />

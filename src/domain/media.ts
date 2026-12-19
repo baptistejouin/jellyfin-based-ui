@@ -62,10 +62,14 @@ export const Person = z.object({
   name: z.string(),
   role: z.string().optional(),
   imageUrl: z.string().optional(),
+  imageBlurhash: z.string().optional(),
 });
 export type Person = z.output<typeof Person>;
 
-export const CrewGroup = z.object({ role: z.string(), people: z.array(Person) });
+export const CrewGroup = z.object({
+  role: z.string(),
+  people: z.array(Person),
+});
 export type CrewGroup = z.output<typeof CrewGroup>;
 
 export const ExternalLink = z.object({ name: z.string(), url: z.string() });
@@ -78,7 +82,10 @@ export const Trailer = z.object({
 });
 export type Trailer = z.output<typeof Trailer>;
 
-export const MediaTrack = z.object({ title: z.string(), isDefault: z.boolean() });
+export const MediaTrack = z.object({
+  title: z.string(),
+  isDefault: z.boolean(),
+});
 export type MediaTrack = z.output<typeof MediaTrack>;
 
 export const TechnicalInfo = z.object({
@@ -162,4 +169,16 @@ export type PersonDetails = z.output<typeof PersonDetails>;
 
 export type LibraryPage = { items: MediaItem[]; total: number };
 
-export type CatalogPage = { items: MediaItem[]; page: number; totalPages: number };
+export type RecommendationReason = 'watched' | 'liked' | 'director' | 'actor';
+
+export type Recommendation = {
+  reason: RecommendationReason;
+  basedOn: string;
+  items: MediaItem[];
+};
+
+export type CatalogPage = {
+  items: MediaItem[];
+  page: number;
+  totalPages: number;
+};

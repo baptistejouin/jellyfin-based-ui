@@ -2,6 +2,7 @@ import { dynamic } from '@solidjs/web';
 import { Show } from 'solid-js';
 
 import type { MediaItem } from '@/domain/media';
+import FadeImage from '@/components/ui/FadeImage';
 
 export default function TitleLogo(props: {
   item: Pick<MediaItem, 'title' | 'logoUrl'>;
@@ -18,12 +19,12 @@ export default function TitleLogo(props: {
     >
       {(url) => (
         <Heading>
-          <img
+          <FadeImage
             src={url()}
             alt={props.item.title}
             loading={props.lazy ? 'lazy' : 'eager'}
             decoding="async"
-            class={['object-contain object-left', props.logoClass]}
+            class={['object-contain object-left transition-opacity duration-300', props.logoClass]}
           />
         </Heading>
       )}
