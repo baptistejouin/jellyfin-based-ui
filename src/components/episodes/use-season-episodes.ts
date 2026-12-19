@@ -1,8 +1,13 @@
 import { useSearchParams } from '@solidjs/router';
 import { createMemo } from 'solid-js';
 
-import { mergeEpisodes, mergeSeasons } from '@/lib/episodes';
-import { optional } from '@/lib/errors';
+import {
+  type EpisodeSlot,
+  mergeEpisodes,
+  mergeSeasons,
+  type SeasonTab,
+} from '@/components/episodes/episodes';
+import { optional, settle, settledValue } from '@/utils/errors';
 import {
   getCatalogEpisodes,
   getCatalogSeasons,
@@ -17,19 +22,24 @@ export function useSeasonEpisodes(seriesId: () => string, tmdbId: () => string |
   const librarySeasons = createMemo(() => getSeasons(seriesId()));
   const catalogSeasons = createMemo(() => {
     const id = tmdbId();
-    return id ? optional(getCatalogSeasons(id), 'catalog-seasons') : undefined;
+    return id ? settle(getCatalogSeasons(id), 'catalog-seasons') : undefined;
   });
   const nextUp = createMemo(() => optional(getNextUp(seriesId()), 'next-up'));
-  const tabs = createMemo(() => mergeSeasons(librarySeasons(), catalogSeasons()));
+  const libraryTabs = createMemo(() => mergeSeasons(librarySeasons(), undefined));
+  const tabs = createMemo(() => mergeSeasons(librarySeasons(), settledValue(catalogSeasons())));
+  const hasSeasons = () => libraryTabs().length > 0 || tabs().length > 0;
 
-  const selected = createMemo(() => {
-    const all = tabs();
+  const selected = createMemo((): SeasonTab | undefined => {
+    const library = libraryTabs();
+    const param = searchParams.season;
+    const byParam = (list: SeasonTab[]) => list.find((tab) => tab.param === param);
+    const requested = param ? (byParam(library) ?? byParam(tabs())) : undefined;
+    if (requested) return requested;
+    if (library.length === 0) return tabs()[0];
     return (
-      all.find((tab) => tab.param === searchParams.season) ??
-      all.find((tab) => tab.library && tab.library.id === nextUp()?.seasonId) ??
-      all.find((tab) => tab.library && tab.library.unplayedCount > 0) ??
-      all.find((tab) => tab.library) ??
-      all[0]
+      library.find((tab) => tab.library?.id === nextUp()?.seasonId) ??
+      library.find((tab) => (tab.library?.unplayedCount ?? 0) > 0) ??
+      library[0]
     );
   });
 
@@ -42,20 +52,31 @@ export function useSeasonEpisodes(seriesId: () => string, tmdbId: () => string |
     const tab = selected();
     const number = tab?.number;
     if (!id || !number || tab.param !== String(number)) return undefined;
-    return optional(getCatalogEpisodes(id, number), 'catalog-episodes');
+    return settle(getCatalogEpisodes(id, number), 'catalog-episodes');
   });
-  const slots = createMemo(() => mergeEpisodes(libraryEpisodes(), catalogEpisodes()));
+  const librarySlots = createMemo(() => mergeEpisodes(libraryEpisodes(), undefined));
+  const slots = createMemo(() => mergeEpisodes(libraryEpisodes(), settledValue(catalogEpisodes())));
+  const catalogError = () => catalogSeasons()?.ok === false || catalogEpisodes()?.ok === false;
 
-  const start = createMemo(() => {
+  const startIn = (list: EpisodeSlot[]) => {
     const nextId = nextUp()?.id;
     return {
       key: `${seriesId()}:${selected()?.param}`,
       index: Math.max(
         0,
-        slots().findIndex((slot) => slot.episode?.id === nextId),
+        list.findIndex((slot) => slot.episode?.id === nextId),
       ),
     };
-  });
+  };
 
-  return { tabs, selected, slots, start };
+  return {
+    hasSeasons,
+    libraryTabs,
+    tabs,
+    selected,
+    librarySlots,
+    slots,
+    startIn,
+    catalogError,
+  };
 }
