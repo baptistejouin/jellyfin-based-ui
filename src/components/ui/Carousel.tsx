@@ -5,7 +5,7 @@ import { createEffect, createSignal, onSettled, Show, type ParentProps } from 's
 import Button from './Button';
 
 const arrowClass =
-  'pointer-events-auto opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100';
+  'pointer-events-auto opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100';
 
 const LANDSCAPE_COLUMNS =
   'auto-cols-[78%] sm:auto-cols-[calc((100%-2rem)/3)] lg:auto-cols-[calc((100%-3rem)/4)] 2xl:auto-cols-[calc((100%-4rem)/5)]';
@@ -33,9 +33,10 @@ export default function Carousel(
     (start) => {
       if (!track || !start || start.key === startedKey) return;
       startedKey = start.key;
-      const first = track.children[0] as HTMLElement | undefined;
-      const target = track.children[start.index] as HTMLElement | undefined;
-      track.scrollTo({ left: first && target ? target.offsetLeft - first.offsetLeft : 0 });
+      const first = track.children[0];
+      const target = track.children[start.index];
+      const aligned = first instanceof HTMLElement && target instanceof HTMLElement;
+      track.scrollTo({ left: aligned ? target.offsetLeft - first.offsetLeft : 0 });
       updateEdges();
     },
   );
@@ -79,7 +80,7 @@ export default function Carousel(
           <Button
             square
             aria-label={`Next ${props.label}`}
-            class={`${arrowClass} ml-auto`}
+            class={[arrowClass, 'ml-auto']}
             onClick={() => page(1)}
           >
             <ChevronRight class="size-5" aria-hidden="true" />

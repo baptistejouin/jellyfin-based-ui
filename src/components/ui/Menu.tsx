@@ -1,9 +1,9 @@
 import Check from '@lucide/solid/icons/check';
 import type { JSX } from '@solidjs/web';
-import { createSignal, omit, onSettled, Show, type ParentProps } from 'solid-js';
+import { createSignal, omit, onFlush, onSettled, Show, type ParentProps } from 'solid-js';
 
 export const menuItemClass =
-  'block w-full px-4 py-2 text-left text-sm text-neutral-300 transition hover:bg-neutral-800 hover:text-white disabled:opacity-50';
+  'block w-full px-4 py-2 text-left text-sm sheet:py-3 text-neutral-300 transition hover:bg-neutral-800 hover:text-white disabled:opacity-50';
 
 export function MenuItem(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
   const rest = omit(props, 'class');
@@ -40,6 +40,13 @@ export function MenuSeparator() {
   return <div class="my-1 border-t border-neutral-800" />;
 }
 
+const sheetClass = [
+  'sheet:fixed sheet:inset-x-0 sheet:top-auto sheet:bottom-0 sheet:z-50 sheet:mx-auto sheet:my-0',
+  'sheet:max-h-[85dvh] sheet:w-auto sheet:max-w-lg sheet:overflow-y-auto sheet:overscroll-contain',
+  'sheet:rounded-t-2xl sheet:rounded-b-none sheet:border-b-0 sheet:animate-sheet-in',
+  'sheet:pt-2 sheet:pr-[env(safe-area-inset-right)] sheet:pb-[max(0.5rem,env(safe-area-inset-bottom))] sheet:pl-[env(safe-area-inset-left)]',
+];
+
 export default function Menu(
   props: ParentProps<{
     label: string;
@@ -61,7 +68,8 @@ export default function Menu(
 
   onSettled(() => {
     const onPointerDown = (event: PointerEvent) => {
-      if (open() && root && !root.contains(event.target as Node)) update(false);
+      const target = event.target;
+      if (open() && root && target instanceof Node && !root.contains(target)) update(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || !open()) return;
@@ -91,16 +99,27 @@ export default function Menu(
       </button>
       <Show when={open()}>
         <div
+          aria-hidden="true"
+          class="animate-fade-in sheet:block fixed inset-0 z-50 hidden bg-black/60"
+          onClick={() => update(false)}
+        />
+        <div
           role="menu"
           aria-label={props.label}
           class={[
             'absolute right-0 overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900 py-1 shadow-xl',
             props.placement === 'up' ? 'bottom-full mb-2' : 'mt-2',
             props.panelClass ?? 'w-56',
+            sheetClass,
           ]}
           onClick={(event) => {
-            if (props.closeOnSelect && (event.target as Element).closest('[role^="menuitem"]')) {
-              update(false);
+            const target = event.target;
+            if (
+              props.closeOnSelect &&
+              target instanceof Element &&
+              target.closest('[role^="menuitem"]')
+            ) {
+              onFlush(() => update(false));
             }
           }}
         >

@@ -1,6 +1,6 @@
 import { createSignal } from 'solid-js';
 
-import { formatClock } from '@/lib/format';
+import { formatClock } from '@/utils/format';
 
 export default function Timeline(props: {
   time: number;
@@ -20,8 +20,8 @@ export default function Timeline(props: {
       <p class="mb-1 text-sm text-neutral-200 tabular-nums">
         {formatClock(shownTime())} / {formatClock(props.duration)}
       </p>
-      <div class="group/seek relative flex h-5 items-center">
-        <div class="relative h-1 w-full overflow-hidden rounded-full bg-white/20 transition-[height] group-hover/seek:h-1.5">
+      <div class="group/seek relative flex h-5 items-center pointer-coarse:h-11">
+        <div class="relative h-1 w-full overflow-hidden rounded-full bg-white/20 transition-[height] group-hover/seek:h-1.5 pointer-coarse:h-1.5">
           <div
             class="absolute inset-y-0 left-0 bg-white/30"
             style={{ width: percent(props.buffered) }}
@@ -29,7 +29,7 @@ export default function Timeline(props: {
           <div class="absolute inset-y-0 left-0 bg-white" style={{ width: percent(shownTime()) }} />
         </div>
         <div
-          class="pointer-events-none absolute size-3.5 -translate-x-1/2 rounded-full bg-white shadow"
+          class="pointer-events-none absolute size-3.5 -translate-x-1/2 rounded-full bg-white shadow pointer-coarse:size-4"
           style={{ left: percent(shownTime()) }}
         />
         <input

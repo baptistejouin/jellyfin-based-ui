@@ -35,7 +35,7 @@ export default function Modal(
       <Button
         square
         aria-label="Close"
-        class="fixed top-4 right-4 z-10"
+        class="fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10"
         onClick={() => dialog?.close()}
       >
         <X class="size-5" aria-hidden="true" />

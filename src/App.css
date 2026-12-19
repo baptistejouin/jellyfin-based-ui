@@ -4,6 +4,9 @@
 @theme {
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --animate-route-progress: route-progress 1.2s ease-in-out infinite;
+  --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-fade-in-late: fade-in 200ms ease-out 400ms both;
+  --animate-sheet-in: sheet-in 200ms ease-out both;
 
   @keyframes route-progress {
     from {
@@ -12,6 +15,24 @@
     to {
       transform: translateX(250%);
     }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+@custom-variant sheet {
+  @media (width < 40rem), (pointer: coarse) and (height < 30rem) {
+    @slot;
   }
 }
 
@@ -40,14 +61,29 @@
 @utility page-x {
   margin-inline: auto;
   max-width: var(--page-max);
-  padding-inline: var(--page-pad);
+  padding-left: max(var(--page-pad), env(safe-area-inset-left));
+  padding-right: max(var(--page-pad), env(safe-area-inset-right));
 }
 
 @utility bleed-x {
-  --bleed: max(var(--page-pad), calc((100vw - var(--page-max)) / 2 + var(--page-pad)));
-  margin-inline: calc(var(--bleed) * -1);
-  padding-inline: var(--bleed);
-  scroll-padding-inline: var(--bleed);
+  --bleed-gutter: max(0px, calc((100vw - var(--page-max)) / 2));
+  --bleed-left: calc(var(--bleed-gutter) + max(var(--page-pad), env(safe-area-inset-left)));
+  --bleed-right: calc(var(--bleed-gutter) + max(var(--page-pad), env(safe-area-inset-right)));
+  margin-left: calc(var(--bleed-left) * -1);
+  margin-right: calc(var(--bleed-right) * -1);
+  padding-left: var(--bleed-left);
+  padding-right: var(--bleed-right);
+  scroll-padding-left: var(--bleed-left);
+  scroll-padding-right: var(--bleed-right);
+}
+
+@utility safe-px {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  @variant sm {
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
 }
 
 @utility skeleton {
@@ -114,12 +150,30 @@
 }
 
 @layer base {
-  button:not(:disabled),
-  [role='button']:not(:disabled) {
+  html:has([data-search][data-open]) {
+    @variant max-md {
+      overflow: hidden;
+    }
+  }
+
+  :is(
+      button,
+      select,
+      summary,
+      label[for],
+      input:is([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+      [role='button'],
+      [role='tab'],
+      [role='menuitem'],
+      [role='menuitemradio'],
+      [role='menuitemcheckbox'],
+      [role='option'],
+      [role='switch']
+    ):not(:disabled, [aria-disabled='true']) {
     cursor: pointer;
   }
 
-  button:disabled {
+  :is(button, select, input, [role]):is(:disabled, [aria-disabled='true']) {
     cursor: not-allowed;
   }
 }

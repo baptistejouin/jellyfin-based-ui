@@ -9,7 +9,7 @@ export default function PlayerTopBar(props: {
   onBack: () => void;
 }) {
   return (
-    <div class="pointer-events-auto flex items-center gap-3 bg-linear-to-b from-black/80 to-transparent px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-12 sm:px-6">
+    <div class="safe-px pointer-events-auto flex items-center gap-3 bg-linear-to-b from-black/80 to-transparent pt-[max(1rem,env(safe-area-inset-top))] pb-12">
       <ControlButton label="Back" onClick={props.onBack}>
         <ArrowLeft class="size-6" aria-hidden="true" />
       </ControlButton>

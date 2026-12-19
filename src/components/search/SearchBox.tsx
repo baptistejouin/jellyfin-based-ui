@@ -20,10 +20,11 @@ export default function SearchBox(props: { class?: string }) {
       onFocusIn={search.onFocusIn}
       onFocusOut={search.onFocusOut}
       onKeyDown={search.onKeyDown}
+      data-search
       class={[
         'relative',
         'max-md:data-open:fixed max-md:data-open:inset-0 max-md:data-open:flex max-md:data-open:flex-col',
-        'max-md:data-open:bg-neutral-950 max-md:data-open:px-4 max-md:data-open:pt-3',
+        'max-md:data-open:bg-neutral-950 max-md:data-open:px-4 max-md:data-open:pt-[max(0.75rem,env(safe-area-inset-top))]',
         props.class,
       ]}
     >

@@ -27,7 +27,7 @@ export default function VolumeControl(props: {
         step="0.05"
         value={props.muted ? 0 : props.volume}
         aria-label="Volume"
-        class="w-0 accent-white opacity-0 transition-all group-hover/volume:w-24 group-hover/volume:opacity-100 focus-visible:w-24 focus-visible:opacity-100"
+        class="w-0 accent-white opacity-0 transition-all group-hover/volume:w-24 group-hover/volume:opacity-100 focus-visible:w-24 focus-visible:opacity-100 pointer-coarse:hidden"
         onInput={(event) => props.onChange(event.currentTarget.valueAsNumber)}
       />
     </div>

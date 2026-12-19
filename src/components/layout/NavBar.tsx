@@ -21,7 +21,10 @@ export default function NavBar() {
   useHeaderHeight(() => header);
 
   return (
-    <header ref={header} class="relative z-50 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
+    <header
+      ref={header}
+      class="relative z-50 pt-[env(safe-area-inset-top)] [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]"
+    >
       <nav class="page-x flex h-16 items-center gap-4 md:gap-8">
         <div class="-ml-3 hidden items-center gap-1 md:flex lg:gap-3">
           <For each={NAV_LINKS}>

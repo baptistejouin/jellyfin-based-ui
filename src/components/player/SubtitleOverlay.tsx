@@ -17,7 +17,7 @@ export default function SubtitleOverlay(props: { cues: HTMLElement[]; style: Sub
     <div
       aria-hidden="true"
       class={[
-        'pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-6 text-center leading-snug font-semibold whitespace-pre-line [text-shadow:0_0_4px_rgb(0_0_0/0.6),0_0_14px_rgb(0_0_0/0.6)]',
+        'pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1 px-[max(1.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] text-center leading-snug font-semibold whitespace-pre-line [text-shadow:0_0_4px_rgb(0_0_0/0.6),0_0_14px_rgb(0_0_0/0.6)]',
         'bottom-[calc(max(2rem,7vh)+env(safe-area-inset-bottom))]',
         SIZE_CLASS[props.style.size],
         COLOR_CLASS[props.style.color],
