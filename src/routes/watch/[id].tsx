@@ -6,8 +6,9 @@ import PlayerSpinner from '@/components/player/PlayerSpinner';
 import RequireAuth from '@/components/layout/RequireAuth';
 import VideoPlayer from '@/components/player/VideoPlayer';
 import type { PlaybackItem, PlaybackOptions } from '@/domain/playback';
-import { errorMessage, optional } from '@/lib/errors';
-import { getPlaybackItem, getPlaybackSource } from '@/lib/player';
+import { errorMessage } from '@/lib/errors';
+import { optional } from '@/utils/errors';
+import { getPlaybackItem, getPlaybackSource } from '@/lib/playback-source';
 import { getEpisodeAfter } from '@/lib/queries';
 import { detailHref, playHref } from '@/lib/routes';
 

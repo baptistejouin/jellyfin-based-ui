@@ -8,6 +8,7 @@ import PlayerMessage from './PlayerMessage';
 import PlayerSpinner from './PlayerSpinner';
 import PlayerTopBar from './PlayerTopBar';
 import SubtitleOverlay from './SubtitleOverlay';
+import SubtitleStatus from './SubtitleStatus';
 import { useFullscreen } from './use-fullscreen';
 import { useIdle } from './use-idle';
 import { usePlayback } from './use-playback';
@@ -53,8 +54,8 @@ export default function VideoPlayer(props: {
     (options) => props.onChangeOptions(options),
   );
   const error = media.error;
-  const subtitleSources = useSubtitleSources(() => props.source.subtitleTracks, stream.subtitle);
-  const cues = useSubtitleCues(() => video, stream.subtitle, subtitleSources);
+  const subtitles = useSubtitleSources(() => props.source.subtitleTracks, stream.subtitle);
+  const cues = useSubtitleCues(() => video, stream.subtitle, subtitles.sources);
   const subtitleStyle = useSubtitleStyle();
 
   let leaving = false;
@@ -118,7 +119,7 @@ export default function VideoPlayer(props: {
         playsinline
         onPlaying={wake}
       >
-        <For each={subtitleSources()} keyed={(track) => track.src}>
+        <For each={subtitles.sources()} keyed={(track) => track.src}>
           {(track) => (
             <track
               id={`subtitle-${track().index}`}
@@ -126,6 +127,8 @@ export default function VideoPlayer(props: {
               src={track().src}
               label={track().label}
               srclang={track().language}
+              onLoad={() => subtitles.onTrackLoad(track().src)}
+              onError={() => subtitles.onTrackError(track().src)}
             />
           )}
         </For>
@@ -143,6 +146,10 @@ export default function VideoPlayer(props: {
 
       <Show when={(media.waiting() || props.switching) && !error()}>
         <PlayerSpinner />
+      </Show>
+
+      <Show when={!error()}>
+        <SubtitleStatus status={subtitles.status()} onRetry={subtitles.retry} />
       </Show>
 
       <Show when={error()}>{(message) => <PlayerMessage message={message()} onExit={exit} />}</Show>
@@ -174,6 +181,7 @@ export default function VideoPlayer(props: {
               skipSeconds={SKIP_SECONDS}
               source={props.source}
               subtitle={stream.subtitle()}
+              subtitleLoading={subtitles.status() === 'loading'}
               subtitleStyle={subtitleStyle.style()}
               onSubtitleStyle={subtitleStyle.update}
               onScrub={wake}

@@ -1,8 +1,10 @@
 import { createEffect, createSignal, onSettled } from 'solid-js';
 
-import type { PlaybackSource } from '@/domain/playback';
+import type { PlaybackSource, PlaybackState } from '@/domain/playback';
 import { errorMessage } from '@/lib/errors';
-import { attachSource, createPlaybackReporter, readState } from '@/lib/player';
+import { notify } from '@/utils/notices';
+import { createPlaybackReporter } from '@/lib/playback-reporter';
+import { attachSource } from '@/lib/playback-source';
 
 const FINISH_TIMEOUT_MS = 2_000;
 const START_TOLERANCE_SECONDS = 1.5;
@@ -10,6 +12,20 @@ const BUFFER_TOLERANCE_SECONDS = 0.5;
 
 type Reporter = ReturnType<typeof createPlaybackReporter>;
 type Switch = { position: number; resume: boolean };
+
+function readState(
+  video: HTMLVideoElement,
+  positionSeconds: number,
+  tracks: Pick<PlaybackState, 'audioStreamIndex' | 'subtitleStreamIndex'>,
+): PlaybackState {
+  return {
+    positionSeconds,
+    paused: video.paused,
+    muted: video.muted,
+    volume: video.volume,
+    ...tracks,
+  };
+}
 
 function bufferedEnd(element: HTMLVideoElement) {
   const { buffered, currentTime } = element;
@@ -44,6 +60,7 @@ export function usePlayback(
   const [error, setError] = createSignal<string>();
 
   let reporter: Reporter | undefined;
+  let concluded: Reporter | undefined;
   let target: number | undefined;
   let pending: Switch | undefined;
   let lastTime = 0;
@@ -76,6 +93,19 @@ export function usePlayback(
     if (element.seeking) setWaiting(true);
     else if (element.paused) setWaiting(element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA);
     else setWaiting(!advancing && element.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
+  };
+
+  const conclude = () => {
+    const current = reporter;
+    if (!current) return Promise.resolve(true);
+    const stopped = current.stop();
+    if (current !== concluded) {
+      concluded = current;
+      void stopped.then((saved) => {
+        if (!saved) notify("Couldn't save your progress");
+      });
+    }
+    return stopped;
   };
 
   const halt = () => {
@@ -127,7 +157,10 @@ export function usePlayback(
       },
       ended: () => options.onEnded(),
     };
-    const onPageHide = () => void reporter?.stop();
+    const onPageHide = () => {
+      concluded = reporter;
+      void reporter?.stop();
+    };
 
     for (const [type, listener] of Object.entries(listeners)) {
       element.addEventListener(type, listener);
@@ -139,6 +172,7 @@ export function usePlayback(
         element.removeEventListener(type, listener);
       }
       window.removeEventListener('pagehide', onPageHide);
+      void conclude();
     };
   });
 
@@ -240,9 +274,8 @@ export function usePlayback(
 
   const finish = () => {
     video().pause();
-    const stopped = reporter?.stop() ?? Promise.resolve();
     return Promise.race([
-      stopped,
+      conclude(),
       new Promise<void>((done) => setTimeout(done, FINISH_TIMEOUT_MS)),
     ]);
   };

@@ -58,9 +58,11 @@ export function useSubtitleCues(
       sync();
       list.addEventListener('change', enforce);
       list.addEventListener('addtrack', enforce);
+      list.addEventListener('removetrack', enforce);
       return () => {
         list.removeEventListener('change', enforce);
         list.removeEventListener('addtrack', enforce);
+        list.removeEventListener('removetrack', enforce);
         selected?.removeEventListener('cuechange', sync);
       };
     },

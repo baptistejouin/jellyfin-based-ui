@@ -25,6 +25,7 @@ export default function PlayerControls(props: {
   skipSeconds: number;
   source: PlaybackSource;
   subtitle: number;
+  subtitleLoading: boolean;
   subtitleStyle: SubtitleStyle;
   onScrub: () => void;
   onSeek: (seconds: number) => void;
@@ -40,7 +41,7 @@ export default function PlayerControls(props: {
   onToggleFullscreen: () => void;
 }) {
   return (
-    <div class="pointer-events-auto bg-linear-to-t from-black/80 to-transparent px-4 pt-12 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+    <div class="safe-px pointer-events-auto bg-linear-to-t from-black/80 to-transparent pt-12 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <Timeline
         time={props.time}
         duration={props.duration}
@@ -85,6 +86,7 @@ export default function PlayerControls(props: {
           <PlayerMenus
             source={props.source}
             subtitle={props.subtitle}
+            subtitleLoading={props.subtitleLoading}
             subtitleStyle={props.subtitleStyle}
             onAudio={(index) => props.onAudio(index)}
             onSubtitle={(index) => props.onSubtitle(index)}
