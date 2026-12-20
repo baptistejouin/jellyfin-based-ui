@@ -16,17 +16,27 @@ import type {
   RequestAccount,
   RequestQuota,
   RequestState,
-  RequestApproval,
   RequestStatus,
   SeasonAvailability,
 } from '@/domain/request';
-
-const Permission = {
-  ADMIN: 2,
-  REQUEST: 32,
-  REQUEST_MOVIE: 262144,
-  REQUEST_TV: 524288,
-} as const;
+import {
+  Permission,
+  MEDIA_STATES,
+  REQUEST_DECLINED,
+  REQUEST_FAILED,
+  REQUEST_COMPLETED,
+  TMDB_IMAGES,
+  APPROVALS,
+  REQUEST_KINDS,
+  CAST_LIMIT,
+  CREW_ROLES,
+  CREW_ORDER,
+  NO_USER_STATE,
+  RATING_REGION,
+  NON_FICTION_GENRES,
+  SELF_ROLE,
+  FULL_SERIES_EPISODES,
+} from './constants';
 
 export const SeerrUserId = z
   .object({ id: z.number().int().positive() })
@@ -70,23 +80,6 @@ export function toRequestAccount(
   };
 }
 
-const MEDIA_STATES: Record<number, RequestState> = {
-  1: 'requestable',
-  2: 'processing',
-  3: 'processing',
-  4: 'partial',
-  5: 'available',
-  6: 'blocked',
-  7: 'requestable',
-};
-
-const REQUEST_PENDING = 1;
-const REQUEST_DECLINED = 3;
-const REQUEST_FAILED = 4;
-const REQUEST_COMPLETED = 5;
-
-const TMDB_IMAGES = 'https://image.tmdb.org/t/p';
-
 const SeerrMediaInfo = z.object({
   status: z.number().int(),
   jellyfinMediaId: z.string().nullish(),
@@ -116,11 +109,6 @@ function latestRequestStatus(requests: SeerrMediaInfo['requests']): number | und
   if (standard.length === 0) return undefined;
   return standard.reduce((last, request) => (request.id > last.id ? request : last)).status;
 }
-
-const APPROVALS: Record<number, RequestApproval> = {
-  [REQUEST_PENDING]: 'pending',
-  [REQUEST_DECLINED]: 'declined',
-};
 
 function downloadProgress(downloads: SeerrMediaInfo['downloadStatus']): number | undefined {
   if (!downloads?.length) return undefined;
@@ -203,7 +191,6 @@ const SeerrTvResult = SeerrTvTitle.extend({ mediaType: z.literal('tv') }).transf
 export const SeerrRequestedMovie = SeerrMovieTitle.transform(movieItem);
 export const SeerrRequestedSeries = SeerrTvTitle.transform(seriesItem);
 
-const REQUEST_KINDS: Record<'movie' | 'tv', MediaKind> = { movie: 'movie', tv: 'series' };
 
 export const SeerrRequests = z
   .object({
@@ -292,22 +279,6 @@ export const SeerrSeasonAvailability = z
 
 export const SeerrRequestId = z.object({ id: z.number().int() }).transform((request) => request.id);
 
-const CAST_LIMIT = 20;
-
-const CREW_ROLES: Record<string, string> = {
-  Director: 'Director',
-  Screenplay: 'Writer',
-  Writer: 'Writer',
-  Story: 'Writer',
-  Novel: 'Writer',
-  Producer: 'Producer',
-  'Original Music Composer': 'Music',
-  Music: 'Music',
-};
-const CREW_ORDER = ['Creator', 'Director', 'Writer', 'Producer', 'Music'];
-
-const NO_USER_STATE = { played: false, favorite: false, progress: 0 };
-
 const SeerrPerson = z.object({
   id: z.number().int(),
   name: z.string(),
@@ -395,8 +366,6 @@ function catalogLinks(
 function names(values: { name: string }[] | null | undefined): string[] {
   return (values ?? []).map((value) => value.name);
 }
-
-const RATING_REGION = 'US';
 
 const SeerrDetailsBase = SeerrResultBase.extend({
   overview: z.string().nullish(),
@@ -577,10 +546,6 @@ export const SeerrPersonDetails = z
       links,
     };
   });
-
-const NON_FICTION_GENRES = new Set([10763, 10767]);
-const SELF_ROLE = /^(self|himself|herself|themselves)\b/i;
-const FULL_SERIES_EPISODES = 10;
 
 const SeerrCredit = SeerrResultBase.extend({
   mediaType: z.string(),

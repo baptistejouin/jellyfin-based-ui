@@ -6,7 +6,6 @@ import type {
   Episode,
   LibraryDetails,
   MediaItem,
-  MediaKind,
   MediaTrack,
   Person,
   Season,
@@ -18,13 +17,7 @@ import type { PlaybackItem } from '@/domain/playback';
 import type { Session } from '@/domain/session';
 import type { User } from '@/domain/user';
 import { imageUrl } from './client';
-
-export const ITEM_KIND: Record<MediaKind, 'Movie' | 'Series'> = {
-  movie: 'Movie',
-  series: 'Series',
-};
-
-const TICKS_PER_MINUTE = 600_000_000;
+import { TICKS_PER_MINUTE, TICKS_PER_SECOND, ON_SCREEN, CREW_ROLES, CREW_ORDER } from './constants';
 
 function itemImage(
   id: string | null | undefined,
@@ -127,17 +120,6 @@ const JellyfinPerson = z.object({
   ImageBlurHashes: JellyfinBlurHashes,
 });
 type JellyfinPerson = z.output<typeof JellyfinPerson>;
-
-const ON_SCREEN = new Set(['Actor', 'GuestStar']);
-
-const CREW_ROLES: Record<string, string> = {
-  Creator: 'Creator',
-  Director: 'Director',
-  Writer: 'Writer',
-  Producer: 'Producer',
-  Composer: 'Music',
-};
-const CREW_ORDER = Object.values(CREW_ROLES);
 
 function libraryPerson(person: JellyfinPerson, role: string | undefined): Person {
   return {
@@ -440,8 +422,6 @@ export const JellyfinUser = z
 export const JellyfinSession = z
   .object({ AccessToken: z.string().min(1) })
   .transform((result): Session => ({ accessToken: result.AccessToken }));
-
-const TICKS_PER_SECOND = 10_000_000;
 
 export function secondsToTicks(seconds: number): number {
   return Math.round(seconds * TICKS_PER_SECOND);

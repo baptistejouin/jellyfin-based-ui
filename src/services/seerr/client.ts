@@ -2,8 +2,7 @@ import { env } from 'virtual:solid-env/server';
 import type { z } from 'zod';
 
 import { SeerrHttpError } from './errors';
-
-const TIMEOUT_MS = 8000;
+import { TIMEOUT_MS } from './constants';
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';

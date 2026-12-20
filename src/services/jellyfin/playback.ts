@@ -18,7 +18,8 @@ import {
   type SubtitleTrack,
 } from '@/domain/playback';
 import { baseUrl, getApi } from './client';
-import { getDeviceProfile, MAX_STREAMING_BITRATE } from './device-profile';
+import { MAX_STREAMING_BITRATE } from './constants';
+import { getDeviceProfile } from './device-profile';
 import { call } from './errors';
 import { JellyfinPlaybackInfo, JellyfinPlaybackItem, secondsToTicks } from './schemas';
 

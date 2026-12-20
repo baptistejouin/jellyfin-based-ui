@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 
 import { ServiceError, type ServiceErrorCode } from '@/domain/errors';
 import { serviceCall } from '@/services/errors';
+import { REQUEST_ERRORS } from './constants';
 
 export class SeerrHttpError extends Error {
   constructor(
@@ -17,11 +18,6 @@ export class SeerrHttpError extends Error {
 export function isSeerrStatus(error: unknown, status: number): boolean {
   return error instanceof SeerrHttpError && error.status === status;
 }
-
-const REQUEST_ERRORS: Partial<Record<number, ServiceErrorCode>> = {
-  403: 'request-not-allowed',
-  409: 'already-requested',
-};
 
 function errorCode(error: unknown): ServiceErrorCode {
   if (error instanceof ServiceError) return error.code;

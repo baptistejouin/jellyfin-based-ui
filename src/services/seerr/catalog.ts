@@ -20,8 +20,7 @@ import {
   SeerrSeriesDetails,
   SeerrRequests,
 } from './schemas';
-
-const RECENT_REQUESTS = 12;
+import { RECENT_REQUESTS } from './constants';
 
 export function encodeQuery(value: string): string {
   return encodeURIComponent(value).replace(

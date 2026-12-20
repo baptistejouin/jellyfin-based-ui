@@ -2,8 +2,8 @@ import { env } from 'virtual:solid-env/server';
 import { z } from 'zod';
 
 import { ServiceError } from '@/domain/errors';
+import { TIMEOUT_MS } from './constants';
 
-const TIMEOUT_MS = 8000;
 const AccessToken = z.string().regex(/^[A-Za-z0-9-]{16,128}$/);
 const CurrentUser = z.object({ Id: z.string().min(1) });
 

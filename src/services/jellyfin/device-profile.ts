@@ -7,8 +7,7 @@ import type {
 } from '@jellyfin/sdk/lib/generated-client/models';
 
 import { detectBrowser, type Browser } from './browser';
-
-export const MAX_STREAMING_BITRATE = 120_000_000;
+import { MAX_STREAMING_BITRATE } from './constants';
 
 type Probe = (...types: string[]) => boolean;
 type Capabilities = ReturnType<typeof detectCapabilities>;

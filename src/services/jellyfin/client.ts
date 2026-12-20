@@ -4,8 +4,7 @@ import { env } from 'virtual:solid-env/client';
 
 import { ServiceError } from '@/domain/errors';
 import { detectBrowser } from './browser';
-
-const DEVICE_ID_KEY = 'jr.deviceId';
+import { DEVICE_ID_KEY } from './constants';
 
 function randomId(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>

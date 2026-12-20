@@ -1,4 +1,4 @@
-import { RecommendationType, type ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models';
+import { RecommendationType } from '@jellyfin/sdk/lib/generated-client/models';
 import {
   getLibraryApi,
   getMovieApi,
@@ -15,7 +15,6 @@ import type {
   MediaItem,
   MediaKind,
   Recommendation,
-  RecommendationReason,
   Season,
   SortOrder,
   WatchItem,
@@ -23,7 +22,6 @@ import type {
 import { baseUrl, getApi } from './client';
 import { call } from './errors';
 import {
-  ITEM_KIND,
   JellyfinDetails,
   JellyfinEpisode,
   JellyfinMedia,
@@ -32,33 +30,15 @@ import {
   JellyfinTmdbId,
   JellyfinWatchItem,
 } from './schemas';
-
-type ItemsQuery = NonNullable<Parameters<ReturnType<typeof getLibraryApi>['getItems']>[0]>;
-
-const ROW_LIMIT = 20;
-
-const CARD_QUERY = {
-  recursive: true,
-  enableImageTypes: ['Primary', 'Backdrop', 'Thumb', 'Logo'],
-  imageTypeLimit: 1,
-  enableUserData: true,
-  enableTotalRecordCount: false,
-} satisfies ItemsQuery;
-
-const WATCH_QUERY = {
-  limit: ROW_LIMIT,
-  enableImageTypes: ['Primary', 'Backdrop', 'Thumb', 'Logo'],
-  imageTypeLimit: 1,
-  enableUserData: true,
-  enableTotalRecordCount: false,
-} satisfies ItemsQuery;
-
-const SORT_FIELD = {
-  name: 'SortName',
-  released: 'PremiereDate',
-  added: 'DateCreated',
-  runtime: 'Runtime',
-} satisfies Record<Exclude<LibrarySort, 'random'>, ItemSortBy>;
+import {
+  ITEM_KIND,
+  type ItemsQuery,
+  ROW_LIMIT,
+  CARD_QUERY,
+  WATCH_QUERY,
+  SORT_FIELD,
+  RECOMMENDATION_REASON,
+} from './constants';
 
 function sortField(kind: MediaKind, sort: Exclude<LibrarySort, 'random'>) {
   return sort === 'added' && kind === 'series' ? 'DateLastContentAdded' : SORT_FIELD[sort];
@@ -129,15 +109,6 @@ export function getLatestItems(kind: MediaKind): Promise<MediaItem[]> {
     limit: ROW_LIMIT,
   });
 }
-
-const RECOMMENDATION_REASON = {
-  SimilarToRecentlyPlayed: 'watched',
-  SimilarToLikedItem: 'liked',
-  HasDirectorFromRecentlyPlayed: 'director',
-  HasLikedDirector: 'director',
-  HasActorFromRecentlyPlayed: 'actor',
-  HasLikedActor: 'actor',
-} satisfies Record<RecommendationType, RecommendationReason>;
 
 const JellyfinRecommendation = z.object({
   RecommendationType: z.enum(RecommendationType),
