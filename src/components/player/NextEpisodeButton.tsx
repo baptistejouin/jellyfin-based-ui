@@ -11,7 +11,9 @@ export default function NextEpisodeButton(props: {
   duration: number;
   onClick: () => void;
 }) {
-  const nearEnd = () => props.duration > 0 && props.duration - props.time <= WINDOW_SECONDS;
+  const remaining = () => props.duration - props.time;
+  const nearEnd = () => props.duration > 0 && remaining() <= WINDOW_SECONDS;
+  const progress = () => Math.min(Math.max(1 - remaining() / WINDOW_SECONDS, 0), 1);
 
   return (
     <Loading fallback={null}>
@@ -21,12 +23,17 @@ export default function NextEpisodeButton(props: {
             <Button
               variant="primary"
               size="md"
-              class="pointer-events-auto max-w-full"
+              class="pointer-events-auto relative max-w-full overflow-hidden"
               aria-label={`Next episode: ${label()}`}
               onClick={() => props.onClick()}
             >
-              <SkipForward class="size-5 shrink-0 fill-current" aria-hidden="true" />
-              <span class="truncate">{label()}</span>
+              <span
+                class="absolute inset-0 origin-left bg-neutral-950/20 transition-transform duration-300 ease-linear"
+                style={{ transform: `scaleX(${progress()})` }}
+                aria-hidden="true"
+              />
+              <SkipForward class="relative size-5 shrink-0 fill-current" aria-hidden="true" />
+              <span class="relative max-w-64 truncate">{label()}</span>
             </Button>
           </div>
         )}

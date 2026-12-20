@@ -39,7 +39,7 @@ export default function VideoPlayer(props: {
     startSeconds: () => props.startSeconds,
     subtitle: () => stream.subtitle(),
     itemDuration: () => props.item.durationSeconds,
-    onEnded: () => exit(),
+    onEnded: () => (props.nextEpisode ? playNext() : exit()),
   });
   const { idle, setIdle, wake } = useIdle(IDLE_MS);
   const { fullscreen, toggle: toggleFullscreen } = useFullscreen(
