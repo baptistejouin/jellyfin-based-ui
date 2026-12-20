@@ -13,7 +13,7 @@ export default function Page(
   const hero = children(() => props.hero);
 
   return (
-    <main class="pb-8">
+    <main>
       <Title>{props.title} · Jellyfin</Title>
       <Show when={hero()}>
         <div class="has-[*]:-mt-(--header-height)">{hero()}</div>

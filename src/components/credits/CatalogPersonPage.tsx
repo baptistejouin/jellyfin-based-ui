@@ -11,7 +11,7 @@ export default function CatalogPersonPage(props: { tmdbId: string }) {
   const filmography = createMemo(() => getCatalogFilmography(props.tmdbId));
 
   return (
-    <main class="page-narrow pb-12">
+    <main class="page-narrow">
       <Title>{`${person().name} · Jellyfin`}</Title>
       <div class="page-x space-y-12 pt-8">
         <PersonHeader person={person()} />

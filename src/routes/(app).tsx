@@ -11,7 +11,7 @@ export default function AppLayout(props: ParentProps) {
 
   return (
     <RequireAuth>
-      <div class="min-h-screen overflow-x-clip pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <div class="min-h-screen overflow-x-clip pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-16">
         <NavBar />
         <Errored
           fallback={(error, reset) => (

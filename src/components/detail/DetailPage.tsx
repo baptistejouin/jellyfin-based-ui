@@ -14,7 +14,7 @@ export default function DetailPage(
   const extras = useCatalogExtras(() => props.details);
 
   return (
-    <main class="page-narrow -mt-(--header-height) pb-12">
+    <main class="page-narrow -mt-(--header-height)">
       <Title>{props.details.title} · Jellyfin</Title>
       <DetailHero details={props.details} crew={extras().crew}>
         {props.actions}
