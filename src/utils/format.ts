@@ -1,4 +1,5 @@
 const DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const SHORT_DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' });
 const TIME_OF_DAY = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const LANGUAGES = new Intl.DisplayNames(['en'], { type: 'language' });
 const DURATION = new Intl.DurationFormat('en', { style: 'narrow' });
@@ -28,6 +29,11 @@ const KILOBITS = unitFormat('kilobit-per-second', 0);
 
 export function formatDate(iso: string | undefined): string | undefined {
   return iso ? DATE.format(new Date(iso)) : undefined;
+}
+
+export function formatShortDate(iso: string | undefined): string | undefined {
+  const ms = iso ? Date.parse(iso) : Number.NaN;
+  return Number.isNaN(ms) ? undefined : SHORT_DATE.format(ms);
 }
 
 export function localDateMs(iso: string | undefined): number | undefined {

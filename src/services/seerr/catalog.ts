@@ -83,13 +83,14 @@ export async function fetchRecentRequests(userId: number): Promise<MediaItem[]> 
     SeerrRequests,
   );
   const titles = await Promise.allSettled(
-    requested
-      .slice(0, RECENT_REQUESTS)
-      .map(({ kind, tmdbId }) =>
-        kind === 'series'
-          ? seerrRequest(`/tv/${tmdbId}`, SeerrRequestedSeries, { userId })
-          : seerrRequest(`/movie/${tmdbId}`, SeerrRequestedMovie, { userId }),
-      ),
+    requested.slice(0, RECENT_REQUESTS).map(async ({ kind, tmdbId, requestedBy, requestedAt }) => {
+      const item = await (kind === 'series'
+        ? seerrRequest(`/tv/${tmdbId}`, SeerrRequestedSeries, { userId })
+        : seerrRequest(`/movie/${tmdbId}`, SeerrRequestedMovie, { userId }));
+      return item.request
+        ? { ...item, request: { ...item.request, requestedBy, requestedAt } }
+        : item;
+    }),
   );
   return titles.flatMap((title) => (title.status === 'fulfilled' ? [title.value] : []));
 }

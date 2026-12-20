@@ -18,6 +18,8 @@ export const RequestStatus = z.object({
   libraryId: z.string().optional(),
   approval: RequestApproval.optional(),
   download: z.number().min(0).max(1).optional(),
+  requestedBy: z.string().optional(),
+  requestedAt: z.string().optional(),
 });
 export type RequestStatus = z.output<typeof RequestStatus>;
 

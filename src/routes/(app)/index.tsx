@@ -19,7 +19,7 @@ import {
   getRecentRequests,
 } from '@/lib/queries';
 import { getDailyFeatured, getHourlyRecommendation } from '@/lib/home';
-import { requestBadge } from '@/lib/request';
+import { requestBadge, requestOrigin } from '@/lib/request';
 import { detailHref, mediaHref } from '@/lib/routes';
 
 const WIDE_COLUMNS =
@@ -150,6 +150,7 @@ function RequestCard(props: { request: RecentRequest }) {
           item={libraryItem()}
           badge={requestBadge(props.request.item.request)}
           progress={props.request.item.request?.download}
+          subtitle={requestOrigin(props.request.item.request)}
         />
       )}
     </Show>
@@ -167,6 +168,7 @@ function CatalogRequestCard(props: { item: MediaItem }) {
       }
       badge={requestBadge(props.item.request)}
       progress={props.item.request?.download}
+      subtitle={requestOrigin(props.item.request)}
     />
   );
 }
@@ -195,7 +197,12 @@ function ContinueWatchingCard(props: { item: WatchItem }) {
   );
 }
 
-function MediaCard(props: { item: MediaItem; badge?: string; progress?: number }) {
+function MediaCard(props: {
+  item: MediaItem;
+  badge?: string;
+  progress?: number;
+  subtitle?: string;
+}) {
   return (
     <BackdropCard
       href={mediaHref(props.item)}
@@ -207,6 +214,7 @@ function MediaCard(props: { item: MediaItem; badge?: string; progress?: number }
       logoUrl={props.item.logoUrl}
       badge={props.badge}
       progress={props.progress}
+      subtitle={props.subtitle}
       played={props.item.played}
     />
   );

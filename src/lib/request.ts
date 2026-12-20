@@ -11,6 +11,7 @@ import type {
 } from '@/domain/request';
 import { errorMessage } from './errors';
 import { settle, settledValue, type Settled } from '@/utils/errors';
+import { formatShortDate } from '@/utils/format';
 import { requestMedia } from './mutations';
 import {
   getCatalogDetails,
@@ -38,6 +39,15 @@ const APPROVAL_BADGES: Record<RequestApproval, string> = {
 
 export function canRequest(status: RequestStatus | undefined): boolean {
   return status?.state === 'requestable' && !status.approval && status.download === undefined;
+}
+
+export function isInLibrary(status: RequestStatus | undefined): boolean {
+  return Boolean(status?.libraryId);
+}
+
+export function requestOrigin(status: RequestStatus | undefined): string | undefined {
+  const parts = [status?.requestedBy, formatShortDate(status?.requestedAt)].filter(Boolean);
+  return parts.length ? parts.join(' · ') : undefined;
 }
 
 export function requestBadge(status: RequestStatus | undefined): string | undefined {

@@ -191,12 +191,26 @@ const SeerrTvResult = SeerrTvTitle.extend({ mediaType: z.literal('tv') }).transf
 export const SeerrRequestedMovie = SeerrMovieTitle.transform(movieItem);
 export const SeerrRequestedSeries = SeerrTvTitle.transform(seriesItem);
 
+type RequestedTitle = {
+  kind: MediaKind;
+  tmdbId: number;
+  requestedBy?: string;
+  requestedAt?: string;
+};
 
 export const SeerrRequests = z
   .object({
     results: z.array(
       z.object({
         is4k: z.boolean().nullish(),
+        createdAt: z.string().nullish(),
+        requestedBy: z
+          .object({
+            displayName: z.string().nullish(),
+            jellyfinUsername: z.string().nullish(),
+            username: z.string().nullish(),
+          })
+          .nullish(),
         media: z.object({
           tmdbId: z.number().int().positive(),
           mediaType: z.enum(['movie', 'tv']),
@@ -205,11 +219,20 @@ export const SeerrRequests = z
     ),
   })
   .transform(({ results }) => {
-    const seen = new Map<string, { kind: MediaKind; tmdbId: number }>();
-    for (const { is4k, media } of results) {
+    const seen = new Map<string, RequestedTitle>();
+    for (const { is4k, createdAt, requestedBy, media } of results) {
       const key = `${media.mediaType}:${media.tmdbId}`;
       if (!is4k && !seen.has(key)) {
-        seen.set(key, { kind: REQUEST_KINDS[media.mediaType], tmdbId: media.tmdbId });
+        seen.set(key, {
+          kind: REQUEST_KINDS[media.mediaType],
+          tmdbId: media.tmdbId,
+          requestedBy:
+            requestedBy?.displayName ||
+            requestedBy?.jellyfinUsername ||
+            requestedBy?.username ||
+            undefined,
+          requestedAt: createdAt ?? undefined,
+        });
       }
     }
     return [...seen.values()];
