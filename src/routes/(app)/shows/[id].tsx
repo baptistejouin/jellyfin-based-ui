@@ -44,11 +44,7 @@ function LibraryShow(props: { id: string }) {
         <ItemActions details={details()}>
           <Show when={details().tmdbId}>
             {(tmdbId) => (
-              <LibrarySeasonRequest
-                tmdbId={tmdbId()}
-                seriesId={props.id}
-                title={details().title}
-              />
+              <LibrarySeasonRequest tmdbId={tmdbId()} seriesId={props.id} title={details().title} />
             )}
           </Show>
         </ItemActions>

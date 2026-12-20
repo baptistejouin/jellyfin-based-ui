@@ -156,19 +156,19 @@
   }
 
   :is(
-      button,
-      select,
-      summary,
-      label[for],
-      input:is([type='checkbox'], [type='radio'], [type='range'], [type='file']),
-      [role='button'],
-      [role='tab'],
-      [role='menuitem'],
-      [role='menuitemradio'],
-      [role='menuitemcheckbox'],
-      [role='option'],
-      [role='switch']
-    ):not(:disabled, [aria-disabled='true']) {
+    button,
+    select,
+    summary,
+    label[for],
+    input:is([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='switch']
+  ):not(:disabled, [aria-disabled='true']) {
     cursor: pointer;
   }
 
