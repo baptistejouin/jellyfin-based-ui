@@ -6,12 +6,15 @@ import GroupLabel from '@/components/ui/GroupLabel';
 import RowsSkeleton from '@/components/ui/RowsSkeleton';
 import type { MediaItem } from '@/domain/media';
 import { searchCatalog, searchLibrary } from '@/lib/queries';
+import { isInLibrary } from '@/lib/request';
+import PersonResultRow from './PersonResultRow';
 import SearchResultRow from './SearchResultRow';
 
 const LIBRARY_LIMIT = 5;
 const CATALOG_LIMIT = 6;
+const PEOPLE_LIMIT = 3;
 
-const notInLibrary = (items: MediaItem[]) => items.filter((item) => !item.request?.libraryId);
+const notInLibrary = (items: MediaItem[]) => items.filter((item) => !isInLibrary(item.request));
 
 function Group(props: ParentProps<{ id: string; title: string }>) {
   return (
@@ -64,6 +67,20 @@ function CatalogResults(props: ResultsProps) {
   );
 }
 
+function PeopleResults(props: ResultsProps) {
+  const catalog = createMemo(() => searchCatalog(props.term, 1));
+
+  return (
+    <Show when={catalog().people.length > 0}>
+      <Group id="search-group-people" title="People">
+        <For each={catalog().people.slice(0, PEOPLE_LIMIT)} keyed={(person) => person.id}>
+          {(person) => <PersonResultRow person={person()} />}
+        </For>
+      </Group>
+    </Show>
+  );
+}
+
 export default function SearchResults(props: ResultsProps) {
   return (
     <div class="space-y-2">
@@ -81,6 +98,11 @@ export default function SearchResults(props: ResultsProps) {
           </Loading>
         </Errored>
       </Group>
+      <Errored fallback={() => null}>
+        <Loading fallback={null}>
+          <PeopleResults term={props.term} />
+        </Loading>
+      </Errored>
     </div>
   );
 }

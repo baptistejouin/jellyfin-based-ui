@@ -64,6 +64,7 @@ export const Person = z.object({
   source: MediaSource,
   name: z.string(),
   role: z.string().optional(),
+  knownFor: z.array(z.string()).optional(),
   imageUrl: z.string().optional(),
   imageBlurhash: z.string().optional(),
 });
@@ -182,6 +183,8 @@ export type Recommendation = {
 
 export type CatalogPage = {
   items: MediaItem[];
+  people: Person[];
+  topPerson?: Person;
   page: number;
   totalPages: number;
 };

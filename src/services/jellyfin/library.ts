@@ -153,6 +153,14 @@ export function searchLibrary(term: string): Promise<MediaItem[]> {
   });
 }
 
+export function getLibraryTitlesWith(personName: string): Promise<MediaItem[]> {
+  return fetchMedia({
+    person: personName,
+    includeItemTypes: [ITEM_KIND.movie, ITEM_KIND.series],
+    limit: 50,
+  });
+}
+
 export function getFeaturedCandidates(): Promise<string[]> {
   return call(async () => {
     const { data } = await getLibraryApi(getApi()).getItems({

@@ -10,6 +10,7 @@ export const getLibraryIds = query(jellyfin.getLibraryIds, 'library-ids');
 export const getItemsByIds = query(jellyfin.getItemsByIds, 'items-by-ids');
 export const getFavorites = query(jellyfin.getFavorites, 'favorites');
 export const searchLibrary = query(jellyfin.searchLibrary, 'search-library');
+export const getLibraryTitlesWith = query(jellyfin.getLibraryTitlesWith, 'library-titles-with');
 
 export const getItemDetails = query(jellyfin.getItemDetails, 'item-details');
 export const getPersonTmdbId = query(jellyfin.getPersonTmdbId, 'person-tmdb-id');

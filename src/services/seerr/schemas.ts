@@ -238,21 +238,54 @@ export const SeerrRequests = z
     return [...seen.values()];
   });
 
+const SeerrPersonResult = z
+  .object({
+    mediaType: z.literal('person'),
+    id: z.number().int().positive(),
+    name: z.string(),
+    profilePath: z.string().nullish(),
+    knownFor: z
+      .array(z.object({ title: z.string().nullish(), name: z.string().nullish() }))
+      .nullish(),
+  })
+  .transform(
+    (person): Person => ({
+      id: String(person.id),
+      source: 'catalog',
+      name: person.name,
+      knownFor: (person.knownFor ?? []).flatMap((work) => work.title ?? work.name ?? []),
+      imageUrl: tmdbImage(person.profilePath, 'w185'),
+    }),
+  );
+
 const SeerrOtherResult = z.object({ mediaType: z.string() }).transform(() => null);
+
+function isPerson(result: MediaItem | Person | null): result is Person {
+  return result !== null && !('kind' in result);
+}
+
+function isTitle(result: MediaItem | Person | null): result is MediaItem {
+  return result !== null && 'kind' in result;
+}
 
 export const SeerrCatalogPage = z
   .object({
     page: z.number().int(),
     totalPages: z.number().int(),
-    results: z.array(z.union([SeerrMovieResult, SeerrTvResult, SeerrOtherResult])),
+    results: z.array(
+      z.union([SeerrMovieResult, SeerrTvResult, SeerrPersonResult, SeerrOtherResult]),
+    ),
   })
-  .transform(
-    ({ page, totalPages, results }): CatalogPage => ({
+  .transform(({ page, totalPages, results }): CatalogPage => {
+    const [first = null] = results;
+    return {
       page,
       totalPages,
-      items: results.filter((item) => item !== null),
-    }),
-  );
+      items: results.filter(isTitle),
+      people: results.filter(isPerson),
+      topPerson: page === 1 && isPerson(first) ? first : undefined,
+    };
+  });
 
 export const SeerrSeasonAvailability = z
   .object({
