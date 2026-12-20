@@ -2,40 +2,25 @@ import { createEffect, createMemo, createSignal, onSettled } from 'solid-js';
 
 import type { SubtitleTrack } from '@/domain/playback';
 import { assToVtt } from '@/utils/ass';
+import { notify } from '@/utils/notices';
 
 export type SubtitleSource = SubtitleTrack & { src: string };
-export type SubtitleStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 type LocalTrack = SubtitleTrack & { url: string };
 
-async function convertAss(url: string): Promise<string> {
-  const response = await fetch(url);
+const LOAD_TIMEOUT_MS = 60_000;
+
+async function loadSubtitle(track: LocalTrack, signal: AbortSignal): Promise<string> {
+  const response = await fetch(track.url, { signal });
   if (!response.ok) throw new Error(`Subtitle request failed: ${response.status}`);
-  const vtt = assToVtt(await response.text());
+  const text = await response.text();
+  const vtt = track.format === 'ass' ? assToVtt(text) : text;
   return URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }));
 }
 
-function withAttempt(url: string, attempt: number): string {
-  if (attempt === 0) return url;
-  const busted = new URL(url, window.location.href);
-  busted.searchParams.set('retry', String(attempt));
-  return busted.href;
-}
-
 export function useSubtitleSources(tracks: () => SubtitleTrack[], selected: () => number) {
-  const [attempts, setAttempts] = createSignal<Record<string, number>>({});
-  const [converted, setConverted] = createSignal<Record<string, string>>({});
-  const [failed, setFailed] = createSignal<Record<string, boolean>>({});
-  const [settled, setSettled] = createSignal<Record<string, 'ready' | 'error'>>({});
-  const requested = new Set<string>();
-  const objectUrls: string[] = [];
-
-  const requestUrl = (track: LocalTrack) => withAttempt(track.url, attempts()[track.url] ?? 0);
-
-  const srcOf = (track: LocalTrack) => {
-    const request = requestUrl(track);
-    return track.format === 'ass' ? converted()[request] : request;
-  };
+  const [loaded, setLoaded] = createSignal<Record<string, string>>({});
+  const cache = new Map<string, string>();
 
   const selectedTrack = createMemo(() =>
     tracks().find(
@@ -43,56 +28,36 @@ export function useSubtitleSources(tracks: () => SubtitleTrack[], selected: () =
     ),
   );
 
-  const selectedAssRequest = () => {
-    const track = selectedTrack();
-    return track?.format === 'ass' ? requestUrl(track) : undefined;
-  };
-
-  createEffect(selectedAssRequest, (url) => {
-    if (!url || requested.has(url)) return;
-    requested.add(url);
-    convertAss(url)
-      .then((objectUrl) => {
-        objectUrls.push(objectUrl);
-        setConverted((current) => ({ ...current, [url]: objectUrl }));
+  createEffect(selectedTrack, (track) => {
+    if (!track || cache.has(track.url)) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
+    let cancelled = false;
+    loadSubtitle(track, controller.signal)
+      .then((src) => {
+        cache.set(track.url, src);
+        setLoaded((current) => ({ ...current, [track.url]: src }));
       })
-      .catch(() => setFailed((current) => ({ ...current, [url]: true })));
+      .catch(() => {
+        if (!cancelled) notify("Couldn't load subtitles");
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   });
 
   onSettled(() => () => {
-    for (const objectUrl of objectUrls) URL.revokeObjectURL(objectUrl);
+    for (const objectUrl of cache.values()) URL.revokeObjectURL(objectUrl);
   });
 
   const sources = createMemo(() =>
     tracks().flatMap((track): SubtitleSource[] => {
-      if (track.url === undefined) return [];
-      const src = srcOf({ ...track, url: track.url });
+      const src = track.url === undefined ? undefined : loaded()[track.url];
       return src ? [{ ...track, src }] : [];
     }),
   );
 
-  const status = createMemo((): SubtitleStatus => {
-    const track = selectedTrack();
-    if (!track) return 'idle';
-    const src = srcOf(track);
-    if (src) return settled()[src] ?? 'loading';
-    return failed()[requestUrl(track)] ? 'error' : 'loading';
-  });
-
-  const retry = () => {
-    const track = selectedTrack();
-    if (!track) return;
-    setAttempts((current) => ({ ...current, [track.url]: (current[track.url] ?? 0) + 1 }));
-  };
-
-  const settle = (src: string, state: 'ready' | 'error') =>
-    setSettled((current) => ({ ...current, [src]: state }));
-
-  return {
-    sources,
-    status,
-    retry,
-    onTrackLoad: (src: string) => settle(src, 'ready'),
-    onTrackError: (src: string) => settle(src, 'error'),
-  };
+  return { sources };
 }

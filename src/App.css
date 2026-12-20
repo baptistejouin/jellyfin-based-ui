@@ -5,7 +5,6 @@
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --animate-route-progress: route-progress 1.2s ease-in-out infinite;
   --animate-fade-in: fade-in 200ms ease-out both;
-  --animate-fade-in-late: fade-in 200ms ease-out 400ms both;
   --animate-sheet-in: sheet-in 200ms ease-out both;
 
   @keyframes route-progress {

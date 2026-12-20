@@ -71,8 +71,11 @@ export function usePlayback(
 
   const settle = (element: HTMLVideoElement) => {
     if (target === undefined) return;
-    if (element.seeking || element.readyState < readyLevel(element)) return;
-    if (!advancing && Math.abs(element.currentTime - target) > START_TOLERANCE_SECONDS) return;
+    if (element.seeking) return;
+    if (!advancing) {
+      if (element.readyState < readyLevel(element)) return;
+      if (Math.abs(element.currentTime - target) > START_TOLERANCE_SECONDS) return;
+    }
     target = undefined;
     lastTime = element.currentTime;
   };

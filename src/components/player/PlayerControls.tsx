@@ -25,7 +25,6 @@ export default function PlayerControls(props: {
   skipSeconds: number;
   source: PlaybackSource;
   subtitle: number;
-  subtitleLoading: boolean;
   subtitleStyle: SubtitleStyle;
   onScrub: () => void;
   onSeek: (seconds: number) => void;
@@ -86,7 +85,6 @@ export default function PlayerControls(props: {
           <PlayerMenus
             source={props.source}
             subtitle={props.subtitle}
-            subtitleLoading={props.subtitleLoading}
             subtitleStyle={props.subtitleStyle}
             onAudio={(index) => props.onAudio(index)}
             onSubtitle={(index) => props.onSubtitle(index)}

@@ -1,6 +1,5 @@
 import AudioLines from '@lucide/solid/icons/audio-lines';
 import Captions from '@lucide/solid/icons/captions';
-import LoaderCircle from '@lucide/solid/icons/loader-circle';
 import Settings from '@lucide/solid/icons/settings';
 import { For, Show } from 'solid-js';
 
@@ -18,7 +17,6 @@ const COLOR_LABELS = { white: 'White', yellow: 'Yellow' };
 export default function PlayerMenus(props: {
   source: PlaybackSource;
   subtitle: number;
-  subtitleLoading: boolean;
   subtitleStyle: SubtitleStyle;
   onAudio: (index: number) => void;
   onSubtitle: (index: number) => void;
@@ -76,12 +74,6 @@ export default function PlayerMenus(props: {
                 onSelect={() => props.onSubtitle(track.index)}
               >
                 {track.label}
-                <Show when={props.subtitleLoading && track.index === props.subtitle}>
-                  <LoaderCircle
-                    class="ml-2 inline size-3.5 animate-spin align-[-0.125em]"
-                    aria-label="Loading"
-                  />
-                </Show>
               </MenuRadioItem>
             )}
           </For>

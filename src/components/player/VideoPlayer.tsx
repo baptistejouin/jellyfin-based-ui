@@ -8,7 +8,6 @@ import PlayerMessage from './PlayerMessage';
 import PlayerSpinner from './PlayerSpinner';
 import PlayerTopBar from './PlayerTopBar';
 import SubtitleOverlay from './SubtitleOverlay';
-import SubtitleStatus from './SubtitleStatus';
 import { useFullscreen } from './use-fullscreen';
 import { useIdle } from './use-idle';
 import { usePlayback } from './use-playback';
@@ -127,8 +126,6 @@ export default function VideoPlayer(props: {
               src={track().src}
               label={track().label}
               srclang={track().language}
-              onLoad={() => subtitles.onTrackLoad(track().src)}
-              onError={() => subtitles.onTrackError(track().src)}
             />
           )}
         </For>
@@ -146,10 +143,6 @@ export default function VideoPlayer(props: {
 
       <Show when={(media.waiting() || props.switching) && !error()}>
         <PlayerSpinner />
-      </Show>
-
-      <Show when={!error()}>
-        <SubtitleStatus status={subtitles.status()} onRetry={subtitles.retry} />
       </Show>
 
       <Show when={error()}>{(message) => <PlayerMessage message={message()} onExit={exit} />}</Show>
@@ -181,7 +174,6 @@ export default function VideoPlayer(props: {
               skipSeconds={SKIP_SECONDS}
               source={props.source}
               subtitle={stream.subtitle()}
-              subtitleLoading={subtitles.status() === 'loading'}
               subtitleStyle={subtitleStyle.style()}
               onSubtitleStyle={subtitleStyle.update}
               onScrub={wake}
