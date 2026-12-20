@@ -56,6 +56,9 @@ export const WatchItem = z.object({
 });
 export type WatchItem = z.output<typeof WatchItem>;
 
+export const DismissedShows = z.record(z.string(), z.number());
+export type DismissedShows = z.output<typeof DismissedShows>;
+
 export const Person = z.object({
   id: z.string(),
   source: MediaSource,

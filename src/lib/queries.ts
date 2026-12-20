@@ -20,6 +20,7 @@ export const getEpisodeAfter = query(jellyfin.getEpisodeAfter, 'episode-after');
 
 export const getLatestItems = query(jellyfin.getLatestItems, 'latest-items');
 export const getContinueWatching = query(jellyfin.getContinueWatching, 'continue-watching');
+export const getDismissedShows = query(jellyfin.getDismissedShows, 'dismissed-shows');
 export const getMovieRecommendations = query(
   jellyfin.getMovieRecommendations,
   'movie-recommendations',

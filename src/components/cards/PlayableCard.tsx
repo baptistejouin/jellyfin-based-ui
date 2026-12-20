@@ -1,5 +1,6 @@
 import Check from '@lucide/solid/icons/check';
 import Play from '@lucide/solid/icons/play';
+import X from '@lucide/solid/icons/x';
 import { Show, type ParentProps } from 'solid-js';
 
 import { setPlayed } from '@/lib/mutations';
@@ -19,6 +20,8 @@ export default function PlayableCard(
     played: boolean;
     remaining?: string;
     href?: string;
+    removeLabel?: string;
+    onRemove?: () => void;
   }>,
 ) {
   const played = useOptimisticToggle(
@@ -76,6 +79,22 @@ export default function PlayableCard(
         </Show>
         <Show when={props.progress > 0 && !played.value()}>
           <ProgressBar value={props.progress} />
+        </Show>
+        <Show when={props.onRemove}>
+          {(onRemove) => (
+            <button
+              type="button"
+              aria-label={props.removeLabel ?? 'Remove'}
+              title={props.removeLabel ?? 'Remove'}
+              class={[
+                badgeClass,
+                'absolute top-2 left-2 opacity-0 transition group-hover:opacity-100 hover:bg-neutral-700/70 focus-visible:opacity-100 pointer-coarse:opacity-100',
+              ]}
+              onClick={() => onRemove()()}
+            >
+              <X class="size-3.5" stroke-width={3} aria-hidden="true" />
+            </button>
+          )}
         </Show>
         <button
           type="button"

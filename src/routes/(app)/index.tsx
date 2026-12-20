@@ -14,11 +14,15 @@ import { watchSubtitle, watchTimeLabel } from '@/lib/format';
 import { optional } from '@/utils/errors';
 import {
   getContinueWatching,
+  getDismissedShows,
   getItemsByIds,
   getLatestItems,
   getRecentRequests,
 } from '@/lib/queries';
+import { isDismissed } from '@/lib/dismissed-shows';
 import { getDailyFeatured, getHourlyRecommendation } from '@/lib/home';
+import { dismissShow, resetProgress } from '@/lib/mutations';
+import { useOptimisticToggle } from '@/lib/optimistic-toggle';
 import { requestBadge, requestOrigin } from '@/lib/request';
 import { detailHref, mediaHref } from '@/lib/routes';
 
@@ -173,27 +177,46 @@ function CatalogRequestCard(props: { item: MediaItem }) {
   );
 }
 
+function canRemove(item: WatchItem): boolean {
+  return item.kind === 'movie' || item.seriesId !== undefined;
+}
+
+function removeFromContinueWatching(item: WatchItem): Promise<void> {
+  if (item.kind === 'movie') return resetProgress(item.id);
+  return item.seriesId ? dismissShow(item.seriesId) : Promise.resolve();
+}
+
 function ContinueWatchingCard(props: { item: WatchItem }) {
+  const removed = useOptimisticToggle(
+    () => false,
+    () => removeFromContinueWatching(props.item),
+    "Couldn't remove from Continue Watching",
+  );
+
   return (
-    <PlayableCard
-      id={props.item.id}
-      title={props.item.title}
-      imageUrl={props.item.imageUrl}
-      imageBlurhash={props.item.imageBlurhash}
-      progress={props.item.progress}
-      played={false}
-      remaining={watchTimeLabel(props.item)}
-      href={detailHref(props.item)}
-    >
-      <a href={detailHref(props.item)} class="group/link block">
-        <h3 class="mt-2 truncate text-sm font-medium text-neutral-100 group-hover/link:underline">
-          {props.item.title}
-        </h3>
-        <Show when={watchSubtitle(props.item)}>
-          {(subtitle) => <p class="truncate text-xs text-neutral-500">{subtitle()}</p>}
-        </Show>
-      </a>
-    </PlayableCard>
+    <Show when={!removed.value()}>
+      <PlayableCard
+        id={props.item.id}
+        title={props.item.title}
+        imageUrl={props.item.imageUrl}
+        imageBlurhash={props.item.imageBlurhash}
+        progress={props.item.progress}
+        played={false}
+        remaining={watchTimeLabel(props.item)}
+        href={detailHref(props.item)}
+        removeLabel="Remove from Continue Watching"
+        onRemove={canRemove(props.item) ? removed.toggle : undefined}
+      >
+        <a href={detailHref(props.item)} class="group/link block">
+          <h3 class="mt-2 truncate text-sm font-medium text-neutral-100 group-hover/link:underline">
+            {props.item.title}
+          </h3>
+          <Show when={watchSubtitle(props.item)}>
+            {(subtitle) => <p class="truncate text-xs text-neutral-500">{subtitle()}</p>}
+          </Show>
+        </a>
+      </PlayableCard>
+    </Show>
   );
 }
 
@@ -224,6 +247,7 @@ export const route = defineFileRoute('/', {
   preload: () => {
     void getDailyFeatured();
     void getContinueWatching();
+    void getDismissedShows();
     void getHourlyRecommendation();
     void getLatestItems('movie');
     void getLatestItems('series');
@@ -232,7 +256,11 @@ export const route = defineFileRoute('/', {
 
 export default function Home() {
   const featured = createMemo(() => getDailyFeatured());
-  const continueWatching = createMemo(() => getContinueWatching());
+  const watching = createMemo(() => getContinueWatching());
+  const dismissedShows = createMemo(() => optional(getDismissedShows(), 'dismissed-shows'));
+  const continueWatching = createMemo(() =>
+    watching().filter((item) => !isDismissed(item, dismissedShows() ?? {})),
+  );
   const recommendation = createMemo(() => getHourlyRecommendation());
   const latestMovies = createMemo(() => getLatestItems('movie'));
   const latestShows = createMemo(() => getLatestItems('series'));

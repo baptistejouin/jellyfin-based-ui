@@ -304,6 +304,15 @@ export function setPlayed(id: string, played: boolean): Promise<void> {
   });
 }
 
+export function resetProgress(id: string): Promise<void> {
+  return call(async () => {
+    await getUserDataApi(getApi()).updateItemUserData({
+      itemId: id,
+      updateUserItemDataDto: { PlaybackPositionTicks: 0 },
+    });
+  });
+}
+
 export function setFavorite(id: string, favorite: boolean): Promise<void> {
   return call(async () => {
     const api = getUserDataApi(getApi());
