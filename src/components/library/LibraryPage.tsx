@@ -1,5 +1,5 @@
 import { revalidate, useSearchParams } from '@solidjs/router';
-import { createMemo, createSignal, For, Repeat } from 'solid-js';
+import { createMemo, For, Repeat } from 'solid-js';
 
 import type { LibrarySort, MediaKind } from '@/domain/media';
 import {
@@ -16,8 +16,7 @@ import PosterCard, { PosterCardSkeleton } from '@/components/cards/PosterCard';
 import ResultsState from '@/components/ui/ResultsState';
 import PagedGrid from './PagedGrid';
 import SortControl from './SortControl';
-
-const loadedPages = new Map<string, number>();
+import { useLoadedPages } from './use-loaded-pages';
 
 export default function LibraryPage(props: { title: string; heading: string; kind: MediaKind }) {
   const [params, setParams] = useSearchParams<{ sort?: string; order?: string; seed?: string }>();
@@ -27,11 +26,10 @@ export default function LibraryPage(props: { title: string; heading: string; kin
 
   const pageAt = (page: number) => getLibraryPage(props.kind, sort(), order(), seed(), page);
   const first = createMemo(() => pageAt(0));
-  const listKey = createMemo(() => `${props.kind}|${sort()}|${order()}|${seed()}`);
-  const [pageCount, setPageCount] = createSignal(() => loadedPages.get(listKey()) ?? 1);
-  const visiblePages = () =>
-    Math.max(1, Math.min(pageCount(), Math.ceil(first().total / LIBRARY_PAGE_SIZE)));
-  const hasMore = () => visiblePages() * LIBRARY_PAGE_SIZE < first().total;
+  const paging = useLoadedPages(
+    () => ['library', props.kind, sort(), order(), seed()],
+    () => Math.ceil(first().total / LIBRARY_PAGE_SIZE),
+  );
 
   const changeSort = (next: LibrarySort) =>
     setParams({
@@ -45,16 +43,9 @@ export default function LibraryPage(props: { title: string; heading: string; kin
     setParams({ order: next === defaultOrder(sort()) ? undefined : next });
   };
 
-  const loadMore = () => {
-    if (!hasMore()) return;
-    const next = visiblePages() + 1;
-    loadedPages.set(listKey(), next);
-    setPageCount(next);
-  };
-
   const retryPage = (page: number) => {
     revalidate(libraryPageKey(props.kind, sort(), order(), seed(), page));
-    loadedPages.set(listKey(), visiblePages());
+    paging.remember(paging.pages());
   };
 
   return (
@@ -71,13 +62,23 @@ export default function LibraryPage(props: { title: string; heading: string; kin
         />
       }
     >
-      <ResultsState items={first().items} empty="Nothing here yet.">
+      <ResultsState
+        items={first().items}
+        empty="Nothing here yet."
+        fallback={
+          <div class="poster-grid">
+            <Repeat count={paging.requested() * LIBRARY_PAGE_SIZE}>
+              {() => <PosterCardSkeleton />}
+            </Repeat>
+          </div>
+        }
+      >
         <PagedGrid
-          pages={visiblePages()}
-          hasMore={hasMore()}
-          onLoadMore={loadMore}
+          pages={paging.pages()}
+          hasMore={paging.hasMore()}
+          onLoadMore={paging.loadMore}
           onRetry={retryPage}
-          onPageError={(page) => loadedPages.set(listKey(), page)}
+          onPageError={paging.remember}
           placeholder={(page) => (
             <Repeat count={Math.min(LIBRARY_PAGE_SIZE, first().total - page * LIBRARY_PAGE_SIZE)}>
               {() => <PosterCardSkeleton />}
