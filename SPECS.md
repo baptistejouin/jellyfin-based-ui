@@ -52,8 +52,9 @@ Other clients (mobile/TV apps, Seerr UI) keep their own public proxy rules.
 src/
   domain/      app types (zod schemas), provider-agnostic
   services/    one folder per provider (jellyfin/, seerr/): SDK/HTTP, zod mapping to domain, errors → ServiceError
-  lib/         app layer: session, router queries, hooks
-  components/  UI, depends on domain + lib only
+  lib/         app layer shared across features: session, router queries, composed queries, hooks
+  utils/       generic helpers with no app knowledge (formatting, shuffle, notices…), no domain/services/lib imports
+  components/  UI, depends on domain + lib + utils only; helpers used by a single feature live in its folder
     ui/        generic building blocks (buttons, carousel, modal, tabs…), no domain/lib imports
   routes/      pages
 ```
@@ -118,7 +119,7 @@ One search for both (no separate Request page):
 
 - **Search dropdown:** live results under the search bar as you type (debounced). Two groups: "In your library" (Jellyfin, top 5) first, then "Add to your library" (Seerr, top 6), which hides titles already in the library (Jellyfin wins). Requestable titles show a + badge. Keyboard navigation; on phones it opens as a full-screen sheet.
 - **Search page:** "See all results" (or Enter) opens `/search` with the same two sections as full grids and infinite scroll.
-- **Catalog detail pages:** `/tmdb/movies/[id]` and `/tmdb/shows/[id]`, keyed by TMDB ID.
+- **Catalog detail pages:** the same `/movies/[id]`, `/shows/[id]` and `/people/[id]` routes as the library, with `?source=catalog` when the ID is a TMDB ID. Library people open their TMDB person page through `ProviderIds.Tmdb`.
 - **Requests:**
   - States: Request · Processing · Partially available · Available (links to the library item) · Failed
   - Movie: one click. Series: season picker.
@@ -134,7 +135,13 @@ Shown only to admins (`Policy.IsAdministrator`), in the user menu:
 - Link to the classic Jellyfin dashboard
 
 ### 8. Polish
-PWA, BlurHash placeholders, mobile-first layout, empty/loading/error states.
+Mobile-first layout, BlurHash placeholders, empty/loading/error states.
+
+- **BlurHash placeholders:** posters, backdrops, thumbs, episodes, people, search rows (`ImageFrame`). Seerr items have no blurhash and use the flat placeholder with a fade-in.
+- **Mobile:** safe-area insets (`viewport-fit=cover`), coarse-pointer affordances for hover-only controls, menus as bottom sheets on phones.
+- **Visible async state:** anything that can be slow or fail shows it. Shared pieces: notices (`utils/notices.ts`) for failures with no room for inline text (toggles, progress saving), `InlineError` / `SectionError` for local errors, `PagedGrid` for infinite scroll with a local "Couldn't load more · Retry". When Seerr is down, request sections show "Couldn't load requests" and request buttons are disabled.
+- **Remaining:** loading skeletons for detail pages (currently blank while loading), empty states for an empty home or library.
+- **Later (not a priority):** PWA (manifest, icons, service worker). The service worker must not handle `/jellyfin/*`, server functions, non-GET or Range requests.
 
 ## Milestones
 
