@@ -1,5 +1,10 @@
-import type { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models';
-import { getLibraryApi, getShowApi, getUserDataApi } from '@jellyfin/sdk/lib/utils/api';
+import { RecommendationType, type ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models';
+import {
+  getLibraryApi,
+  getMovieApi,
+  getShowApi,
+  getUserDataApi,
+} from '@jellyfin/sdk/lib/utils/api';
 import { z } from 'zod';
 
 import type {
@@ -9,6 +14,8 @@ import type {
   LibraryDetails,
   MediaItem,
   MediaKind,
+  Recommendation,
+  RecommendationReason,
   Season,
   SortOrder,
   WatchItem,
@@ -22,6 +29,7 @@ import {
   JellyfinMedia,
   JellyfinPlayedEpisode,
   JellyfinSeason,
+  JellyfinTmdbId,
   JellyfinWatchItem,
 } from './schemas';
 
@@ -58,7 +66,10 @@ function sortField(kind: MediaKind, sort: Exclude<LibrarySort, 'random'>) {
 
 function fetchMedia(query: ItemsQuery): Promise<MediaItem[]> {
   return call(async () => {
-    const { data } = await getLibraryApi(getApi()).getItems({ ...CARD_QUERY, ...query });
+    const { data } = await getLibraryApi(getApi()).getItems({
+      ...CARD_QUERY,
+      ...query,
+    });
     return z.array(JellyfinMedia).parse(data.Items ?? []);
   });
 }
@@ -116,6 +127,42 @@ export function getLatestItems(kind: MediaKind): Promise<MediaItem[]> {
     sortBy: [sortField(kind, 'added')],
     sortOrder: ['Descending'],
     limit: ROW_LIMIT,
+  });
+}
+
+const RECOMMENDATION_REASON = {
+  SimilarToRecentlyPlayed: 'watched',
+  SimilarToLikedItem: 'liked',
+  HasDirectorFromRecentlyPlayed: 'director',
+  HasLikedDirector: 'director',
+  HasActorFromRecentlyPlayed: 'actor',
+  HasLikedActor: 'actor',
+} satisfies Record<RecommendationType, RecommendationReason>;
+
+const JellyfinRecommendation = z.object({
+  RecommendationType: z.enum(RecommendationType),
+  BaselineItemName: z.string().nullish(),
+  Items: z.array(JellyfinMedia).nullish(),
+});
+
+export function getMovieRecommendations(): Promise<Recommendation[]> {
+  return call(async () => {
+    const { data } = await getMovieApi(getApi()).getMovieRecommendations({
+      categoryLimit: 6,
+      itemLimit: ROW_LIMIT,
+    });
+    return z
+      .array(JellyfinRecommendation)
+      .parse(data)
+      .flatMap((category) =>
+        category.BaselineItemName && category.Items?.length
+          ? {
+              reason: RECOMMENDATION_REASON[category.RecommendationType],
+              basedOn: category.BaselineItemName,
+              items: category.Items,
+            }
+          : [],
+      );
   });
 }
 
@@ -179,7 +226,10 @@ export function getContinueWatching(): Promise<WatchItem[]> {
         mediaTypes: ['Video'],
         includeItemTypes: ['Movie', 'Episode'],
       }),
-      getShowApi(getApi()).getNextUp({ ...WATCH_QUERY, enableResumable: false }),
+      getShowApi(getApi()).getNextUp({
+        ...WATCH_QUERY,
+        enableResumable: false,
+      }),
       library.getItems({
         includeItemTypes: ['Episode'],
         recursive: true,
@@ -224,14 +274,27 @@ export function getItemDetails(id: string): Promise<LibraryDetails> {
   });
 }
 
+export function getPersonTmdbId(personId: string): Promise<string | undefined> {
+  return call(async () => {
+    const { data } = await getLibraryApi(getApi()).getItem({ itemId: personId });
+    return JellyfinTmdbId.parse(data);
+  });
+}
+
 export function getSeasons(seriesId: string): Promise<Season[]> {
   return call(async () => {
-    const { data } = await getShowApi(getApi()).getSeasons({ seriesId, enableUserData: true });
+    const { data } = await getShowApi(getApi()).getSeasons({
+      seriesId,
+      enableUserData: true,
+    });
     return z.array(JellyfinSeason).parse(data.Items ?? []);
   });
 }
 
-const NextUpEpisode = z.object({ Id: z.string(), SeasonId: z.string().nullish() });
+const NextUpEpisode = z.object({
+  Id: z.string(),
+  SeasonId: z.string().nullish(),
+});
 
 export function getNextUp(
   seriesId: string,

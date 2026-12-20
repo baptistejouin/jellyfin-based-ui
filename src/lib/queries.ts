@@ -2,7 +2,6 @@ import { query } from '@solidjs/router';
 
 import * as jellyfin from '@/services/jellyfin';
 import * as seerr from '@/services/seerr';
-import { dailyPick } from './shuffle';
 
 export const getCurrentUser = query(jellyfin.getCurrentUser, 'current-user');
 
@@ -13,6 +12,7 @@ export const getFavorites = query(jellyfin.getFavorites, 'favorites');
 export const searchLibrary = query(jellyfin.searchLibrary, 'search-library');
 
 export const getItemDetails = query(jellyfin.getItemDetails, 'item-details');
+export const getPersonTmdbId = query(jellyfin.getPersonTmdbId, 'person-tmdb-id');
 export const getSeasons = query(jellyfin.getSeasons, 'seasons');
 export const getEpisodes = query(jellyfin.getEpisodes, 'episodes');
 export const getNextUp = query(jellyfin.getNextUp, 'next-up');
@@ -20,10 +20,12 @@ export const getEpisodeAfter = query(jellyfin.getEpisodeAfter, 'episode-after');
 
 export const getLatestItems = query(jellyfin.getLatestItems, 'latest-items');
 export const getContinueWatching = query(jellyfin.getContinueWatching, 'continue-watching');
-export const getFeaturedMovies = query(async () => {
-  const candidates = await jellyfin.getFeaturedCandidates();
-  return jellyfin.getFeaturedItems(dailyPick(candidates, 6));
-}, 'featured-movies');
+export const getMovieRecommendations = query(
+  jellyfin.getMovieRecommendations,
+  'movie-recommendations',
+);
+export const getFeaturedCandidates = query(jellyfin.getFeaturedCandidates, 'featured-candidates');
+export const getFeaturedItems = query(jellyfin.getFeaturedItems, 'featured-items');
 
 export const getRequestAccount = query(seerr.getRequestAccount, 'request-account');
 export const getRecentRequests = query(seerr.getRecentRequests, 'recent-requests');

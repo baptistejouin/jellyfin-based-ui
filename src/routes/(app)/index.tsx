@@ -1,41 +1,121 @@
+import { revalidate } from '@solidjs/router';
 import { defineFileRoute } from '@solidjs/router/fs';
-import { createMemo, For, Loading, Show, type ParentProps } from 'solid-js';
+import { createMemo, Errored, For, Loading, Show, type ParentProps } from 'solid-js';
 
 import BackdropCard from '@/components/cards/BackdropCard';
 import FeaturedHero, { heroHeight } from '@/components/library/FeaturedHero';
 import Page from '@/components/layout/Page';
+import SectionError from '@/components/layout/SectionError';
 import Carousel from '@/components/ui/Carousel';
 import Section from '@/components/ui/Section';
 import PlayableCard from '@/components/cards/PlayableCard';
-import type { MediaItem, WatchItem } from '@/domain/media';
+import type { MediaItem, Recommendation, RecommendationReason, WatchItem } from '@/domain/media';
 import { watchSubtitle, watchTimeLabel } from '@/lib/format';
-import { optional } from '@/lib/errors';
+import { optional } from '@/utils/errors';
 import {
   getContinueWatching,
-  getFeaturedMovies,
   getItemsByIds,
   getLatestItems,
   getRecentRequests,
 } from '@/lib/queries';
-import { REQUEST_BADGES } from '@/lib/request-state';
+import { getDailyFeatured, getHourlyRecommendation } from '@/lib/home';
+import { requestBadge } from '@/lib/request';
 import { detailHref, mediaHref } from '@/lib/routes';
 
 const WIDE_COLUMNS =
   'auto-cols-[85%] sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)] 2xl:auto-cols-[calc((100%-3rem)/4)]';
 
-function HomeRow(
-  props: ParentProps<{ title: string; href?: string; count: number; columns?: string }>,
+function RowBoundary(
+  props: ParentProps<{
+    title: string;
+    queryKey: string;
+    errorMessage?: string;
+  }>,
 ) {
   return (
-    <Loading fallback={<div class="skeleton aspect-5/1" />}>
-      <Show when={props.count > 0}>
-        <Section title={props.title} href={props.href}>
-          <Carousel label={props.title} columns={props.columns}>
-            {props.children}
-          </Carousel>
+    <Errored
+      fallback={(error, reset) => (
+        <Section title={props.title}>
+          <SectionError
+            error={error()}
+            message={props.errorMessage}
+            onRetry={() => {
+              revalidate(props.queryKey);
+              reset();
+            }}
+          />
         </Section>
-      </Show>
-    </Loading>
+      )}
+    >
+      <Loading fallback={<div class="skeleton aspect-5/1" />}>{props.children}</Loading>
+    </Errored>
+  );
+}
+
+function CarouselRow(
+  props: ParentProps<{
+    title: string;
+    href?: string;
+    count: number;
+    columns?: string;
+  }>,
+) {
+  return (
+    <Show when={props.count > 0}>
+      <Section title={props.title} href={props.href}>
+        <Carousel label={props.title} columns={props.columns}>
+          {props.children}
+        </Carousel>
+      </Section>
+    </Show>
+  );
+}
+
+function HomeRow(
+  props: ParentProps<{
+    title: string;
+    href?: string;
+    count: number;
+    columns?: string;
+    queryKey: string;
+    errorMessage?: string;
+  }>,
+) {
+  return (
+    <RowBoundary title={props.title} queryKey={props.queryKey} errorMessage={props.errorMessage}>
+      <CarouselRow
+        title={props.title}
+        href={props.href}
+        count={props.count}
+        columns={props.columns}
+      >
+        {props.children}
+      </CarouselRow>
+    </RowBoundary>
+  );
+}
+
+const RECOMMENDATION_TITLE: Record<RecommendationReason, (name: string) => string> = {
+  watched: (name) => `Because you watched ${name}`,
+  liked: (name) => `Because you liked ${name}`,
+  director: (name) => `Directed by ${name}`,
+  actor: (name) => `Starring ${name}`,
+};
+
+function RecommendedRow(props: { recommendation?: Recommendation }) {
+  return (
+    <Show when={props.recommendation}>
+      {(recommendation) => (
+        <CarouselRow
+          title={RECOMMENDATION_TITLE[recommendation().reason](recommendation().basedOn)}
+          count={recommendation().items.length}
+        >
+          <For each={recommendation().items} keyed={(item) => item.id}>
+            {(item) => <MediaCard item={item()} />}
+          </For>
+        </CarouselRow>
+      )}
+    </Show>
   );
 }
 
@@ -47,7 +127,7 @@ function requestHref(item: MediaItem): string {
 type RecentRequest = { item: MediaItem; libraryItem?: MediaItem };
 
 async function recentRequestsWithLibrary(): Promise<RecentRequest[]> {
-  const requests = (await optional(getRecentRequests(), 'recent-requests')) ?? [];
+  const requests = await getRecentRequests();
   const ids = requests.flatMap((item) => item.request?.libraryId ?? []);
   const library = ids.length
     ? ((await optional(getItemsByIds(ids), 'request-library-items')) ?? [])
@@ -68,7 +148,8 @@ function RequestCard(props: { request: RecentRequest }) {
       {(libraryItem) => (
         <MediaCard
           item={libraryItem()}
-          badge={props.request.item.request && REQUEST_BADGES[props.request.item.request.state]}
+          badge={requestBadge(props.request.item.request)}
+          progress={props.request.item.request?.download}
         />
       )}
     </Show>
@@ -84,7 +165,8 @@ function CatalogRequestCard(props: { item: MediaItem }) {
       imageBlurhash={
         props.item.backdropUrl ? props.item.backdropBlurhash : props.item.posterBlurhash
       }
-      badge={props.item.request && REQUEST_BADGES[props.item.request.state]}
+      badge={requestBadge(props.item.request)}
+      progress={props.item.request?.download}
     />
   );
 }
@@ -113,7 +195,7 @@ function ContinueWatchingCard(props: { item: WatchItem }) {
   );
 }
 
-function MediaCard(props: { item: MediaItem; badge?: string }) {
+function MediaCard(props: { item: MediaItem; badge?: string; progress?: number }) {
   return (
     <BackdropCard
       href={mediaHref(props.item)}
@@ -124,6 +206,7 @@ function MediaCard(props: { item: MediaItem; badge?: string }) {
       thumbBlurhash={props.item.thumbBlurhash}
       logoUrl={props.item.logoUrl}
       badge={props.badge}
+      progress={props.progress}
       played={props.item.played}
     />
   );
@@ -131,16 +214,18 @@ function MediaCard(props: { item: MediaItem; badge?: string }) {
 
 export const route = defineFileRoute('/', {
   preload: () => {
-    void getFeaturedMovies();
+    void getDailyFeatured();
     void getContinueWatching();
+    void getHourlyRecommendation();
     void getLatestItems('movie');
     void getLatestItems('series');
   },
 });
 
 export default function Home() {
-  const featured = createMemo(() => getFeaturedMovies());
+  const featured = createMemo(() => getDailyFeatured());
   const continueWatching = createMemo(() => getContinueWatching());
+  const recommendation = createMemo(() => getHourlyRecommendation());
   const latestMovies = createMemo(() => getLatestItems('movie'));
   const latestShows = createMemo(() => getLatestItems('series'));
   const recentRequests = createMemo(() => recentRequestsWithLibrary());
@@ -156,22 +241,49 @@ export default function Home() {
         </Loading>
       }
     >
-      <HomeRow title="Continue Watching" count={continueWatching().length} columns={WIDE_COLUMNS}>
+      <HomeRow
+        title="Continue Watching"
+        queryKey={getContinueWatching.key}
+        count={continueWatching().length}
+        columns={WIDE_COLUMNS}
+      >
         <For each={continueWatching()} keyed={(item) => item.id}>
           {(item) => <ContinueWatchingCard item={item()} />}
         </For>
       </HomeRow>
-      <HomeRow title="Latest Movies" href="/movies" count={latestMovies().length}>
+      <RowBoundary
+        title="Recommended for You"
+        queryKey={getHourlyRecommendation.key}
+        errorMessage="Couldn't load recommendations."
+      >
+        <RecommendedRow recommendation={recommendation()} />
+      </RowBoundary>
+      <HomeRow
+        title="Latest Movies"
+        queryKey={getLatestItems.keyFor('movie')}
+        href="/movies"
+        count={latestMovies().length}
+      >
         <For each={latestMovies()} keyed={(item) => item.id}>
           {(item) => <MediaCard item={item()} />}
         </For>
       </HomeRow>
-      <HomeRow title="Latest Shows" href="/shows" count={latestShows().length}>
+      <HomeRow
+        title="Latest Shows"
+        queryKey={getLatestItems.keyFor('series')}
+        href="/shows"
+        count={latestShows().length}
+      >
         <For each={latestShows()} keyed={(item) => item.id}>
           {(item) => <MediaCard item={item()} />}
         </For>
       </HomeRow>
-      <HomeRow title="My Requests" count={recentRequests().length}>
+      <HomeRow
+        title="All Requests"
+        queryKey={getRecentRequests.key}
+        errorMessage="Couldn't load requests."
+        count={recentRequests().length}
+      >
         <For each={recentRequests()} keyed={(request) => `${request.item.kind}:${request.item.id}`}>
           {(request) => <RequestCard request={request()} />}
         </For>
