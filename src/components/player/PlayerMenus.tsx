@@ -6,8 +6,9 @@ import { For, Show } from 'solid-js';
 import { SUBTITLES_OFF, type PlaybackSource } from '@/domain/playback';
 import { qualityOptions } from '@/components/player/playback-quality';
 import Menu, { MenuLabel, MenuRadioItem, MenuSeparator } from '@/components/ui/Menu';
+import { SUBTITLE_COLORS, SUBTITLE_SIZES } from './constants';
 import { controlClass } from './ControlButton';
-import { SUBTITLE_COLORS, SUBTITLE_SIZES, type SubtitleStyle } from './use-subtitle-style';
+import type { SubtitleStyle } from './use-subtitle-style';
 
 const panelClass = 'max-h-[60vh] w-64 overflow-y-auto';
 

@@ -3,12 +3,15 @@ import { createEffect, createMemo, createSignal, onSettled } from 'solid-js';
 import type { SubtitleTrack } from '@/domain/playback';
 import { assToVtt } from '@/utils/ass';
 import { notify } from '@/utils/notices';
+import { SUBTITLE_LOAD_TIMEOUT_MS } from './constants';
 
 export type SubtitleSource = SubtitleTrack & { src: string };
 
 type LocalTrack = SubtitleTrack & { url: string };
 
-const LOAD_TIMEOUT_MS = 60_000;
+export function isLocalTrack(track: SubtitleTrack): track is LocalTrack {
+  return Boolean(track.url);
+}
 
 async function loadSubtitle(track: LocalTrack, signal: AbortSignal): Promise<string> {
   const response = await fetch(track.url, { signal });
@@ -23,15 +26,15 @@ export function useSubtitleSources(tracks: () => SubtitleTrack[], selected: () =
   const cache = new Map<string, string>();
 
   const selectedTrack = createMemo(() =>
-    tracks().find(
-      (track): track is LocalTrack => track.index === selected() && track.url !== undefined,
-    ),
+    tracks()
+      .filter(isLocalTrack)
+      .find((track) => track.index === selected()),
   );
 
   createEffect(selectedTrack, (track) => {
     if (!track || cache.has(track.url)) return;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), SUBTITLE_LOAD_TIMEOUT_MS);
     let cancelled = false;
     loadSubtitle(track, controller.signal)
       .then((src) => {
@@ -53,10 +56,12 @@ export function useSubtitleSources(tracks: () => SubtitleTrack[], selected: () =
   });
 
   const sources = createMemo(() =>
-    tracks().flatMap((track): SubtitleSource[] => {
-      const src = track.url === undefined ? undefined : loaded()[track.url];
-      return src ? [{ ...track, src }] : [];
-    }),
+    tracks()
+      .filter(isLocalTrack)
+      .flatMap((track): SubtitleSource[] => {
+        const src = loaded()[track.url];
+        return src ? [{ ...track, src }] : [];
+      }),
   );
 
   return { sources };

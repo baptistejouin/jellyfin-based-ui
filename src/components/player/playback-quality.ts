@@ -1,15 +1,5 @@
 import type { PlaybackSource } from '@/domain/playback';
-
-const QUALITY_PRESETS = [
-  { height: 2160, bitrate: 60_000_000 },
-  { height: 2160, bitrate: 40_000_000 },
-  { height: 1080, bitrate: 20_000_000 },
-  { height: 1080, bitrate: 10_000_000 },
-  { height: 720, bitrate: 8_000_000 },
-  { height: 720, bitrate: 4_000_000 },
-  { height: 480, bitrate: 2_000_000 },
-  { height: 360, bitrate: 1_000_000 },
-];
+import { QUALITY_PRESETS } from './constants';
 
 export type QualityOption = { label: string; bitrate?: number };
 

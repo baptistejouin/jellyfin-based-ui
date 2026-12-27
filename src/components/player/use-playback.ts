@@ -5,10 +5,7 @@ import { errorMessage } from '@/lib/errors';
 import { notify } from '@/utils/notices';
 import { createPlaybackReporter } from '@/lib/playback-reporter';
 import { attachSource } from '@/lib/playback-source';
-
-const FINISH_TIMEOUT_MS = 2_000;
-const START_TOLERANCE_SECONDS = 1.5;
-const BUFFER_TOLERANCE_SECONDS = 0.5;
+import { FINISH_TIMEOUT_MS, START_TOLERANCE_SECONDS, BUFFER_TOLERANCE_SECONDS } from './constants';
 
 type Reporter = ReturnType<typeof createPlaybackReporter>;
 type Switch = { position: number; resume: boolean };
@@ -68,6 +65,9 @@ export function usePlayback(
 
   const duration = () => options.itemDuration() || mediaDuration();
   const position = () => pending?.position ?? target ?? video().currentTime;
+  const starting = () => target !== undefined;
+  const shouldPlay = (element: HTMLVideoElement) =>
+    pending ? pending.resume : !element.paused || (starting() && element.autoplay);
 
   const settle = (element: HTMLVideoElement) => {
     if (target === undefined) return;
@@ -83,10 +83,8 @@ export function usePlayback(
   const sync = () => {
     const element = video();
     settle(element);
-    setPaused(
-      pending ? !pending.resume : element.paused && !(target !== undefined && element.autoplay),
-    );
-    if (pending || target !== undefined) {
+    setPaused(!shouldPlay(element));
+    if (pending || starting()) {
       setWaiting(true);
       setBuffered(position());
       return;
@@ -216,7 +214,7 @@ export function usePlayback(
   const play = () => {
     const element = video();
     if (pending) pending.resume = true;
-    else if (target !== undefined) element.autoplay = true;
+    else if (starting()) element.autoplay = true;
     if (!pending && element.readyState >= HTMLMediaElement.HAVE_METADATA) {
       void element.play().catch(() => {});
     }
@@ -226,17 +224,13 @@ export function usePlayback(
   const pause = () => {
     const element = video();
     if (pending) pending.resume = false;
-    else if (target !== undefined) element.autoplay = false;
+    else if (starting()) element.autoplay = false;
     element.pause();
     sync();
   };
 
   const toggle = () => {
-    const element = video();
-    const playing = pending
-      ? pending.resume
-      : !element.paused || (target !== undefined && element.autoplay);
-    if (playing) pause();
+    if (shouldPlay(video())) pause();
     else play();
   };
 
@@ -247,7 +241,7 @@ export function usePlayback(
       pending.position = next;
       return;
     }
-    if (target !== undefined) target = next;
+    if (starting()) target = next;
     video().currentTime = next;
   };
 
@@ -257,7 +251,7 @@ export function usePlayback(
     const element = video();
     pending ??= {
       position: target ?? element.currentTime,
-      resume: !element.paused || (target !== undefined && element.autoplay),
+      resume: shouldPlay(element),
     };
     element.pause();
     sync();

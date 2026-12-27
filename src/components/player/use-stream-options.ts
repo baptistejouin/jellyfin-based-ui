@@ -1,6 +1,7 @@
 import { createSignal } from 'solid-js';
 
 import { SUBTITLES_OFF, type PlaybackOptions, type PlaybackSource } from '@/domain/playback';
+import { isLocalTrack } from './use-subtitle-sources';
 
 export function useStreamOptions(
   capture: () => number,
@@ -27,9 +28,11 @@ export function useStreamOptions(
   const selectSubtitle = (index: number) => {
     if (index === subtitle()) return;
     const current = source();
-    const track = current.subtitleTracks.find((candidate) => candidate.index === index);
-    const local = index === SUBTITLES_OFF || track?.url !== undefined;
-    if (local && current.burnedSubtitleIndex === undefined) setSubtitle(index);
+    const local =
+      index === SUBTITLES_OFF ||
+      current.subtitleTracks.some((track) => track.index === index && isLocalTrack(track));
+    const burnedIn = current.burnedSubtitleIndex !== undefined;
+    if (local && !burnedIn) setSubtitle(index);
     else reload({ subtitleStreamIndex: index });
   };
 

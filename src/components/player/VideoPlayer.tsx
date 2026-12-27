@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import { createSignal, For, Show } from 'solid-js';
 
 import type { PlaybackItem, PlaybackOptions, PlaybackSource } from '@/domain/playback';
+import { SKIP_SECONDS, IDLE_MS } from './constants';
 import NextEpisodeButton from './NextEpisodeButton';
 import PlayerControls from './PlayerControls';
 import PlayerMessage from './PlayerMessage';
@@ -16,9 +17,6 @@ import { useStreamOptions } from './use-stream-options';
 import { useSubtitleCues } from './use-subtitle-cues';
 import { useSubtitleSources } from './use-subtitle-sources';
 import { useSubtitleStyle } from './use-subtitle-style';
-
-const SKIP_SECONDS = 10;
-const IDLE_MS = 3000;
 
 export default function VideoPlayer(props: {
   item: PlaybackItem;
@@ -70,7 +68,7 @@ export default function VideoPlayer(props: {
     void media.finish().then(() => props.onNext(next.id));
   };
 
-  const controlsVisible = () => media.paused() || !idle() || menuOpen() || error() !== undefined;
+  const controlsVisible = () => media.paused() || !idle() || menuOpen() || Boolean(error());
   const pageTitle = () =>
     [props.item.subtitle, props.item.title, 'Jellyfin'].filter(Boolean).join(' · ');
 
