@@ -1,8 +1,9 @@
 import { Title } from '@solidjs/meta';
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 import type { PlaybackItem, PlaybackOptions, PlaybackSource } from '@/domain/playback';
 import { SKIP_SECONDS, IDLE_MS } from './constants';
+import { isInCredits } from './next-episode';
 import NextEpisodeButton from './NextEpisodeButton';
 import PlayerControls from './PlayerControls';
 import PlayerMessage from './PlayerMessage';
@@ -68,7 +69,11 @@ export default function VideoPlayer(props: {
     void media.finish().then(() => props.onNext(next.id));
   };
 
-  const controlsVisible = () => media.paused() || !idle() || menuOpen() || Boolean(error());
+  const nextEpisodeOffered = createMemo(
+    () => isInCredits(media.time(), media.duration()) && Boolean(props.nextEpisode),
+  );
+  const controlsVisible = () =>
+    media.paused() || !idle() || menuOpen() || Boolean(error()) || nextEpisodeOffered();
   const pageTitle = () =>
     [props.item.subtitle, props.item.title, 'Jellyfin'].filter(Boolean).join(' · ');
 
@@ -155,12 +160,15 @@ export default function VideoPlayer(props: {
 
         <Show when={!error()}>
           <div>
-            <NextEpisodeButton
-              label={props.nextEpisode?.subtitle ?? props.nextEpisode?.title}
-              time={media.time()}
-              duration={media.duration()}
-              onClick={playNext}
-            />
+            <Show when={nextEpisodeOffered() && props.nextEpisode}>
+              {(next) => (
+                <NextEpisodeButton
+                  label={next().subtitle ?? next().title}
+                  running={!media.paused() && !media.waiting() && !props.switching && !menuOpen()}
+                  onNext={playNext}
+                />
+              )}
+            </Show>
             <PlayerControls
               time={media.time()}
               duration={media.duration()}

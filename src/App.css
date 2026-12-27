@@ -6,6 +6,7 @@
   --animate-route-progress: route-progress 1.2s ease-in-out infinite;
   --animate-fade-in: fade-in 200ms ease-out both;
   --animate-sheet-in: sheet-in 200ms ease-out both;
+  --animate-countdown: countdown linear both;
 
   @keyframes route-progress {
     from {
@@ -19,6 +20,12 @@
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+
+  @keyframes countdown {
+    from {
+      transform: scaleX(0);
     }
   }
 

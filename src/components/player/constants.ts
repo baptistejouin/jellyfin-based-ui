@@ -1,6 +1,14 @@
 export const SKIP_SECONDS = 10;
 export const IDLE_MS = 3_000;
 
+export const NEXT_EPISODE_COUNTDOWN_MS = 7_000;
+export const CREDITS_MAX_SHARE = 0.1;
+export const DEFAULT_CREDITS_SECONDS = 30;
+export const LONG_EPISODE_CREDITS = [
+  { minMinutes: 50, seconds: 40 },
+  { minMinutes: 40, seconds: 35 },
+];
+
 export const FINISH_TIMEOUT_MS = 2_000;
 export const START_TOLERANCE_SECONDS = 1.5;
 export const BUFFER_TOLERANCE_SECONDS = 0.5;
