@@ -1,0 +1,17 @@
+[[language]]
+name = "css"
+auto-format = true
+language-servers = ["biome", "vscode-css-language-server", "tailwindcss"]
+roots = ["biome.json"]
+
+[[language]]
+name = "jsonc"
+auto-format = true
+language-servers = ["biome"]
+roots = ["biome.json"]
+
+[[language]]
+name = "yaml"
+auto-format = true
+language-servers = ["biome"]
+roots = ["biome.json"]
